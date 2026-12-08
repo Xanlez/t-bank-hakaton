@@ -1,0 +1,1132 @@
+{
+  "university": "МГУ имени М.В. Ломоносова",
+  "sources": [
+    "https://cpk.msu.ru/",
+    "https://cpk.msu.ru/2026/faq",
+    "https://cpk.msu.ru/legal",
+    "https://cpk.msu.ru/magister_exams"
+  ],
+  "main_links": [
+    {
+      "title": "Московский государственный университет имени М.В.Ломоносова",
+      "url": "http://www.msu.ru/"
+    },
+    {
+      "title": "Центральная приемная комиссия МГУ имени М.В.Ломоносова",
+      "url": "https://cpk.msu.ru/"
+    },
+    {
+      "title": "Нормативные документы МГУ",
+      "url": "https://cpk.msu.ru/legal"
+    },
+    {
+      "title": "Правила приема в МГУ в 2026 году",
+      "url": "https://cpk.msu.ru/files/2026/rules.pdf"
+    },
+    {
+      "title": "Порядок приема на обучение по образовательным программам высшего образования",
+      "url": "https://ivo.garant.ru/#%2Fdocument%2F411022200%2Fparagraph%2F1%3A0"
+    },
+    {
+      "title": "Программы вступительных испытаний в бакалавриат и специалитет",
+      "url": "http://www.msu.ru/entrance/program/"
+    },
+    {
+      "title": "Программы вступительных испытаний в магистратуру",
+      "url": "https://cpk.msu.ru/magister_exams"
+    },
+    {
+      "title": "Проходной балл в 2026 году",
+      "url": "https://msu.ru/entrance/pr-b-2026.php"
+    },
+    {
+      "title": "Проходной балл в 2025 году",
+      "url": "https://msu.ru/entrance/pr-b-2025.php"
+    },
+    {
+      "title": "Проходной балл в 2024 году",
+      "url": "https://msu.ru/entrance/pr-b-2024.php"
+    },
+    {
+      "title": "Проходной балл в 2023 году",
+      "url": "https://msu.ru/entrance/pr-b-2023.php"
+    },
+    {
+      "title": "Проходной балл в 2022 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2022.php"
+    },
+    {
+      "title": "Проходной балл в 2021 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2021.php"
+    },
+    {
+      "title": "Проходной балл в 2020 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2020.php"
+    },
+    {
+      "title": "Проходной балл в 2019 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2019.php"
+    },
+    {
+      "title": "Проходной балл в 2018 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2018.php"
+    },
+    {
+      "title": "Проходной балл в 2017 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2017.php"
+    },
+    {
+      "title": "Проходной балл в 2016 году",
+      "url": "https://www.msu.ru/entrance/pr-b.html"
+    },
+    {
+      "title": "Проходной балл в 2015 году",
+      "url": "https://www.msu.ru/entrance/prokhodnye-bally-v-2015-godu-na-byudzhetnye-mesta.php"
+    },
+    {
+      "title": "Проходной балл в 2014 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2014.html"
+    },
+    {
+      "title": "Проходной балл в 2013 году",
+      "url": "https://www.msu.ru/entrance/prokhodnye-bally-2013.php"
+    },
+    {
+      "title": "Проходной балл в 2012 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2012.html"
+    },
+    {
+      "title": "Проходной балл в 2011 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2011.html"
+    },
+    {
+      "title": "Варианты заданий в 2026 году",
+      "url": "https://cpk.msu.ru/entrance/2026"
+    },
+    {
+      "title": "Варианты заданий в 2025 году",
+      "url": "https://cpk.msu.ru/entrance/2025"
+    },
+    {
+      "title": "Варианты заданий в 2024 году",
+      "url": "https://cpk.msu.ru/entrance/2024"
+    },
+    {
+      "title": "Варианты заданий в 2023 году",
+      "url": "https://cpk.msu.ru/entrance/2023"
+    },
+    {
+      "title": "Варианты заданий в 2022 году",
+      "url": "https://cpk.msu.ru/entrance/2022"
+    },
+    {
+      "title": "Варианты заданий в 2021 году",
+      "url": "https://cpk.msu.ru/entrance/2021"
+    },
+    {
+      "title": "Варианты заданий в 2020 году",
+      "url": "https://cpk.msu.ru/entrance/2020"
+    },
+    {
+      "title": "Варианты заданий в 2019 году",
+      "url": "https://cpk.msu.ru/entrance/2019"
+    },
+    {
+      "title": "Варианты заданий в 2018 году",
+      "url": "https://cpk.msu.ru/entrance/2018"
+    },
+    {
+      "title": "Варианты заданий в 2017 году",
+      "url": "https://cpk.msu.ru/entrance/2017"
+    },
+    {
+      "title": "Варианты заданий в 2016 году",
+      "url": "https://cpk.msu.ru/entrance/2016"
+    },
+    {
+      "title": "Варианты заданий в 2015 году",
+      "url": "https://cpk.msu.ru/entrance/2015"
+    },
+    {
+      "title": "Варианты заданий в 2014 году",
+      "url": "https://cpk.msu.ru/entrance/2014"
+    },
+    {
+      "title": "Варианты заданий в 2013 году",
+      "url": "https://cpk.msu.ru/entrance/2013"
+    },
+    {
+      "title": "Варианты заданий в 2012 году",
+      "url": "https://cpk.msu.ru/entrance/2012"
+    },
+    {
+      "title": "Варианты заданий в 2011 году",
+      "url": "https://cpk.msu.ru/entrance/2011"
+    },
+    {
+      "title": "Конкурсные списки лиц, прошедших вступительные испытания в МГУ имени М.В.Ломоносова в 2026 году →",
+      "url": "https://cpk.msu.ru/rating"
+    },
+    {
+      "title": "Список подавших документы",
+      "url": "https://cpk.msu.ru/submitted/bachelor"
+    },
+    {
+      "title": "Список подавших документы",
+      "url": "https://cpk.msu.ru/submitted/master"
+    },
+    {
+      "title": "Видеоинструкция",
+      "url": "https://vkvideo.ru/video-73442711_456239848?t=1s"
+    },
+    {
+      "title": "Текстовая инструкция",
+      "url": "https://www.gosuslugi.ru/life/details/submission_of_documents_to_the_university?categoryCode=obrazovaniye"
+    },
+    {
+      "title": "Адреса и контакты приёмных комиссий",
+      "url": "https://cpk.msu.ru/pk"
+    },
+    {
+      "title": "Форма заявления о приеме в МГУ",
+      "url": "https://cpk.msu.ru/files/2026/zayavlenie-mgu-2026.html"
+    },
+    {
+      "title": "Форма заявления о приеме в МГУ",
+      "url": "https://cpk.msu.ru/files/2026/zayavlenie-mgu-2026.html"
+    },
+    {
+      "title": "Инструкция по подаче заявления",
+      "url": "https://cpk.msu.ru/files/2026/submit_instruction_via_post_2026.pdf"
+    },
+    {
+      "title": "Скачать PDF",
+      "url": "https://cpk.msu.ru/files/2026/schedule.pdf"
+    },
+    {
+      "title": "Перейти к разделу",
+      "url": "https://cpk.msu.ru/2026/faq"
+    },
+    {
+      "title": "Перейти на сайт",
+      "url": "https://minobrnauki.gov.ru/action/targeted_training/"
+    },
+    {
+      "title": "Правила приёма в МГУ имени М.В.Ломоносова в 2026 году",
+      "url": "https://cpk.msu.ru/files/2026/rules.pdf"
+    },
+    {
+      "title": "Особенности приёма в МГУ имени М.В.Ломоносова в 2026 году",
+      "url": "https://cpk.msu.ru/files/2026/rules_peculiarities.pdf"
+    },
+    {
+      "title": "График работы приёмных комиссий в 2026 году",
+      "url": "https://cpk.msu.ru/files/2026/schedule.pdf"
+    },
+    {
+      "title": "8 800 444 51 15",
+      "url": "tel:88004445115"
+    },
+    {
+      "title": "priem@minobrnauki.gov.ru",
+      "url": "mailto:priem@minobrnauki.gov.ru"
+    },
+    {
+      "title": "Бакалавриат и специалитет",
+      "url": "https://cpk.msu.ru/files/2026/bak_exams.pdf"
+    },
+    {
+      "title": "Бакалавриат и специалитет (резервный день вместо ЕГЭ)",
+      "url": "https://cpk.msu.ru/files/2026/bak_exams_reserve.pdf"
+    },
+    {
+      "title": "Бакалавриат и специалитет (резервный день ДВИ)",
+      "url": "https://cpk.msu.ru/files/2026/bak_dvi_reserve.pdf"
+    },
+    {
+      "title": "Магистратура",
+      "url": "https://cpk.msu.ru/files/2026/mag_exams.pdf"
+    },
+    {
+      "title": "Магистратура (дополнительные потоки)",
+      "url": "https://cpk.msu.ru/files/2026/mag_exams_dop.pdf"
+    },
+    {
+      "title": "Регламент проведения ДВИ в 2026 году",
+      "url": "https://cpk.msu.ru/files/2026/dvi_rules.pdf"
+    },
+    {
+      "title": "Постановление Правительства РФ \"О целевом обучении по образовательным программам среднего профессионального и высшего образования\"",
+      "url": "http://static.government.ru/media/files/tj3W65YO7VeSlOpeYuWifxcGQmLCnJHq.pdf"
+    },
+    {
+      "title": "Бакалавриат и специалитет",
+      "url": "https://cpk.msu.ru/files/2026/kcp_bak.pdf"
+    },
+    {
+      "title": "Магистратура",
+      "url": "https://cpk.msu.ru/files/2026/kcp_mag.pdf"
+    },
+    {
+      "title": "Второе высшее",
+      "url": "https://cpk.msu.ru/files/pages/1/kcp_vvo_2026.pdf"
+    },
+    {
+      "title": "Бакалавриат и специалитет (иностранные граждане)",
+      "url": "https://cpk.msu.ru/files/2026/kcp_bak_in.pdf"
+    },
+    {
+      "title": "Магистратура (иностранные граждане)",
+      "url": "https://cpk.msu.ru/files/2026/kcp_mag_in.pdf"
+    },
+    {
+      "title": "Соотнесение профилей Всероссийской олимпиады школьников и международных олимпиад к профилям направлений подготовки (специальностей) МГУ в 2026 году",
+      "url": "https://cpk.msu.ru/files/2026/olymp_disciplines.pdf"
+    },
+    {
+      "title": "Особые права, предоставляемые победителям и призерам олимпиад школьников, включенных в Перечень олимпиад школьников на 2025/26 учебный год, поступающим в МГУ имени М.В.Ломоносова в 2026 году",
+      "url": "https://cpk.msu.ru/files/2026/olymp_benefits.pdf"
+    },
+    {
+      "title": "Перечень иностранных языков, по которым проводится вступительное испытание по иностранному языку при приеме на первый курс в МГУ имени М.В.Ломоносова в 2026 году",
+      "url": "https://cpk.msu.ru/files/2026/language_exam.pdf"
+    },
+    {
+      "title": "Особые права и преимущества при приеме на обучение по программам бакалавриата или программам специалитета, предоставляемые поступающим в Московский университет",
+      "url": "https://cpk.msu.ru/files/2026/quota.pdf"
+    },
+    {
+      "title": "Минимальное количество баллов, подтверждающее успешное прохождение вступительных испытаний в МГУ имени М.В.Ломоносова в 2026 году для поступающих на 1 курс на обучение по программам бакалавриата, программам специалитета и программам магистратуры",
+      "url": "https://cpk.msu.ru/files/2026/minimum.pdf"
+    },
+    {
+      "title": "Правила подачи и рассмотрения апелляций",
+      "url": "https://cpk.msu.ru/files/2026/appeal.pdf"
+    },
+    {
+      "title": "Особенности проведения вступительных испытаний для лиц с ограниченными возможностями здоровья и инвалидов, поступающих в МГУ имени М.В.Ломоносова",
+      "url": "https://cpk.msu.ru/files/2026/disabled_conditions.pdf"
+    },
+    {
+      "title": "Информация о необходимости (отсутствии необходимости) прохождения поступающими обязательного предварительного медицинского осмотра (обследования) в 2026 году",
+      "url": "https://cpk.msu.ru/files/2026/medical.pdf"
+    },
+    {
+      "title": "Соответствие направлений подготовки (специальностей) высшего образования специальностям (профилям) среднего профессионального образования при приеме в МГУ имени М.В.Ломоносова в 2026 году",
+      "url": "https://cpk.msu.ru/files/pages/1/compliance_spo_2026.pdf"
+    },
+    {
+      "title": "Адреса и телефоны центральной приемной комиссии, приемных комиссий факультетов и филиалов МГУ имени М.В.Ломоносова",
+      "url": "https://cpk.msu.ru/pk"
+    },
+    {
+      "title": "Вход для сотрудников",
+      "url": "https://cpk.msu.ru/login/"
+    }
+  ],
+  "main_text": "Центральная приемная комиссия МГУ имени М.В.Ломоносова\nНормативные документы МГУ\nПравила приема в МГУ в 2026 году\nПорядок приема на обучение по образовательным программам высшего образования\nПрограммы вступительных испытаний в бакалавриат и специалитет\nПрограммы вступительных испытаний в магистратуру\nПроходной балл в 2026 году\nПроходной балл в 2025 году\nПроходной балл в 2024 году\nПроходной балл в 2023 году\nПроходной балл в 2022 году\nПроходной балл в 2021 году\nПроходной балл в 2020 году\nПроходной балл в 2019 году\nПроходной балл в 2018 году\nПроходной балл в 2017 году\nПроходной балл в 2016 году\nПроходной балл в 2015 году\nПроходной балл в 2014 году\nПроходной балл в 2013 году\nПроходной балл в 2012 году\nПроходной балл в 2011 году\nВарианты заданий в 2026 году\nВарианты заданий в 2025 году\nВарианты заданий в 2024 году\nВарианты заданий в 2023 году\nВарианты заданий в 2022 году\nВарианты заданий в 2021 году\nВарианты заданий в 2020 году\nВарианты заданий в 2019 году\nВарианты заданий в 2018 году\nВарианты заданий в 2017 году\nВарианты заданий в 2016 году\nВарианты заданий в 2015 году\nВарианты заданий в 2014 году\nВарианты заданий в 2013 году\nВарианты заданий в 2012 году\nВарианты заданий в 2011 году\nУважаемые абитуриенты!\nСогласие на зачисление представляется в электронном виде посредством проставления на ЕПГУ электронной отметки о согласии на зачисление или на бумажном носителе посредством подачи заявления о согласии на зачисление (лично или через оператора почтовой связи). Представление согласия на зачисление в электронном виде осуществляется не чаще чем один раз в 2 часа.\nДля зачисления на платные места заключение договоров и представление информации о необходимости зачисления в соответствии с договором об образовании осуществляется до 15 августа 2026 года включительно .\nДокументы центральной приемной комиссии:\nПравила приёма в МГУ имени М.В.Ломоносова в 2026 году\nОсобенности приёма в МГУ имени М.В.Ломоносова в 2026 году\nГрафик работы приёмных комиссий в 2026 году\nРасписание вступительных испытаний в 2026 году:\nБакалавриат и специалитет\nБакалавриат и специалитет (резервный день вместо ЕГЭ)\nБакалавриат и специалитет (резервный день ДВИ)\nМагистратура\nМагистратура (дополнительные потоки)\nРегламент проведения ДВИ в 2026 году\nЦелевой приём:\nПостановление Правительства РФ \"О целевом обучении по образовательным программам среднего профессионального и высшего образования\"\nПеречень направлений подготовки (специальностей), контрольные цифры, структура и порядок организации приема в МГУ имени М.В.Ломоносова с указанием перечня и приоритетности вступительных испытаний:\nБакалавриат и специалитет\nМагистратура\nВторое высшее\nБакалавриат и специалитет (иностранные граждане)\nМагистратура (иностранные граждане)\nПрочие документы:\nСоотнесение профилей Всероссийской олимпиады школьников и международных олимпиад к профилям направлений подготовки (специальностей) МГУ в 2026 году\nОсобые права, предоставляемые победителям и призерам олимпиад школьников, включенных в Перечень олимпиад школьников на 2025/26 учебный год, поступающим в МГУ имени М.В.Ломоносова в 2026 году\nПеречень иностранных языков, по которым проводится вступительное испытание по иностранному языку при приеме на первый курс в МГУ имени М.В.Ломоносова в 2026 году\nОсобые права и преимущества при приеме на обучение по программам бакалавриата или программам специалитета, предоставляемые поступающим в Московский университет\nМинимальное количество баллов, подтверждающее успешное прохождение вступительных испытаний в МГУ имени М.В.Ломоносова в 2026 году для поступающих на 1 курс на обучение по программам бакалавриата, программам специалитета и программам магистратуры\nПравила подачи и рассмотрения апелляций\nОсобенности проведения вступительных испытаний для лиц с ограниченными возможностями здоровья и инвалидов, поступающих в МГУ имени М.В.Ломоносова\nИнформация о необходимости (отсутствии необходимости) прохождения поступающими обязательного предварительного медицинского осмотра (обследования) в 2026 году\nСоответствие направлений подготовки (специальностей) высшего образования специальностям (профилям) среднего профессионального образования при приеме в МГУ имени М.В.Ломоносова в 2026 году\nКонтакты центральной приемной комиссии, приемных комиссий факультетов и филиалов\nАдреса и телефоны центральной приемной комиссии, приемных комиссий факультетов и филиалов МГУ имени М.В.Ломоносова",
+  "faq_text": "Центральная приемная комиссия МГУ имени М.В.Ломоносова\nНормативные документы МГУ\nПравила приема в МГУ в 2026 году\nПорядок приема на обучение по образовательным программам высшего образования\nПрограммы вступительных испытаний в бакалавриат и специалитет\nПрограммы вступительных испытаний в магистратуру\nПроходной балл в 2026 году\nПроходной балл в 2025 году\nПроходной балл в 2024 году\nПроходной балл в 2023 году\nПроходной балл в 2022 году\nПроходной балл в 2021 году\nПроходной балл в 2020 году\nПроходной балл в 2019 году\nПроходной балл в 2018 году\nПроходной балл в 2017 году\nПроходной балл в 2016 году\nПроходной балл в 2015 году\nПроходной балл в 2014 году\nПроходной балл в 2013 году\nПроходной балл в 2012 году\nПроходной балл в 2011 году\nВарианты заданий в 2026 году\nВарианты заданий в 2025 году\nВарианты заданий в 2024 году\nВарианты заданий в 2023 году\nВарианты заданий в 2022 году\nВарианты заданий в 2021 году\nВарианты заданий в 2020 году\nВарианты заданий в 2019 году\nВарианты заданий в 2018 году\nВарианты заданий в 2017 году\nВарианты заданий в 2016 году\nВарианты заданий в 2015 году\nВарианты заданий в 2014 году\nВарианты заданий в 2013 году\nВарианты заданий в 2012 году\nВарианты заданий в 2011 году\nЧасто задаваемые вопросы 2026\nВ этом разделе собраны ответы на частые вопросы и полезные материалы для поступающих в МГУ в 2026 году.\nПамятки и инструкции\nПамятка абитуриентам отдельной квоты",
+  "legal_links": [
+    {
+      "title": "Московский государственный университет имени М.В.Ломоносова",
+      "url": "http://www.msu.ru/"
+    },
+    {
+      "title": "Центральная приемная комиссия МГУ имени М.В.Ломоносова",
+      "url": "https://cpk.msu.ru/"
+    },
+    {
+      "title": "Нормативные документы МГУ",
+      "url": "https://cpk.msu.ru/legal"
+    },
+    {
+      "title": "Правила приема в МГУ в 2026 году",
+      "url": "https://cpk.msu.ru/files/2026/rules.pdf"
+    },
+    {
+      "title": "Порядок приема на обучение по образовательным программам высшего образования",
+      "url": "https://ivo.garant.ru/#%2Fdocument%2F411022200%2Fparagraph%2F1%3A0"
+    },
+    {
+      "title": "Программы вступительных испытаний в бакалавриат и специалитет",
+      "url": "http://www.msu.ru/entrance/program/"
+    },
+    {
+      "title": "Программы вступительных испытаний в магистратуру",
+      "url": "https://cpk.msu.ru/magister_exams"
+    },
+    {
+      "title": "Проходной балл в 2026 году",
+      "url": "https://msu.ru/entrance/pr-b-2026.php"
+    },
+    {
+      "title": "Проходной балл в 2025 году",
+      "url": "https://msu.ru/entrance/pr-b-2025.php"
+    },
+    {
+      "title": "Проходной балл в 2024 году",
+      "url": "https://msu.ru/entrance/pr-b-2024.php"
+    },
+    {
+      "title": "Проходной балл в 2023 году",
+      "url": "https://msu.ru/entrance/pr-b-2023.php"
+    },
+    {
+      "title": "Проходной балл в 2022 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2022.php"
+    },
+    {
+      "title": "Проходной балл в 2021 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2021.php"
+    },
+    {
+      "title": "Проходной балл в 2020 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2020.php"
+    },
+    {
+      "title": "Проходной балл в 2019 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2019.php"
+    },
+    {
+      "title": "Проходной балл в 2018 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2018.php"
+    },
+    {
+      "title": "Проходной балл в 2017 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2017.php"
+    },
+    {
+      "title": "Проходной балл в 2016 году",
+      "url": "https://www.msu.ru/entrance/pr-b.html"
+    },
+    {
+      "title": "Проходной балл в 2015 году",
+      "url": "https://www.msu.ru/entrance/prokhodnye-bally-v-2015-godu-na-byudzhetnye-mesta.php"
+    },
+    {
+      "title": "Проходной балл в 2014 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2014.html"
+    },
+    {
+      "title": "Проходной балл в 2013 году",
+      "url": "https://www.msu.ru/entrance/prokhodnye-bally-2013.php"
+    },
+    {
+      "title": "Проходной балл в 2012 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2012.html"
+    },
+    {
+      "title": "Проходной балл в 2011 году",
+      "url": "https://www.msu.ru/entrance/pr-b-2011.html"
+    },
+    {
+      "title": "Варианты заданий в 2026 году",
+      "url": "https://cpk.msu.ru/entrance/2026"
+    },
+    {
+      "title": "Варианты заданий в 2025 году",
+      "url": "https://cpk.msu.ru/entrance/2025"
+    },
+    {
+      "title": "Варианты заданий в 2024 году",
+      "url": "https://cpk.msu.ru/entrance/2024"
+    },
+    {
+      "title": "Варианты заданий в 2023 году",
+      "url": "https://cpk.msu.ru/entrance/2023"
+    },
+    {
+      "title": "Варианты заданий в 2022 году",
+      "url": "https://cpk.msu.ru/entrance/2022"
+    },
+    {
+      "title": "Варианты заданий в 2021 году",
+      "url": "https://cpk.msu.ru/entrance/2021"
+    },
+    {
+      "title": "Варианты заданий в 2020 году",
+      "url": "https://cpk.msu.ru/entrance/2020"
+    },
+    {
+      "title": "Варианты заданий в 2019 году",
+      "url": "https://cpk.msu.ru/entrance/2019"
+    },
+    {
+      "title": "Варианты заданий в 2018 году",
+      "url": "https://cpk.msu.ru/entrance/2018"
+    },
+    {
+      "title": "Варианты заданий в 2017 году",
+      "url": "https://cpk.msu.ru/entrance/2017"
+    },
+    {
+      "title": "Варианты заданий в 2016 году",
+      "url": "https://cpk.msu.ru/entrance/2016"
+    },
+    {
+      "title": "Варианты заданий в 2015 году",
+      "url": "https://cpk.msu.ru/entrance/2015"
+    },
+    {
+      "title": "Варианты заданий в 2014 году",
+      "url": "https://cpk.msu.ru/entrance/2014"
+    },
+    {
+      "title": "Варианты заданий в 2013 году",
+      "url": "https://cpk.msu.ru/entrance/2013"
+    },
+    {
+      "title": "Варианты заданий в 2012 году",
+      "url": "https://cpk.msu.ru/entrance/2012"
+    },
+    {
+      "title": "Варианты заданий в 2011 году",
+      "url": "https://cpk.msu.ru/entrance/2011"
+    },
+    {
+      "title": "Устав федерального государственного бюджетного образовательного учреждения высшего образования Московский государственный университет имени М.В.Ломоносова",
+      "url": "http://www.msu.ru/info/documents.html#ustav"
+    },
+    {
+      "title": "Лицензия на право на осуществление образовательной деятельности",
+      "url": "http://www.msu.ru/study/lic/index.html"
+    },
+    {
+      "title": "Лицензия на право на осуществление образовательной деятельности филиала МГУ в городе Севастополе",
+      "url": "https://www.msu.ru/study/lic/lic2015_p2.pdf"
+    },
+    {
+      "title": "Лицензия на право на осуществление образовательной деятельности Казахстанского филиала МГУ",
+      "url": "https://www.msu.ru/study/lic/lic2015_p3.pdf"
+    },
+    {
+      "title": "Лицензия на право на осуществление образовательной деятельности филиала МГУ в городе Ташкенте",
+      "url": "https://www.msu.ru/study/lic/lic2015_p4.pdf"
+    },
+    {
+      "title": "Лицензия на право на осуществление образовательной деятельности филиала МГУ в городе Баку",
+      "url": "https://www.msu.ru/study/lic/lic2015_p5.pdf"
+    },
+    {
+      "title": "Лицензия на право на осуществление образовательной деятельности филиала МГУ в городе Душанбе",
+      "url": "http://www.msu.ru/study/lic/lic2015_p6.pdf"
+    },
+    {
+      "title": "Лицензия на право на осуществление образовательной деятельности филиала МГУ в городе Ереване",
+      "url": "http://www.msu.ru/study/lic/lic2015_p7.pdf"
+    },
+    {
+      "title": "Лицензия на право на осуществление образовательной деятельности филиала МГУ в городе Копере",
+      "url": "http://www.msu.ru/study/lic/lic2015_p8.pdf"
+    },
+    {
+      "title": "Лицензия на право на осуществление образовательной деятельности филиала МГУ в городе Сарове",
+      "url": "https://cpk.msu.ru/files/2022/lic_sarov.pdf"
+    },
+    {
+      "title": "Свидетельство о государственной аккредитации",
+      "url": "http://www.msu.ru/study/lic/akkredit/sv.html"
+    },
+    {
+      "title": "бессрочно",
+      "url": "https://islod.obrnadzor.gov.ru/accredreestr/details/7767c097-7b6b-4d00-8e85-8d7be6d54e7f/1/"
+    },
+    {
+      "title": "Правила приема в МГУ имени М.В.Ломоносова в 2025 году",
+      "url": "https://cpk.msu.ru/files/2025/rules.pdf"
+    },
+    {
+      "title": "Особенности приёма в МГУ имени М.В.Ломоносова в 2025 году",
+      "url": "https://cpk.msu.ru/files/2025/rules_peculiarities.pdf"
+    },
+    {
+      "title": "О минимальных размерах платы за оказание платных образовательных услуг в МГУ и о порядке установления размеров платы за оказание платных образовательных услуг в МГУ (очная форма)",
+      "url": "https://cpk.msu.ru/files/2025/min_contract_1.pdf"
+    },
+    {
+      "title": "О минимальных размерах платы за оказание платных образовательных услуг в МГУ и о порядке установления размеров платы за оказание платных образовательных услуг в МГУ (очно-заочная форма)",
+      "url": "https://cpk.msu.ru/files/2024/min_contract_2.pdf"
+    },
+    {
+      "title": "Образец договора на оказание платных образовательных услуг для граждан Российской Федерации",
+      "url": "https://cpk.msu.ru/files/contract/contract_russian_citizen.pdf"
+    },
+    {
+      "title": "Образец договора на оказание платных образовательных услуг для иностранных граждан",
+      "url": "https://cpk.msu.ru/files/contract/contract_foreign_citizen.pdf"
+    },
+    {
+      "title": "Информация о стоимости платных образовательных услуг в 2025 году",
+      "url": "https://cpk.msu.ru/legal/prices/2025"
+    },
+    {
+      "title": "Информация о стоимости платных образовательных услуг в 2024 году",
+      "url": "https://cpk.msu.ru/legal/prices/2024"
+    },
+    {
+      "title": "Информация о стоимости платных образовательных услуг в 2023 году",
+      "url": "https://cpk.msu.ru/legal/prices/2023"
+    },
+    {
+      "title": "Факультет военного обучения МГУ",
+      "url": "https://www.msu.ru/info/struct/dep/voennyy-uchebnyy-tsentr.php"
+    },
+    {
+      "title": "Научная библиотека МГУ",
+      "url": "http://www.msu.ru/info/struct/dep/library.html"
+    },
+    {
+      "title": "Общежития МГУ",
+      "url": "http://www.msu.ru/depts/host/"
+    },
+    {
+      "title": "Кафедра физического воспитания и спорта МГУ",
+      "url": "http://www.msu.ru/info/struct/dep/sport.html"
+    },
+    {
+      "title": "Архив документов за 2009 год",
+      "url": "https://cpk.msu.ru/archive/2009"
+    },
+    {
+      "title": "Архив документов за 2010 год",
+      "url": "https://cpk.msu.ru/archive/2010"
+    },
+    {
+      "title": "Архив документов за 2011 год",
+      "url": "https://cpk.msu.ru/archive/2011"
+    },
+    {
+      "title": "Архив документов за 2012 год",
+      "url": "https://cpk.msu.ru/archive/2012"
+    },
+    {
+      "title": "Архив документов за 2013 год",
+      "url": "https://cpk.msu.ru/archive/2013"
+    },
+    {
+      "title": "Архив документов за 2014 год",
+      "url": "https://cpk.msu.ru/archive/2014"
+    },
+    {
+      "title": "Архив документов за 2015 год",
+      "url": "https://cpk.msu.ru/archive/2015"
+    },
+    {
+      "title": "Архив документов за 2017 год",
+      "url": "https://cpk.msu.ru/archive/2017"
+    },
+    {
+      "title": "Архив документов за 2018 год",
+      "url": "https://cpk.msu.ru/archive/2018"
+    },
+    {
+      "title": "Архив документов за 2019 год",
+      "url": "https://cpk.msu.ru/archive/2019"
+    },
+    {
+      "title": "Архив документов за 2020 год",
+      "url": "https://cpk.msu.ru/archive/2020"
+    },
+    {
+      "title": "Архив документов за 2021 год",
+      "url": "https://cpk.msu.ru/archive/2021"
+    },
+    {
+      "title": "Архив документов за 2022 год",
+      "url": "https://cpk.msu.ru/archive/2022"
+    },
+    {
+      "title": "Архив документов за 2023 год",
+      "url": "https://cpk.msu.ru/archive/2023"
+    },
+    {
+      "title": "Архив документов за 2024 год",
+      "url": "https://cpk.msu.ru/archive/2024"
+    },
+    {
+      "title": "Архив документов за 2025 год",
+      "url": "https://cpk.msu.ru/archive/2025"
+    },
+    {
+      "title": "Вход для сотрудников",
+      "url": "https://cpk.msu.ru/login/"
+    }
+  ],
+  "magister_exam_programs": [
+    {
+      "title": "Правила приема в МГУ в 2026 году",
+      "url": "https://cpk.msu.ru/files/2026/rules.pdf"
+    },
+    {
+      "title": "Программы вступительных испытаний в бакалавриат и специалитет",
+      "url": "http://www.msu.ru/entrance/program/"
+    },
+    {
+      "title": "Программы вступительных испытаний в магистратуру",
+      "url": "https://cpk.msu.ru/magister_exams"
+    },
+    {
+      "title": "Математика (для программы «Геометрия и квантовые поля»)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/01_1.pdf"
+    },
+    {
+      "title": "Математика (для программы «Геометрия и квантовые поля» на английском языке)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/01_2.pdf"
+    },
+    {
+      "title": "Математика (для остальных программ)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2022/01_3.pdf"
+    },
+    {
+      "title": "Прикладная математика и информатика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/02_1.pdf"
+    },
+    {
+      "title": "Физика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/03_1.pdf"
+    },
+    {
+      "title": "Химия",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/04_1.pdf"
+    },
+    {
+      "title": "Химия (на английском языке)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/04_2.pdf"
+    },
+    {
+      "title": "Биология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2022/05_1.pdf"
+    },
+    {
+      "title": "Молекулярная генетика и геномика с основами биоинформатики",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/05_7.pdf"
+    },
+    {
+      "title": "Структурная биология и биотехнология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2019/05_3.pdf"
+    },
+    {
+      "title": "Экология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2022/05_6.pdf"
+    },
+    {
+      "title": "Почвоведение",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2024/06_1.pdf"
+    },
+    {
+      "title": "Экология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2024/06_2.pdf"
+    },
+    {
+      "title": "Геология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2022/07.pdf"
+    },
+    {
+      "title": "География",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/08_1.pdf"
+    },
+    {
+      "title": "Теория и практика туризма",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/08_2.pdf"
+    },
+    {
+      "title": "Физико-химия и технология материалов",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/09_1.pdf"
+    },
+    {
+      "title": "Биология и регенеративная биомедицина",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2024/10_1.pdf"
+    },
+    {
+      "title": "Биология и химия",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/10_2.pdf"
+    },
+    {
+      "title": "Всеобщая и отечественная история",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/11_1.pdf"
+    },
+    {
+      "title": "История искусства",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2022/11_2.pdf"
+    },
+    {
+      "title": "Филология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2015/12_1.pdf"
+    },
+    {
+      "title": "Фундаментальная и прикладная лингвистика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/12_2.pdf"
+    },
+    {
+      "title": "Культурология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/13_4.pdf"
+    },
+    {
+      "title": "Прикладная этика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/13_1.pdf"
+    },
+    {
+      "title": "Реклама и связи с общественностью (Реклама и связи с общественностью в международной коммуникации)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/13_6.pdf"
+    },
+    {
+      "title": "Реклама и связи с общественностью (Стратегический консалтинг в сфере рекламы и связей с общественностью)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/13_7.pdf"
+    },
+    {
+      "title": "Религиоведение",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2015/13_3.pdf"
+    },
+    {
+      "title": "Философия",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2015/13_2.pdf"
+    },
+    {
+      "title": "Анализ данных в экономике",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_1.pdf"
+    },
+    {
+      "title": "Инновационный менеджмент",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_7.pdf"
+    },
+    {
+      "title": "Иностранный язык",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/14_12.pdf"
+    },
+    {
+      "title": "Корпоративная отчетность и финансы",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_13.pdf"
+    },
+    {
+      "title": "Маркетинг",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_5.pdf"
+    },
+    {
+      "title": "Мировая экономика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_4.pdf"
+    },
+    {
+      "title": "Международный бизнес менеджмент (на английском языке)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_8.pdf"
+    },
+    {
+      "title": "Национальные модели устойчивого развития",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_2.pdf"
+    },
+    {
+      "title": "Поведенческая экономика и институты",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_14.pdf"
+    },
+    {
+      "title": "Управление развитием бизнеса",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_6.pdf"
+    },
+    {
+      "title": "Финансовая аналитика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_11.pdf"
+    },
+    {
+      "title": "Финансовые рынки и институты",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_10.pdf"
+    },
+    {
+      "title": "Экономическая политика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/14_3.pdf"
+    },
+    {
+      "title": "Основы российского права",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/15_3.pdf"
+    },
+    {
+      "title": "Правоведение",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/15_1.pdf"
+    },
+    {
+      "title": "Практическая юриспруденция",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/15_2.pdf"
+    },
+    {
+      "title": "Журналистика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/16_1.pdf"
+    },
+    {
+      "title": "Журналистика (на английском языке)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/16_3.pdf"
+    },
+    {
+      "title": "Медиакоммуникации",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/16_2.pdf"
+    },
+    {
+      "title": "Иностранный язык",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/17_2.pdf"
+    },
+    {
+      "title": "Психология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/17_1.pdf"
+    },
+    {
+      "title": "Страноведение: азиатско-африканский регион",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2022/18_1.pdf"
+    },
+    {
+      "title": "Исследования стран Азии и Африки",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/18_2.pdf"
+    },
+    {
+      "title": "Социология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/19_1.pdf"
+    },
+    {
+      "title": "Зарубежное регионоведение",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/20_2.pdf"
+    },
+    {
+      "title": "Культурология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/20_3.pdf"
+    },
+    {
+      "title": "Лингвистика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/20_1.pdf"
+    },
+    {
+      "title": "Лингвистика (на английском языке)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/20_5.pdf"
+    },
+    {
+      "title": "Регионоведение России",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/20_4.pdf"
+    },
+    {
+      "title": "Биоинженерия и биоинформатика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/21_1.pdf"
+    },
+    {
+      "title": "Основы управления",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/21_2.pdf"
+    },
+    {
+      "title": "Химия и биология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/21_3.pdf"
+    },
+    {
+      "title": "Физика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2024/22_1.pdf"
+    },
+    {
+      "title": "Геология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/23_1.pdf"
+    },
+    {
+      "title": "Химия",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/23_2.pdf"
+    },
+    {
+      "title": "Основы бизнес-информатики",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/24_3.pdf"
+    },
+    {
+      "title": "Основы государственного и муниципального управления",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2024/24_1.pdf"
+    },
+    {
+      "title": "Основы культурологии",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/24_4.pdf"
+    },
+    {
+      "title": "Основы управления персоналом",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2024/24_2.pdf"
+    },
+    {
+      "title": "Правоведение",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2022/25_2.pdf"
+    },
+    {
+      "title": "Экономика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2022/25_1.pdf"
+    },
+    {
+      "title": "Теория и практика телевидения",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/26_1.pdf"
+    },
+    {
+      "title": "Менеджмент",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/27_2.pdf"
+    },
+    {
+      "title": "Основы управления персоналом",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/27_3.pdf"
+    },
+    {
+      "title": "Социология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/27_1.pdf"
+    },
+    {
+      "title": "Конфликтология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/28_2.pdf"
+    },
+    {
+      "title": "Политология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/28_1.pdf"
+    },
+    {
+      "title": "Политология (на английском языке)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/28_3.pdf"
+    },
+    {
+      "title": "Менеджмент",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/29_1.pdf"
+    },
+    {
+      "title": "История и теория искусства",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2024/30_1.pdf"
+    },
+    {
+      "title": "Менеджмент",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/31_3.pdf"
+    },
+    {
+      "title": "Менеджмент(на английском языке)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2024/31_4.pdf"
+    },
+    {
+      "title": "Основы государственного и муниципального управления",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/31_2.pdf"
+    },
+    {
+      "title": "Основы управления персоналом",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2024/31_1.pdf"
+    },
+    {
+      "title": "Политология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2024/31_5.pdf"
+    },
+    {
+      "title": "Менеджмент",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/32_1.pdf"
+    },
+    {
+      "title": "История международных отношений",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/33_1.pdf"
+    },
+    {
+      "title": "Общая экономическая теория (для ЭиММ)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/34_1.pdf"
+    },
+    {
+      "title": "Общая экономическая теория (для ЭиФС, МЭ_СТР)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/34_3.pdf"
+    },
+    {
+      "title": "Общая экономическая теория (на английском языке)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2024/34_2.pdf"
+    },
+    {
+      "title": "Международные отношения",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2022/35_1.pdf"
+    },
+    {
+      "title": "Международные отношения (на английском языке)",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/35_2.pdf"
+    },
+    {
+      "title": "Иностранный язык",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/36_1.pdf"
+    },
+    {
+      "title": "Русский язык",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/36_2.pdf"
+    },
+    {
+      "title": "Инновационный менеджмент",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/37_1.pdf"
+    },
+    {
+      "title": "Основы инновационной деятельности",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/37_2.pdf"
+    },
+    {
+      "title": "Основы управления персоналом",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/37_3.pdf"
+    },
+    {
+      "title": "Биология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/38_1.pdf"
+    },
+    {
+      "title": "Биология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/39_1.pdf"
+    },
+    {
+      "title": "Основы государственного и муниципального управления",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/39_2.pdf"
+    },
+    {
+      "title": "Прикладная математика и информатика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/39_3.pdf"
+    },
+    {
+      "title": "Передовые методы искусственного интеллекта",
+      "url": "https://cpk.msu.ru/files/pages/6/mag_exams_41.pdf"
+    },
+    {
+      "title": "Основы образовательной деятельности",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/53_1.pdf"
+    },
+    {
+      "title": "Журналистика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/90_1.pdf"
+    },
+    {
+      "title": "Иностранный язык",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/90_3.pdf"
+    },
+    {
+      "title": "Основы государственного и муниципального управления",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2026/90_4.pdf"
+    },
+    {
+      "title": "Психология",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/90_2.pdf"
+    },
+    {
+      "title": "Прикладная математика и информатика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2022/89_1.pdf"
+    },
+    {
+      "title": "Физика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2022/89_2.pdf"
+    },
+    {
+      "title": "Прикладная математика и информатика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/87_1.pdf"
+    },
+    {
+      "title": "Физика",
+      "url": "https://cpk.msu.ru/files/entrance_tests_mag/2025/87_2.pdf"
+    }
+  ],
+  "dormitories": {
+    "url": "https://msu.ru/depts/host/",
+    "text": ""
+  },
+  "olympiads": {
+    "url": "https://msu.ru/entrance/olimp.html",
+    "text": "Олимпиады школьников и студентов в МГУ\nОткрытая Международная географическая олимпиада\nМеждународная Менделеевская олимпиада школьников по химии\nРегиональный этап Всероссийской олимпиады школьников по биологии, информатике и химии\nОлимпиада школьников «Ломоносов»\nОлимпиада школьников «Покори Воробьевы горы!»\nОлимпиада школьников «Турнир имени М.В. Ломоносова»\nМосковская олимпиада школьников\nМосковская открытая олимпиада школьников по геологии\nОткрытый чемпионат школ по экономике\nМосковская командная олимпиада по программированию\nВсероссийский турнир юных физиков\nМосковский турнир юных биологов\nШкольная биологическая олимпиада (ШБО)\nМеждународный командно-личный турнир школьников по математическому моделированию\nМежрегиональный химический турнир\nИнтернет-олимпиада для школьников по византийской и новогреческой филологии\n«Научно-практическая олимпиада школьников имени Н.А. Умова по физике»\nПриказ Министерства науки и высшего образования Российской Федерации от 31.08.2026 №521 «Об утверждении перечня олимпиад школьников и их уровней на 2026/27 учебный год»\nСостав Российского совета олимпиад школьников (Приказ Министерства науки и высшего образования Российской Федерации № 957 от 8 декабря 2025 года)\nПриказ Министерства науки и высшего образования Российской Федерации от 16.01.2026 №16 \"Об утверждении Порядка проведения олимпиад школьников, критериев определения уровней олимпиад школьников и образцов дипломов победителей и призеров олимпиад школьников\"\nПриказ Министерства образования и науки Российской Федерации от 27.11.2020 №678 «Об утверждении Порядка проведения всероссийской олимпиады школьников»\nПриказ Министерства образования и науки Российской Федерации от 02.12.2009 №695 «Об утверждении Положения о всероссийской олимпиаде школьников»\nФедеральный закон от 29.12.2012 №273-ФЗ «Об образовании в Российской Федерации»\nУниверсиада «Ломоносов»\nВсероссийская олимпиада студентов «Я-профессионал»\nМеждународная биологическая универсиада\nФормы работы с одаренными студентами в Московском университете\nЦентральная приемная комиссия МГУ (ЦПК) – правила приема, перечень и порядок предоставления особых прав (льгот) победителям и призерам олимпиад школьников.\nШколы юных и кружки при факультетах МГУ – бесплатные занятия для школьников на факультетах университета и профессиональная ориентация.\nПодготовительные курсы для поступающих в МГУ – программы подготовки школьников к ДВИ и ЕГЭ на факультетах МГУ.\nДни открытых дверей МГУ – знакомство с университетом и его факультетами."
+  },
+  "key_pdfs": {
+    "kcp_bak.pdf": "https://cpk.msu.ru/files/2026/kcp_bak.pdf",
+    "kcp_mag.pdf": "https://cpk.msu.ru/files/2026/kcp_mag.pdf",
+    "bak_exams.pdf": "https://cpk.msu.ru/files/2026/bak_exams.pdf",
+    "mag_exams.pdf": "https://cpk.msu.ru/files/2026/mag_exams.pdf",
+    "minimum.pdf": "https://cpk.msu.ru/files/2026/minimum.pdf",
+    "schedule.pdf": "https://cpk.msu.ru/files/2026/schedule.pdf",
+    "olymp_benefits.pdf": "https://cpk.msu.ru/files/2026/olymp_benefits.pdf",
+    "quota.pdf": "https://cpk.msu.ru/files/2026/quota.pdf",
+    "rules.pdf": "https://cpk.msu.ru/files/2026/rules.pdf"
+  },
+  "minimum_scores_text": "--- Page 1 ---\n \n \nМинимальное количество баллов, подтверждающее успешное прохождение \nвступительных испытаний для поступающих на 1 курс на обучение по \nпрограммам бакалавриата, программам специалитета и программам \nмагистратуры и аттестационных испытаний в МГУ имени М.В. Ломоносова \nв 2026 году\t\n1. Московский государственный университет имени М.В. Ломоносова \nустанавливает следующее минимальное количество баллов, подтверждающее \nуспешное прохождение вступительных испытаний для поступающих на 1 курс \nна обучение по программам бакалавриата и программам специалитета в 2026 году:\t\n1.1. Минимальное количество баллов, подтверждающее успешное \nпрохождение вступительных испытаний по результатам ЕГЭ – на уровне \nминимального количества баллов, необходимого для поступления на обучение по \nпрограммам бакалавриата и программам специалитета и установленного \nфедеральным органом исполнительной власти, осуществляющим функции по \nконтролю и надзору в сфере образования (за исключением минимального \nколичества баллов, устанавливаемого в пп. 1.3, 1.5, 1.6, 1.7, 1.9, 1.10 настоящего \nдокумента).\t\n1.2. Минимальное количество баллов, подтверждающее успешное \nпрохождение проводимых МГУ имени М.В. Ломоносова вступительных испытаний \nв письменной форме и дополнительных вступительных испытаний профильной \nнаправленности – на уровне минимального количества баллов, необходимого для \nпоступления на обучение по программам бакалавриата и программам специалитета \nи установленного федеральным органом исполнительной власти, осуществляющим \nфункции по контролю и надзору в сфере образования (за исключением \nминимального количества баллов, устанавливаемого в пп. 1.4, 1.8, 1.11 настоящего \nдокумента).\t\n1.3. Для поступающих на механико-математический факультет следующее \nминимальное количество баллов, подтверждающее успешное прохождение \nвступительного испытания в форме ЕГЭ: \nдля поступающих на обучение по специальности «Фундаментальная \nматематика и механика»: \nматематика – 70 баллов; \nфизика – 55 баллов; \nрусский язык – 60 баллов.\t\n\n--- Page 2 ---\n1.4. Для поступающих на механико-математический факультет на обучение \nпо специальности «Фундаментальная математика и механика» минимальное \nколичество баллов, подтверждающее успешное прохождение дополнительного \nвступительного испытания профильной направленности по математике, – 50 баллов. \n1.5. Для поступающих на факультет вычислительной математики и \nкибернетики следующее минимальное количество баллов, подтверждающее \nуспешное прохождение вступительного испытания в форме ЕГЭ: \nдля поступающих на обучение по направлению подготовки «Прикладная \nматематика и информатика» и «Фундаментальная информатика и \nинформационные технологии»: \nматематика – 60 баллов; \nфизика – 55 баллов; \nинформатика – 65 баллов; \nрусский язык – 60 баллов. \n1.6. Для поступающих на филологический факультет на обучение по \nнаправлению подготовки «Фундаментальная и прикладная лингвистика» \nминимальное количество баллов, подтверждающее успешное прохождение \nвступительного испытания в форме ЕГЭ по математике, – 60 баллов.\t\n1.7. Для поступающих на экономический факультет следующее минимальное \nколичество баллов, подтверждающее успешное прохождение вступительного \nиспытания в форме ЕГЭ: \nдля поступающих на обучение по направлению подготовки «Экономика»: \nматематика – 70 баллов; \nрусский язык – 60 баллов; \nдля поступающих на обучение по направлению подготовки «Менеджмент»: \nматематика – 60 баллов; \nрусский язык – 60 баллов.\t\n1.8. Для поступающих на экономический факультет на обучение по \nнаправлению подготовки «Экономика» минимальное количество баллов, \nподтверждающее успешное прохождение дополнительного вступительного \nиспытания профильной направленности по математике, – 50 баллов.\t\n1.9. Для поступающих в Институт стран Азии и Африки по направлению \nподготовки «Востоковедение и африканистика» минимальное количество баллов, \nподтверждающее успешное прохождение вступительного испытания в форме \nЕГЭ по иностранному языку, – 60 баллов. \n\n--- Page 3 ---\n1.10. Для поступающих на факультет искусственного интеллекта по \nнаправлению подготовки «Прикладная математика и информатика» минимальное \nколичество баллов, подтверждающее успешное прохождение вступительного \nиспытания в форме ЕГЭ: \nматематика – 70 баллов; \nфизика – 70 баллов; \nинформатика – 70 баллов; \nрусский язык – 60 баллов. \n1.11. Для поступающих на факультет искусственного интеллекта по \nнаправлению подготовки «Прикладная математика и информатика» минимальное \nколичество баллов, подтверждающее успешное прохождение дополнительного \nвступительного испытания профильной направленности по математике, – 50 баллов. \n1.12. Для поступающих на факультет журналистики для обучения по \nнаправлению подготовки «Журналистика», по направлению подготовки \n«Медиакоммуникации», в филиал МГУ в г. Севастополе для обучения по \nнаправлению подготовки «Журналистика», на исторический факультет для \nобучения по направлению подготовки «История искусств», на факультет искусств \nдля обучения по направлению подготовки «Изящные искусства», в высшую школу \nтелевидения для обучения по направлению подготовки «Телевидение» и в высшую \nшколу культурной политики и управления в гуманитарной сфере для обучения по \nспециальности «Продюсерство» минимальное количество баллов, подтверждающее \nуспешное прохождение вступительного испытания творческой направленности, – 40 \nбаллов. \n2. Московский государственный университет имени М.В. Ломоносова \nустанавливает минимальное количество баллов, подтверждающее успешное \nпрохождение вступительных испытаний для поступающих на 1 курс на обучение \nпо программам магистратуры в 2026 году, на уровне 40 баллов.\t\n3. Московский государственный университет имени М.В. Ломоносова \nустанавливает минимальное количество баллов, подтверждающее успешное \nпрохождение аттестационных испытаний в 2026 году, на уровне 40 баллов.\t",
+  "schedule_text": "--- Page 1 ---\nДата День недели Часы Комментарий\n20.06.2026 суббота 10.00 - 18.00\nНачало приема заявлений и документов у поступающих в МГУ на \nобучение по программам бакалавриата, программам специалитета и \nпрограммам магистратуры\n21.06.2026 воскресенье 10.00 - 14.00\n22.06.2026 понедельник 10.00 - 18.00\n23.06.2026 вторник 10.00 - 18.00\n24.06.2026 среда 10.00 - 18.00\n25.06.2026 четверг 10.00 - 18.00\n26.06.2026 пятница 10.00 - 18.00\n27.06.2026 суббота 10.00 - 18.00\n28.06.2026 воскресенье Прием абитуриентов не ведется\n29.06.2026 понедельник 10.00 - 18.00\n30.06.2026 вторник 10.00 - 18.00\nДата День недели Часы Комментарий\n01.07.2026 среда 10.00 - 18.00\n02.07.2026 четверг 10.00 - 18.00\n03.07.2026 пятница 10.00 - 18.00\n04.07.2026 суббота 10.00 - 18.00\n05.07.2026 воскресенье Прием абитуриентов не ведется\n06.07.2026 понедельник 10.00 - 18.00\n07.07.2026 вторник 10.00 - 18.00\n08.07.2026 среда 10.00 - 18.00\n09.07.2026 четверг 10.00 - 18.00\nГрафик работы приемных комиссий \nМГУ имени М.В.Ломоносова с 20 июня по 30 августа 2026 года\nИюнь\nИюль\n\n--- Page 2 ---\n10.07.2026 пятница 10.00 - 18.00\n11.07.2026 суббота 10.00 - 18.00\n12.07.2026 воскресенье Прием абитуриентов не ведется\n13.07.2026 понедельник 10.00 - 18.00\n14.07.2026 вторник 10.00 - 18.00\n15.07.2026 среда 10.00 - 18.00\nЗавершение приема документов у лиц, поступающих в МГУ на \nобучение по направлениям подготовки (специальностям), при приеме \nна которые проводятся дополнительные вступительные испытания \nпрофильной направленности, дополнительные вступительные \nиспытания творческой и (или) профессиональной направленности\n16.07.2026 четверг 10.00 - 18.00\n17.07.2026 пятница 10.00 - 18.00\n18.07.2026 суббота 10.00 - 18.00\n19.07.2026 воскресенье Прием абитуриентов не ведется\n20.07.2026 понедельник 10.00 - 18.00\n21.07.2026 вторник 10.00 - 18.00\n22.07.2026 среда 10.00 - 18.00\n23.07.2026 четверг 10.00 - 18.00\n24.07.2026 пятница 10.00 - 18.00\n25.07.2026 суббота 10.00 - 18.00\nЗавершение приема документов у лиц, поступающих в МГУ для \nобучения по программам бакалавриата и программам специалитета \nбез вступительных испытаний (в 17.00)\n26.07.2026 воскресенье 10.00 - 14.00\n27.07.2026 понедельник 10.00 - 18.00\nОбъявление и размещение на сайте Центральной приемной комиссии \nМГУ и сайтах приемных комиссий факультетов (филиалов) МГУ \nконкурсных списков поступающих на программы бакалавриата и \nпрограммы специалитета\n28.07.2026 вторник 10.00 - 18.00\n29.07.2026 среда 10.00 - 18.00\n30.07.2026 четверг 10.00 - 18.00\n31.07.2026 пятница 10.00 - 18.00\n\n--- Page 3 ---\nДата День недели Часы Комментарий\n01.08.2026 суббота 10.00 - 18.00\nЗавершение представления согласия на зачисление от лиц, \nпоступающих без вступительных испытаний в соответствии с частью \n4 и (или) 12 статьи 71 Федерального закона № 273-ФЗ, поступающих \nна места в пределах квот (в 12.00)\n02.08.2026 воскресенье Прием абитуриентов не ведется\n03.08.2026 понедельник 10.00 - 18.00\nИздание приказов о зачислении лиц, поступающих без \nвступительных испытаний в соответствии с частью 4 и (или) 12 \nстатьи 71 Федерального закона № 273-ФЗ, поступающих на места в \nпределах квот\n04.08.2026 вторник 10.00 - 18.00\n05.08.2026 среда 10.00 - 18.00\nЗавершение представления согласия на зачисление от лиц, \nвключенных в списки поступающих на основные конкурсные места и \nжелающих \nбыть зачисленными на основные конкурсные места (в 12.00)\n06.08.2026 четверг 10.00 - 18.00\n07.08.2026 пятница 10.00 - 18.00 Издание приказов о зачислении поступающих на основные конкурсные места\n08.08.2026 суббота 10.00 - 18.00\n09.08.2026 воскресенье 10.00 - 14.00\nЗавершение представления согласия на зачисление на незаполненные \nпосле основного этапа зачисления бюджетные места \n(при наличии) (в 12.00)\n10.08.2026 понедельник 10.00 - 18.00 Завершение приема документов у лиц, поступающих в МГУ для обучения по программам магистратуры\n11.08.2026 вторник 10.00 - 18.00 Издание приказов о зачислении поступающих на дополнительном этапе зачисления (при наличии)\n12.08.2026 среда 10.00 - 18.00\n13.08.2026 четверг 10.00 - 18.00\n14.08.2026 пятница 10.00 - 18.00\n15.08.2026 суббота 10.00 - 18.00 Завершение заключения договоров об образовании по программам бакалавриата и программам специалитета\n16.08.2026 воскресенье Прием абитуриентов не ведется\n17.08.2026 понедельник 10.00 - 18.00\n18.08.2026 вторник 10.00 - 18.00\n19.08.2026 среда 10.00 - 18.00\n20.08.2026 четверг 10.00 - 18.00\n21.08.2026 пятница 10.00 - 18.00\n22.08.2026 суббота 10.00 - 18.00\nАвгуст\n\n--- Page 4 ---\n23.08.2026 воскресенье Прием абитуриентов не ведется\n24.08.2026 понедельник 10.00 - 18.00 Завершение представления согласия на зачисление на основном этапе зачисления на программы магистратуры (в 12.00)\n25.08.2026 вторник 10.00 - 18.00 Издание приказов о зачислении поступающих на основном этапе зачисления на программы магистратуры\n26.08.2026 среда 10.00 - 18.00\nЗавершение представления согласия на зачисление на \nдополнительном этапе зачисления на программы магистратуры (при \nналичии) (в 12.00)\nЗавершение заключения договоров об образовании по программам \nмагистратуры\n27.08.2026 четверг 10.00 - 18.00 Издание приказов о зачислении поступающих на дополнительном этапе зачисления на программы магистратуры (при наличии)\n28.08.2026 пятница 10.00 - 18.00\n29.08.2026 суббота 10.00 - 18.00\n30.08.2026 воскресенье Прием абитуриентов не ведется\n14.00 - 15.00Обеденный перерыв  (при работе с 10.00 до 18.00)\nВремя работы может быть увеличено при необходимости по решению председателя \nприемной комиссии факультета (филиала)",
+  "bachelor_exam_schedule_text": "--- Page 1 ---\nДата\nВремя начала \nвступительных \nиспытаний \n(время  \nмосковское)\nДополнительные вступительные испытания \n/ вступительные испытания вместо ЕГЭ\n09:00 обществознание (ДВИ) (1 поток)\n15:00 биология (ДВИ) (1 поток)\n09:00 история (ДВИ) (1 поток)\n15:00 математика (ДВИ) (1 поток)\n09:00 физика (ДВИ) (1 поток)\n15:00 обществознание (ДВИ) (2 поток)\n09:00 математика (ДВИ) (2 поток)\n11:00 иностранный язык (вместо ЕГЭ)\n09:00\nвступительное испытание творческой \nнаправленности \"Журналистика\" (факультет \nжурналистики) (ДВИ) (1 поток)\n15:00 иностранный язык (ДВИ) (1 поток)\n09:00 математика (ДВИ) (3 поток)\nбиология (вместо ЕГЭ)\nхимия (вместо ЕГЭ)\n15:00 история (ДВИ) (2 поток)\n* Потоки вступительных испытаний проводятся в случае необходимости при \nформировании групп абитуриентов\n10 июля 2026 г.\nпятница\nРасписание вступительных испытаний для поступающих на \nпервый курс на обучение по программам бакалавриата и \nпрограммам специалитета в\nМГУ имени М.В.Ломоносова в 2026 году\n14 июля 2026 г.\nвторник \n15 июля 2026 г.\nсреда\n13 июля 2026 г.\nпонедельник \n11 июля 2026 г.\nсуббота\n12 июля 2026 г.\nвоскресенье\nВсе вступительные испытания проводятся с использованием дистанционных \nобразовательных технологий на портале МГУ имени М.В.Ломоносова – exam.msu.ru.\nРаспределение поступающих по дням и потокам* для сдачи дополнительного \nвступительного испытания осуществляется Центральной приемной комиссией МГУ с \nучетом даты приема документов приемной комиссией и часовых поясов поступающих.\nСписки абитуриентов, распределенных для сдачи дополнительного вступительного \nиспытания по дням и потокам, публикуются на сайте Центральной приемной комиссии МГУ - \ncpk.msu.ru не позднее чем за сутки до вступительного испытания. \n11:00\n\n--- Page 2 ---\n09:00 обществознание (ДВИ) (3 поток)\n10:00\nвступительное испытание творческой \nнаправленности \"Телевидение\" (высшая \nшкола телевидения) (ДВИ, устная часть)\nфизика (вместо ЕГЭ)\nлитература (вместо ЕГЭ)\n12:00 иностранный язык (ДВИ) (2 поток)\n15:00 математика (ДВИ) (4 поток)\n09:00 биология (ДВИ) (2 поток)\nвступительное испытание творческой \nнаправленности \"Медиакоммуникации\" \n(факультет журналистики) (ДВИ)\nвступительное испытание творческой \nнаправленности \"История искусств\" \n(исторический факультет) \n(ДВИ, устная часть)\nгеография (вместо ЕГЭ)\nобществознание (вместо ЕГЭ)\n15:00 математика (ДВИ) (5 поток)\n09:00 литература (ДВИ)\nвступительное испытание творческой \nнаправленности \"Телевидение\" (высшая \nшкола телевидения) (ДВИ, письменная \nчасть)\nвступительное испытание творческой \nнаправленности \"История искусств\" \n(исторический факультет) \n(ДВИ, письменная часть)\n11:00 математика (вместо ЕГЭ)\n15:00 обществознание (ДВИ) (4 поток)\n17 июля 2026 г.\nпятница\n* Потоки вступительных испытаний проводятся в случае необходимости при \nформировании групп абитуриентов\n18 июля 2026 г.\nсуббота\n16 июля 2026 г.\nчетверг 11:00\n10:00\n11:00\n10:00\n\n--- Page 3 ---\n09:00 химия (ДВИ)\n10:00\nвступительное испытание творческой \nнаправленности \"Журналистика\" (факультет \nжурналистики) (ДВИ) (2 поток)\nинформатика и ИКТ (вместо ЕГЭ)\nистория (вместо ЕГЭ)\n15:00 математика (ДВИ) (6 поток)\n09:00 история (ДВИ) (3 поток)\n10:00\nвступительное испытание творческой \nнаправленности \"Продюсерство\" (высшая \nшкола культурной политики и управления в \nгуманитарной сфере) (ДВИ, устная часть)\n11:00 русский язык (вместо ЕГЭ)\n15:00 физика (ДВИ) (2 поток)\nгеография (ДВИ)\nвступительное испытание творческой \nнаправленности \"Изящные искусства\" \n(факультет искусств) (ДВИ) \n12:00\nвступительное испытание творческой \nнаправленности \"Продюсерство\" (высшая \nшкола культурной политики и управления в \nгуманитарной сфере) (ДВИ, письменная \nчасть)\n09:00\n15:00\n09:00\n15:00\n* Потоки вступительных испытаний проводятся в случае необходимости при \nформировании групп абитуриентов\n23 июля 2026 г.\nчетверг\nрезервный день (ДВИ)24 июля 2026 г. пятница\n20 июля 2026 г.\nпонедельник\nрезервный день (ЕГЭ)\n09:00\n19 июля 2026 г.\nвоскресенье\n21 июля 2026 г.\nвторник\n11:00",
+  "master_exam_schedule_text": "--- Page 1 ---\nВступительные \nиспытания Дата проведения \nМеханико-математический факультет\nУкрупненная группа направлений подготовки \n\"Математика и механика\" (направления подготовки \n\"Математика\" и \"Механика и математическое \nмоделирование\") \nНаправление подготовки \"Математика и компьютерные \nнауки\"\nНаправление подготовки \"Прикладная математика и \nинформатика\"\nНаправление подготовки \"Фундаментальная \nинформатика и информационные технологии\"\nНаправление подготовки \"Физика\" физика (письменно, устно) * первый поток: 24 июня основной поток: 13 августа\nНаправление подготовки \"Физика\" - иностранные \nграждане физика (письменно) * первый поток: 2 июля основной поток: 13 августа\nХимический факультет\nНаправление подготовки \"Химия\" (образовательные \nпрограммы, реализуемые на русском языке) химия (письменно) * первый поток: 29 июня основной поток: 12 августа\nНаправление подготовки \"Химия\" (образовательные \nпрограммы, реализуемые на английском языке)\nхимия (на английском \nязыке) (письменно)\n* первый поток: 29 июня \nосновной поток: 12 августа\nНаправление подготовки \"Химия\", образовательная \nпрограмма \"Аналитическая химия для решения \nпроблем экологии\"\nхимия (письменно) * первый поток: 29 июня основной поток: 12 августа\nНаправление подготовки \"Химическая технология\" химия (письменно) * первый поток: 29 июня основной поток: 12 августа\nФизический факультет\nСроки проведения вступительных испытаний в МГУ имени М.В.Ломоносова для \nпоступающих на первый курс на обучение по программам магистратуры в 2026 году\nВступительные испытания проводятся с использованием дистанционных образовательных \nтехнологий. Время начала вступительных испытаний, платформа онлайн прокторинга и регламент \nпроведения вступительных испытаний публикуются на сайте приемной комиссии факультета, \nпроводящего вступительное испытание.\nФакультет, направление подготовки, \nобразовательная программа\nФакультет вычислительной математики и кибернетики\nприкладная математика и \nинформатика (письменно)\n* первый поток: 29 июня\nосновной поток: 13 августа\nНаправление подготовки \"Математика\" \nобразовательная программа \"Геометрия и квантовые \nполя\" (на английском языке)\nматематика (письменно, \nустно)\n* первый поток: \n23 июня - письменная часть, \n25 июня - устная часть\nосновной поток: \n11 августа - письменная часть,\n13 августа - устная часть\nматематика (письменно) * первый поток: 26 июня основной поток: 12 августа\n* Поток вступительных испытаний проводится в случае необходимости при формировании групп абитуриентов\n\n--- Page 2 ---\nГруппа образовательных программ \"Биология\" биология (письменно) * первый поток: 25 июня основной поток: 14 августа\nОбразовательная программа \"Структурная биология и \nбиотехнология\"\nструктурная биология и \nбиотехнология \n(письменно)\n* первый поток: 25 июня   \nосновной поток: 14 августа\nОбразовательная программа \"Геномика и здоровье \nчеловека\"\nмолекулярная генетика и \nгеномика с основами \nбиоинформатики \n(письменно, устно)\n* первый поток: 24 июня   \nосновной поток: 13 августа\nНаправление подготовки \"Экология и \nприродопользование\" экология (письменно) * первый поток: 24 июня   основной поток: 13 августа\nНаправление подготовки \"Почвоведение\" почвоведение (письменно)\n* первый поток: 27 июня\n* второй поток: 18 июля\nосновной поток: 15 августа\nНаправление подготовки \"Экология и \nприродопользование\" экология (письменно)\n* первый поток: 27 июня\n* второй поток: 18 июля\nосновной поток: 15 августа\nНаправление подготовки \"Геология\" геология (письменно) * первый поток: 26 июня основной поток: 12 августа\nГеографический факультет\nУкрупненная группа направлений подготовки \"Науки о \nЗемле\" (направления подготовки \"География\", \n\"Картография и геоинформатика\", \n\"Гидрометеорология\", \"Экология и \nприродопользование\")\nгеография (письменно) * первый поток: 25 июня основной поток: 15 августа\nНаправление подготовки \"Туризм\" теория и практика туризма (письменно) * первый поток: 25 июня основной поток: 15 августа\nОбразовательная программа \"Фундаментальное \nматериаловедение\"\nОбразовательная программа \"Новые материалы и \nтехнологии для устойчивого развития\" (в рамках \nнаучно-образовательной школы \"Будущее планеты и \nглобальные изменения окружающей среды\")\nНаправление подготовки \"Биология\", образовательная \nпрограмма \"Регенеративная биомедицина\"\nбиология и \nрегенеративная \nбиомедицина (письменно)\n* первый поток: 23 июня \nосновной поток: 14 августа\nНаправление подготовки \"Промышленная фармация\", \nобразовательная программа \"Организация и \nрегуляторное сопровожение фармацевтических \nисследований\", \"Контроль качества в \nфармацевтической разработке\nлекарственных средств\"\nбиология и химия \n(письменно)\n* первый поток: 23 июня \nосновной поток: 14 августа\nБиологический факультет\nНаправление подготовки \"Биология\"\nфизико-химия и \nтехнология материалов \n(письменно)\n* первый поток: 25 июня \nосновной поток: 11 августа\nФакультет почвоведения\nГеологический факультет \nФакультет фундаментальной медицины\nФакультет наук о материалах\nНаправление подготовки \"Химия, физика и механика материалов\" \n* Поток вступительных испытаний проводится в случае необходимости при формировании групп абитуриентов\n\n--- Page 3 ---\nНаправление подготовки \"История\" всеобщая и отечественная история (письменно) * первый поток: 23 июня   основной поток: 13 августа\nНаправление подготовки \"История искусств\" история искусства (письменно) * первый поток: 23 июня   основной поток: 12 августа\nНаправление подготовки \"Филология\" филология (письменно) * первый поток: 24 июня основной поток: 13 августа\nНаправление подготовки \"Филология\" - иностранные \nграждане филология (письменно) * первый поток: 25 июня основной поток: 14 августа\nНаправление подготовки \"Фундаментальная и \nприкладная лингвистика\"\nфундаментальная и \nприкладная\nлингвистика (письменно)\n* первый поток: 24 июня \nосновной поток: 15 августа\nНаправление подготовки \"Философия\" философия (письменно) * первый поток: 23 июня основной поток: 12 августа\nНаправление подготовки \"Религиоведение\" религиоведение (письменно) * первый поток: 24 июня основной поток: 14 августа\nНаправление подготовки \"Культурология\" культурология (письменно) * первый поток: 24 июня основной поток: 15 августа\nНаправление подготовки \"Реклама и связи с \nобщественностью\"\nреклама и связи с \nобщественностью \n(письменно)\n* первый поток: 23 июня \nосновной поток: 13 августа\nНаправление подготовки \"Прикладная этика\" прикладная этика (письменно) * первый поток: 25 июня основной поток: 16 августа\nФилологический факультет\nФилософский факультет\n* Поток вступительных испытаний проводится в случае необходимости при формировании групп абитуриентов\nИсторический факультет\n\n--- Page 4 ---\nОбразовательная программа \"Анализ данных в \nэкономике\"\nанализ данных в \nэкономике (письменно)\n* первый поток: 26 июня \nосновной поток: 13 августа\nОбразовательная программа \"Национальные модели \nустойчивого развития\"\nнациональные модели \nустойчивого развития \n(письменно)\n* первый поток: 26 июня \nосновной поток: 13 августа\nОбразовательная программа \"Экономическая политика\" экономическая политика (письменно) * первый поток: 26 июня основной поток: 13 августа\nОбразовательная программа \"Мировая экономика\" мировая экономика (письменно) * первый поток: 26 июня основной поток: 13 августа\nОбразовательная программа \"Поведенческая экономика \nи институты\"\nповеденческая экономика \nи институты (письменно)\n* первый поток: 26 июня \nосновной поток: 13 августа\nОбразовательная программа \"Маркетинг\" маркетинг (письменно) * первый поток: 26 июня основной поток: 13 августа\nОбразовательная программа \"Управление развитием \nбизнеса\"\nуправление развитием \nбизнеса (письменно)\n* первый поток: 26 июня \nосновной поток: 13 августа\nОбразовательная программа \"Инновационный \nменеджмент\"\nинновационный \nменеджмент (письменно)\n* первый поток: 26 июня \nосновной поток: 13 августа\nмеждународный бизнес \nменеджмент (на \nанглийском языке) \n(письменно)\n* первый поток: 26 июня \nосновной поток: 13 августа\nмеждународный бизнес \nменеджмент (на \nанглийском языке) (устно)\n* первый поток: 26-27 июня \nосновной поток: 13-14 августа\nОбразовательная программа \"Корпоративная \nотчетность и финансы\nкорпоративная отчетность \nи финансы (письменно)\n* первый поток: 26 июня \nосновной поток: 13 августа\nОбразовательная программа \"Финансовые рынки и \nинституты\"\nфинансовые рынки и \nинституты (письменно)\n* первый поток: 26 июня \nосновной поток: 13 августа\nОбразовательная программа \"Финансовая аналитика\" финансовая аналитика (письменно) * первый поток: 26 июня основной поток: 13 августа\nЮридический факультет\nНаправление подготовки \"Юриспруденция\", группа \nобразовательных программ \"Правоведение\", очная и \nочно-заочная форма\nправоведение (письменно) * первый поток: 25 июня основной поток: 15 августа\nНаправление подготовки \"Юриспруденция\", группа \nобразовательных программ \"Практическая \nюриспруденция\" \nпрактическая \nюриспруденция \n(письменно)\n* первый поток: 25 июня \nосновной поток: 15 августа\nНаправление подготовки \"Юриспруденция\" -\n иностранные граждане\nосновы российского права \n(письменно)\n* первый поток: 25 июня \nосновной поток: 15 августа\nОбразовательная программа \"Международный бизнес \nменеджмент\" (\"International Business Management\") \n(программа на английском языке)\nЭкономический факультет\nНаправление подготовки \"Менеджмент\"\nНаправление подготовки \"Экономика\"\n* Поток вступительных испытаний проводится в случае необходимости при формировании групп абитуриентов\nНаправление подготовки \"Финансы и кредит\"\n\n--- Page 5 ---\nНаправление подготовки \"Журналистика\" журналистика (письменно) * первый поток: 25 июня основной поток: 12 августа\nНаправление подготовки \"Медиакоммуникации\" медиакоммуникации (письменно) * первый поток: 23 июня основной поток: 13 августа\nНаправление подготовки \"Журналистика\", \nобразовательная программа \"Журналистика\"  - \nиностранные граждане\nжурналистика (письменно) * первый поток: 25 июня основной поток: 12 августа\nНаправление подготовки \"Журналистика\", \nобразовательная программа \"Российская журналистика \nи культура в глобальном контексте\" (на английском \nязыке) - иностранные граждане\nжурналистика (на \nанглийском языке) \n(письменно)\n* первый поток: 26 июня \nосновной поток: 13 августа\nпсихология (письменно) * первый поток: 24 июня основной поток: 12 августа\nиностранный язык \n(письменно)\n* первый поток: 25 июня \nосновной поток: 13 августа\nНаправление подготовки \"Востоковедение и \nафриканистика\"\nисследования стран Азии \nи Африки (письменно)\n* первый поток: 25 июня \nосновной поток: 12 августа\nНаправление подготовки \"Социология\" социология (письменно) * первый поток: 27 июня основной поток: 12 августа\nНаправление подготовки \"Социология\" - иностранные \nграждане социология (письменно) * первый поток: 27 июня основной поток: 12 августа\n* Поток вступительных испытаний проводится в случае необходимости при формировании групп абитуриентов\nСоциологический факультет\nФакультет журналистики\nФакультет психологии\nНаправление подготовки \"Психология\", очная и очно-\nзаочная форма\nИнститут стран Азии и Африки\n\n--- Page 6 ---\nФакультет иностранных языков и регионоведения\nНаправление подготовки \"Лингвистика\", группа \nобразовательных программ, очная и очно-заочная форма лингвистика (письменно) * первый поток: 26 июня основной поток: 12 августа\nНаправление подготовки \"Лингвистика\", \nобразовательная программа \"Коммуникативные коды в \nсовременном межкультурном пространстве\"\nлингвистика (на \nанглийском языке) \n(письменно)\n* первый поток: 26 июня \nосновной поток: 12 августа\nНаправление подготовки \"Лингвистика\", \nобразовательные программы \"Русский язык\", \"Русский \nи французский языки и культуры\" - иностранные \nграждане\nлингвистика (письменно, \nустно)\n* первый поток: \n26 июня - письменная часть\n27 июня - устная часть\nНаправление подготовки \"Культурология\", \nобразовательная программа \"Компаративные \nисследования культурного наследия\"\nкультурология (письменно) * первый поток: 26 июня основной поток: 11 августа\nНаправление подготовки \"Регионоведение России\", \nобразовательная программа \"Россия в современном \nмировом пространстве\"\nрегионоведение России \n(письменно)\n* первый поток: 26 июня \nосновной поток: 13 августа\nНаправление подготовки \"Регионоведение России\", \nобразовательные программы \"Русская история и\nкультура\", \"Россия в глобальном мире\" - иностранные \nграждане\nрегионоведение России \n(письменно) основной поток: 26 июня\nНаправление подготовки \"Зарубежное \nрегионоведение\", образовательные программы \n\"Урбанистика и города будущего\", \"Социокультурное \nрегионоведение стран и регионов\", \"Международный \nтуризм\"\nзарубежное \nрегионоведение \n(письменно)\n* первый поток: 26 июня \nосновной поток: 13 августа\nФакультет биоинженерии и биоинформатики\nНаправление подготовки \"Биология\", образовательная \nпрограмма \"Управление высокотехнологичными \nпроектами в сфере биоинженерии и фармацевтики\"\nхимия и биология\n(письменно)\n* первый поток: 24 июня \nосновной поток: 12 августа\nНаправление подготовки \"Промышленная фармация\", \nобразовательные программы \"Фармацевтическая \nразработка\", \"Производство лекарств\"\nхимия и биология\n(письменно)\n* первый поток: 24 июня \nосновной поток: 12 августа\nНаправление подготовки \"Биология\", образовательная \nпрограмма \"Применение машинного обучения в \nбиологии\" \nбиоинженерия и \nбиоинформатика \n(письменно)\n* первый поток: 24 июня \nосновной поток: 12 августа\nФакультет фундаментальной физико-химической инженерии\nНаправление подготовки \"Прикладные математика и \nфизика\", образовательные программы \"Новые \nэнергетические технологии\", \"Фундаментальное \nматериаловедение\", \"Физико-химическая инженерия \nбиосистем\"\nфизика (письменно, устно) * первый поток: 24 июня основной поток: 14 августа\n* Поток вступительных испытаний проводится в случае необходимости при формировании групп абитуриентов\n\n--- Page 7 ---\nВысшая школа инновационного бизнеса\nНаправление подготовки \"Химия\", образовательная \nпрограмма \"Химическая переработка углеводородного \nсырья\"\nхимия (письменно) * первый поток: 30 июня основной поток: 13 августа\nНаправление подготовки \"Геология\", образовательные \nпрограммы \"Геолого-геофизические исследования \nнефтяных и газовых месторождений\", \"Управление \nприродными ресурсами\", \"Инженерно-геологические \nизыскания для инфраструктурных комплексов в \nнефтегазодобывающих регионах\"\nгеология (письменно) * первый поток: 30 июня основной поток: 13 августа\nНаправление подготовки \"Государственное и \nмуниципальное управление\", образовательная \nпрограмма \"Государственное администрирование\"\nНаправление подготовки \"Государственное и \nмуниципальное управление\", образовательная \nпрограмма \"Искусственный интеллект и цифровые \nкоммуникации в государственном администрировании\"\nНаправление подготовки \"Государственное и \nмуниципальное управление\", образовательная \nпрограмма \"Государственное администрирование в \nспорте в международном олимпийском движении\"\nНаправление подготовки \"Бизнес-информатика\", \nобразовательная программа \"Искусственный интеллект \nи цифровая трансформация бизнес-информатики\"\nосновы бизнес-\nинформатики (письменно)\n* первый поток: 25 июня \n* второй поток: 28 июля\nосновной поток: 12 августа\nНаправление подготовки \"Культурология\", \nобразовательная программа \"Администрирование \nкреативных индустрий\"\nосновы культурологии \n(письменно)\n* первый поток: 25 июня \n* второй поток: 28 июля\nосновной поток: 12 августа\nНаправление подготовки \"Управление персоналом\", \nобразовательная программа \"Кадровое \nадминистрирование\"\nосновы управления \nперсоналом (письменно) \n* первый поток: 25 июня \n* второй поток: 28 июля\nосновной поток: 12 августа\nВысшая школа государственного аудита\nНаправление подготовки \"Государственный аудит\", \nобразовательные программы \"Финансовое \nрегулирование и контроль\", \"Аудит и финансовый \nконтроль в сфере природопользования и охраны \nокружающей среды\"\nэкономика (письменно) * первый поток: 26 июня основной поток: 12 августа\nНаправление подготовки \"Юриспруденция\", \nобразовательные программы \"Правовое регулирование \nгосударственного управления и контроля\", \n\"Финансовые расследования\", \"Финансовая \nбезопасность\", \"Компьютерное право и \nинформационная безопасность\"\nправоведение (письменно)\n* первый поток: 26 июня \n* второй поток: 27 июля\nосновной поток: 14 августа\nОбразовательная программа \"Телепроизводство и \nтелевещание\", очная и очно-заочная форма\nОбразовательная программа \"Ведение видеоблогов\"\nВысшая школа телевидения\nосновы государственного \nи муниципального \nуправления (письменно)\n* первый поток: 27 июня\n* второй поток: 30 июля\nосновной поток: 14 августа\nтеория и практика \nтелевидения (письменно)\nНаправление подготовки \"Телевидение\"\n* первый поток: 24 июня \nосновной поток: 11 августа\n* Поток вступительных испытаний проводится в случае необходимости при формировании групп абитуриентов\nВысшая школа государственного администрирования\n\n--- Page 8 ---\nНаправление подготовки \"Социология\" социология (письменно) * первый поток: 23 июня основной поток: 12 августа    \nНаправление подготовки \"Менеджмент\" менеджмент (письменно) * первый поток: 27 июня     основной поток: 13 августа\nНаправление подготовки \"Управление персоналом\" основы управления персоналом (письменно) * первый поток: 26 июня   основной поток: 14 августа\nОбразовательные программы \"Общая политология\", \n\"Историческая политика\", \"Искусственный интеллект и \nцифровые технологии в современной политике\", \n\"Политическое образование и гражданское \nпросвещение\"\nОбразовательные программы \"Российская политика\", \n\"Научная политика и технологическое развитие\", \n\"Международные отношения и внешняя политика\nсовременной России\", \"Лидерство в социальной и \nполитической сферах\", \"Избирательные системы и \nизбирательный процесс\"\nОбразовательная программа \"Социальная архитектура\"\nОбразовательная программа \"Государственная \nполитика в Евразии\" (\"Public Policy in Eurasia\")\nОбразовательная программа\n\"Международные отношения и экономическая \nдипломатия\" (\"Political Science:\nInternational Relations and Economic Diplomacy\")\nОбразовательная программа \"Глобальный порядок: \nтрансформации и вызовы\" (\"Global Order: Transformations \nand Challenges\") (на английском языке)\nОбразовательная программа \"Общая конфликтология\" \nОбразовательная программа \"Стратегические \nкоммуникации, информационные и гибридные войны\" \nв рамках научно-образовательных школ \n\"Математические методы анализа сложных систем\" и\n\"Сохранение мирового культурно-исторического \nнаследия\". Программа реализуется факультетом \nполитологии совместно с факультетом глобальных \nпроцессов, факультетом вычислительной математики и \nкибернетики, факультетом журналистики)\nНаправление подготовки \"Менеджмент\", очная и очно-\nзаочная форма менеджмент (письменно)\n* первый поток: 29 июня \nвторой поток: 14 июля   \nосновной поток: 12 августа\nНаправление подготовки \"Изящные искусства\" история и теория искусства (письменно) * первый поток: 26 июня * второй поток: 13 июля основной поток: 12 августа\n* Поток вступительных испытаний проводится в случае необходимости при формировании групп абитуриентов\nФакультет искусств\nВысшая школа культурной политики и управления в гуманитарной сфере\nНаправление подготовки \"Политология\" \nФакультет политологии\nВысшая школа современных социальных наук\nполитология (письменно)\n* первый поток: 30 июня \n* второй поток: 22 июля   \nосновной поток: 11 августа\n* первый поток: 30 июня \n* второй поток: 22 июля   \nосновной поток: 11 августа\nконфликтология \n(письменно)\nНаправление подготовки \"Конфликтология\" \n\n--- Page 9 ---\nНаправление подготовки \"Управление персоналом\" основы управления персоналом (письменно) * первый поток: 27 июня основной поток: 14 августа\nНаправление подготовки \"Государственное и \nмуниципальное управление\", группа образовательных \nпрограмм \"Государственное и муниципальное \nуправление\"\nосновы государственного \nи муниципального \nуправления (письменно)\n* первый поток: 27 июня\nосновной поток: 12 августа\nНаправление подготовки \"Менеджмент\" менеджмент (письменно) * первый поток: 28 июня основной поток: 16 августа\nНаправление подготовки \"Менеджмент\", \nобразовательная программа  \"Государственное и \nкорпоративное управление развитием человеческого \nкапитала\" (\"Public and Corporate Management of Human \nCapital Development\") (на английском языке) \nменеджмент (письменно) \n(на английском языке)\n* первый поток: 28 июня\nосновной поток: 18 августа\nНаправление подготовки \"Политология\" политология (письменно) * первый поток: 28 июня основной поток: 18 августа\nНаправление подготовки \"Менеджмент\" менеджмент (письменно) * первый поток: 26 июня основной поток: 12 августа\nНаправление подготовки \"Международные отношения\" история международных отношений (письменно) * первый поток: 25 июня * второй поток: 29 июля основной поток: 13 августа\nОбразовательные программы \"Экономическая и \nфинансовая стратегия\", \"Мировая экономика: \nсовременные тенденции развития\"\nОбразовательная программа \"Экономика и \nматематические методы\"\nОбразовательные программы \"Глобальная экономика и \nуправление\", \"Глобальные политические процессы и \nдипломатия\", \"Глобальная энергетика и\nмеждународный бизнес\", \"Глобальные экономические \nпроцессы\", \"Глобальные политические процессы\", \n\"Международное гуманитарное сотрудничество\"\nмеждународные \nотношения (письменно) \n* первый поток: 26 июня \nосновной поток: 12 августа\nНаправление подготовки \"Международные отношения\"\nНаправление подготовки \"Экономика\"\nМосковская школа экономики\nФакультет мировой политики\nВысшая школа бизнеса\nФакультет государственного управления\nОбразовательная программа \"Международная \nэкономика и финансы\" (на английском языке)\nобщая экономическая \nтеория (на английском \nязыке) (письменно, устно)\n* первый поток: 23 июня \n* второй поток: 17 июля\nосновной поток: 12 августа\nобщая экономическая \nтеория (письменно)\nФакультет глобальных процессов\n* первый поток: 26 июня \nосновной поток: 12 августа\n* Поток вступительных испытаний проводится в случае необходимости при формировании групп абитуриентов\n\n--- Page 10 ---\nОбразовательные программы \"Теория, история, \nметодология перевода\", \"Теория и практика устного \nперевода\", \"Теория и практика письменного перевода\"\nиностранный язык \n(письменно, устно)\n* первый поток: 23 июня \nосновной поток: 12 августа\nНаправление подготовки \"Лингвистика\", \nобразовательная программа \"Теория, история, \nметодология перевода\" - иностранные граждане\nиностранный язык \n(письменно, устно)\n* первый поток: 23 июня \nосновной поток: 12 августа\nНаправление подготовки \"Лингвистика\", \nобразовательная программа \"Русский язык в \nмежъязыковой коммуникации\" - иностранные граждане\nрусский язык (письменно, \nустно)\n* первый поток: \n26 июня - устная часть\n27 июня - письменная часть\nосновной поток: \n13 августа - устная часть\n14 августа - письменная часть\nНаправление подготовки \"Системный анализ и \nуправление\"\nинновационный \nменеджмент (письменно, \nустно)\n* первый поток: 27 июня\nвторой поток: 9 июля\nосновной поток: 12 августа\nНаправление подготовки \"Управление персоналом\"\nосновы управления \nперсоналом (письменно, \nустно)\n* первый поток: 27 июня\nвторой поток: 10 июля\nосновной поток: 13 августа\nНаправление подготовки \"Инноватика\"\nинновационный \nменеджмент (письменно, \nустно)\n* первый поток: 27 июня\nвторой поток: 9 июля\nосновной поток: 12 августа\nНаправление подготовки \"Биология\", образовательная \nпрограмма научно-образовательной школы \n\"Молекулярные технологии живых систем и \nсинтетическая биология\": \"Молекулярная \nбиотехнология\" (реализуется совместно с химическим \nфакультетом)\nНаправление подготовки \"Биология\", образовательная \nпрограмма \"Общая и прикладная биотехнология\"\nНаправление подготовки \"Биотехнология\"\nУкрупненная группа направлений подготовки \n\"Математика и механика\"(направления подготовки \n\"Прикладная математика и информатика\" и \"Механика \nи математическое моделирование\")\nприкладная математика и \nинформатика (письменно)\n* первый поток: 27 июня\nвторой поток: 23 июля\nосновной поток: 13 августа\nНаправление подготовки \"Биология\"\n(образовательная программа \"Космические медико-\nбиологические исследования\")\nбиология (письменно)\n* первый поток: 26 июня\nвторой поток: 24 июля\nосновной поток: 14 августа\nНаправление подготовки \"Государственное и \nмуниципальное управление\" (образовательная \nпрограмма \"Государственное управление в \nкосмической отрасли\")\nосновы государственного \nи муниципального \nуправления (письменно)\n* первый поток: 26 июня\nвторой поток: 24 июля\nосновной поток: 14 августа\nВысшая школа перевода\nВысшая школа управления и инноваций\nБиотехнологический факультет\nФакультет космических исследований\nбиология (письменно) * первый поток: 26 июня основной поток: 17 августа\n* Поток вступительных испытаний проводится в случае необходимости при формировании групп абитуриентов\nНаправление подготовки \"Лингвистика\"\n\n--- Page 11 ---\nНаправление подготовки \"Прикадная математика и \nинформатика\"\nприкладная математика и \nинформатика (письменно)\n* первый поток: 26 июня\nосновной поток: 14 августа\nОбразовательная программа \"Учитель профильной \nшколы\"\nОбразовательная программа \"Управление \nобразовательными системами\"\nОбразовательная программа \"Преподавание \nестественно-научных дисциплин\"\nОбразовательные программы \"Фундаментальное \nпедагогическое образование\", \"Управление \nобразованием\" - иностранные граждане\nНаправление подготовки \"Прикладная математика и \nинформатика\"\nприкладная математика и \nинформатика (письменно, \nустно) \n* первый поток: 27 июня \nосновной поток: 15 августа\nНаправление подготовки \"Физика\" физика (письменно, устно) * первый поток: 26 июня основной поток: 11 августа\nНаправление подготовки \"Прикладная математика и \nинформатика\", образовательные программы \n\"Вычислительные методы и методика моделирования\", \n\"Суперкомпьютерные технологии математического \nмоделирования и обработки данных\"\nприкладная математика и \nинформатика (письменно)\n* первый поток: 24 июня\n* второй поток: 27 июля\n основной поток: 12 августа\nНаправление подготовки \"Физика\", образовательные \nпрограммы \"Теоретическая физика\", \"Экстремальные \nэлектромагнитные поля, релятивистская плазма и \nаттосекундная физика\", \"Ядерная физика и фотоника\"\nфизика (письменно, устно)\n* первый поток: 24 июня\n* второй поток: 28 июля\n основной поток: 13 августа\nпсихология (письменно) * первый поток: 26 июня основной поток: 11 августа\nиностранный язык \n(письменно)\n* первый поток: 29 июня \nосновной поток: 13 августа\nНаправление подготовки \"Государственное и \nмуниципальное управление\", образовательная \nпрограмма \"Государственная политика и \nинновационное развитие территорий\"\nосновы государственного \nи муниципального \nуправления (письменно)\n* первый поток: 24 июня \nосновной поток: 11 августа\nНаправление подготовки \"Журналистика\", \nобразовательная программа \"Современные медиа: \nтеория и практика\"\nжурналистика (письменно) * первый поток: 25 июня основной поток: 12 августа\n* Поток вступительных испытаний проводится в случае необходимости при формировании групп абитуриентов\nФакультет педагогического образования\nФилиал МГУ в г. Севастополе\nНаправление подготовки \"Психология, образовательная \nпрограмма \"Социально-психологическое \nсопровождение профессиональной деятельности\"\nФилиал МГУ в г. Сарове\nФилиал МГУ в г. Дубне\nФакультет искусственного интеллекта\nНаправление подготовки \"Педагогическое образование\"\nосновы образовательной \nдеятельности (письменно, \nустно)\n* первый поток: 27 июня \nосновной поток: 13 августа"
+}
