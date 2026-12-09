@@ -183,9 +183,10 @@ def parse_mag_prog_vi_pdf(pdf_bytes: bytes) -> list[dict]:
                             "priority": cells[5] or None,
                             "subject": cells[6],
                             "language": cells[7] or None,
-                            "format": cells[8] if len(cells) > 8 else None,
-                            "min_score_budget": cells[9] if len(cells) > 9 else None,
-                            "min_score_paid": cells[10] if len(cells) > 10 else None,
+                            "min_score_budget": cells[8] if len(cells) > 8 else None,
+                            "min_score_special_right": cells[9] if len(cells) > 9 else None,
+                            "max_score": cells[10] if len(cells) > 10 else None,
+                            "format": cells[11] if len(cells) > 11 else None,
                         })
     return programs
 

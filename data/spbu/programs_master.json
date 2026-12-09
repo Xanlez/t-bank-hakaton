@@ -13,9 +13,10 @@
         "priority": "1",
         "subject": "Математика",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6046.2026",
@@ -39,9 +40,10 @@
         "priority": "1",
         "subject": "Компьютерные науки",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5889.2026",
@@ -65,9 +67,10 @@
         "priority": "1",
         "subject": "Теория игр и исследование операций",
         "language": "английский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5644.2026",
@@ -91,9 +94,10 @@
         "priority": "1",
         "subject": "Математическое моделирование, программирование и искусственный интеллект",
         "language": "русский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6078.2026",
@@ -117,9 +121,10 @@
         "priority": "1",
         "subject": "Прикладная математика и информатика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6080.2026",
@@ -143,9 +148,10 @@
         "priority": "1",
         "subject": "Прикладная математика и информатика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5505.2026",
@@ -169,9 +175,10 @@
         "priority": "1",
         "subject": "Механика и математическое моделирование",
         "language": "русский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6079.2026",
@@ -195,9 +202,10 @@
         "priority": "1",
         "subject": "Технологии искусственного интеллекта и Big Data",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5893.2026",
@@ -221,9 +229,10 @@
         "priority": "1",
         "subject": "Физика",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5510.2026",
@@ -247,9 +256,10 @@
         "priority": "1",
         "subject": "Физика",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6095.2026",
@@ -273,9 +283,10 @@
         "priority": "1",
         "subject": "Физика",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5511.2026",
@@ -299,9 +310,10 @@
         "priority": "1",
         "subject": "Физика",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5760.2026",
@@ -325,9 +337,10 @@
         "priority": "1",
         "subject": "Химия",
         "language": "русский",
-        "format": "45",
-        "min_score_budget": "40",
-        "min_score_paid": "100"
+        "min_score_budget": "45",
+        "min_score_special_right": "40",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6036.2026",
@@ -348,9 +361,10 @@
         "priority": "1",
         "subject": "Геология",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5515.2026",
@@ -374,9 +388,10 @@
         "priority": "1",
         "subject": "Геология",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5798.2026",
@@ -400,9 +415,10 @@
         "priority": "1",
         "subject": "Геология",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5833.2026",
@@ -426,9 +442,10 @@
         "priority": "1",
         "subject": "Общественная география",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5840.2026",
@@ -452,9 +469,10 @@
         "priority": "1",
         "subject": "Картография и геоинформатика",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5523.2026",
@@ -478,9 +496,10 @@
         "priority": "1",
         "subject": "Гидрометеорология",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5779.2026",
@@ -504,9 +523,10 @@
         "priority": "1",
         "subject": "Гидрометеорология",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5746.2026",
@@ -530,9 +550,10 @@
         "priority": "1",
         "subject": "Экология и природопользование",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5797.2026",
@@ -556,9 +577,10 @@
         "priority": "1",
         "subject": "Экология",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6059.2026",
@@ -582,9 +604,10 @@
         "priority": "1",
         "subject": "Биология",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6055.2026",
@@ -605,9 +628,10 @@
         "priority": "1",
         "subject": "Биология",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6058.2026",
@@ -631,9 +655,10 @@
         "priority": "1",
         "subject": "Биоинформатика",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6056.2026",
@@ -657,9 +682,10 @@
         "priority": "1",
         "subject": "Почвоведение",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5522.2026",
@@ -683,9 +709,10 @@
         "priority": "1",
         "subject": "Искусственный интеллект и наука о данных",
         "language": "русский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5890.2026",
@@ -709,9 +736,10 @@
         "priority": "1",
         "subject": "Цифровая химия",
         "language": "русский",
-        "format": "45",
-        "min_score_budget": "40",
-        "min_score_paid": "100"
+        "min_score_budget": "45",
+        "min_score_special_right": "40",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6038.2026",
@@ -735,9 +763,10 @@
         "priority": "1",
         "subject": "Основы прикладной информатики и системного анализа",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6107.2026",
@@ -761,9 +790,10 @@
         "priority": "1",
         "subject": "Программная инженерия",
         "language": "русский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5666.2026",
@@ -787,9 +817,10 @@
         "priority": "1",
         "subject": "Геология нефти и газа",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6040.2026",
@@ -813,9 +844,10 @@
         "priority": "1",
         "subject": "Геология нефти и газа",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6037.2026",
@@ -839,9 +871,10 @@
         "priority": "1",
         "subject": "Кадастр недвижимости",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5672.2026",
@@ -865,9 +898,10 @@
         "priority": "1",
         "subject": "Управление проектами в сфере цифровых технологий и наукоемкой экономике",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6070.2026",
@@ -891,9 +925,10 @@
         "priority": "1",
         "subject": "Наноматериалы",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6039.2026",
@@ -917,9 +952,10 @@
         "priority": "1",
         "subject": "Проблемы когнитивной и общей психологии",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5732.2026",
@@ -943,9 +979,10 @@
         "priority": "1",
         "subject": "Проблемы психического здоровья детей и раннее вмешательство",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5898.2026",
@@ -969,9 +1006,10 @@
         "priority": "1",
         "subject": "Прикладная психология развития",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5731.2026",
@@ -995,9 +1033,10 @@
         "priority": "1",
         "subject": "Прикладная психология личности",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5730.2026",
@@ -1021,9 +1060,10 @@
         "priority": "1",
         "subject": "Прикладная психология в бизнесе",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6088.2026",
@@ -1047,9 +1087,10 @@
         "priority": "1",
         "subject": "Прикладная психология образования",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6089.2026",
@@ -1073,9 +1114,10 @@
         "priority": "1",
         "subject": "Прикладная социальная и политическая психология",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6087.2026",
@@ -1099,9 +1141,10 @@
         "priority": "1",
         "subject": "Прикладная психология физической культуры и спорта",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5846.2026",
@@ -1125,9 +1168,10 @@
         "priority": "1",
         "subject": "Конфликтология",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5806.2026",
@@ -1151,9 +1195,10 @@
         "priority": "1",
         "subject": "Мировая экономика и международные экономические отношения",
         "language": "английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6104.2026",
@@ -1177,9 +1222,10 @@
         "priority": "1",
         "subject": "Мировая экономика и международные экономические отношения",
         "language": "английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5874.2026",
@@ -1203,9 +1249,10 @@
         "priority": "1",
         "subject": "Экономика и управление",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5916.2026",
@@ -1229,9 +1276,10 @@
         "priority": "1",
         "subject": "Экономика и управление",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6109.2026",
@@ -1255,9 +1303,10 @@
         "priority": "1",
         "subject": "Экономика и управление",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5934.2026",
@@ -1281,9 +1330,10 @@
         "priority": "1",
         "subject": "Экономика и управление",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5632.2026",
@@ -1307,9 +1357,10 @@
         "priority": "1",
         "subject": "Экономика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6098.2026",
@@ -1333,9 +1384,10 @@
         "priority": "1",
         "subject": "Экономика и управление",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6103.2026",
@@ -1359,9 +1411,10 @@
         "priority": "1",
         "subject": "Экономика и управление",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6110.2026",
@@ -1385,17 +1438,19 @@
         "priority": "1",
         "subject": "Деловые коммуникации: бизнес-аналитика и большие данные",
         "language": "английский",
-        "format": "50",
-        "min_score_budget": "45",
-        "min_score_paid": "100"
+        "min_score_budget": "50",
+        "min_score_special_right": "45",
+        "max_score": "100",
+        "format": "Устно-письменная"
       },
       {
         "priority": "2",
         "subject": "Деловой английский язык",
         "language": "английский",
-        "format": "50",
-        "min_score_budget": "45",
-        "min_score_paid": "100"
+        "min_score_budget": "50",
+        "min_score_special_right": "45",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ]
   },
@@ -1413,17 +1468,19 @@
         "priority": "1",
         "subject": "Деловые коммуникации: корпоративные финансы",
         "language": "английский",
-        "format": "50",
-        "min_score_budget": "45",
-        "min_score_paid": "100"
+        "min_score_budget": "50",
+        "min_score_special_right": "45",
+        "max_score": "100",
+        "format": "Устно-письменная"
       },
       {
         "priority": "2",
         "subject": "Деловой английский язык",
         "language": "английский",
-        "format": "50",
-        "min_score_budget": "45",
-        "min_score_paid": "100"
+        "min_score_budget": "50",
+        "min_score_special_right": "45",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5603.2026",
@@ -1447,17 +1504,19 @@
         "priority": "1",
         "subject": "Деловые коммуникации: менеджмент",
         "language": "английский",
-        "format": "50",
-        "min_score_budget": "45",
-        "min_score_paid": "100"
+        "min_score_budget": "50",
+        "min_score_special_right": "45",
+        "max_score": "100",
+        "format": "Устно-письменная"
       },
       {
         "priority": "2",
         "subject": "Деловой английский язык",
         "language": "английский",
-        "format": "50",
-        "min_score_budget": "45",
-        "min_score_paid": "100"
+        "min_score_budget": "50",
+        "min_score_special_right": "45",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5669.2026",
@@ -1481,9 +1540,10 @@
         "priority": "1",
         "subject": "Деловые коммуникации: стратегическое управление человеческими ресурсами",
         "language": "русский",
-        "format": "50",
-        "min_score_budget": "45",
-        "min_score_paid": "100"
+        "min_score_budget": "50",
+        "min_score_special_right": "45",
+        "max_score": "100",
+        "format": "Устно-письменная"
       }
     ],
     "cipher": "BM.6067.2026",
@@ -1507,9 +1567,10 @@
         "priority": "1",
         "subject": "Экономика и управление",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5708.2026",
@@ -1533,9 +1594,10 @@
         "priority": "1",
         "subject": "Деловые коммуникации: управление умным городом",
         "language": "русский",
-        "format": "50",
-        "min_score_budget": "45",
-        "min_score_paid": "100"
+        "min_score_budget": "50",
+        "min_score_special_right": "45",
+        "max_score": "100",
+        "format": "Устно-письменная"
       }
     ],
     "cipher": "BM.6020.2026",
@@ -1559,9 +1621,10 @@
         "priority": "1",
         "subject": "Социальная архитектура",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6108.2026",
@@ -1585,9 +1648,10 @@
         "priority": "1",
         "subject": "Экономика и управление",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5604.2026",
@@ -1611,9 +1675,10 @@
         "priority": "1",
         "subject": "Экономика и управление",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5877.2026",
@@ -1637,9 +1702,10 @@
         "priority": "1",
         "subject": "Социология",
         "language": "русский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6093.2026",
@@ -1663,9 +1729,10 @@
         "priority": "1",
         "subject": "Социология",
         "language": "русский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6047.2026",
@@ -1689,9 +1756,10 @@
         "priority": "1",
         "subject": "Социология (на английском языке)",
         "language": "английский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6024.2026",
@@ -1715,9 +1783,10 @@
         "priority": "1",
         "subject": "Налоговое право",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6052.2026",
@@ -1741,9 +1810,10 @@
         "priority": "1",
         "subject": "Конкурентное право",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5936.2026",
@@ -1767,9 +1837,10 @@
         "priority": "1",
         "subject": "Предпринимательское право",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5530.2026",
@@ -1793,9 +1864,10 @@
         "priority": "1",
         "subject": "Международное частное право",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5815.2026",
@@ -1819,9 +1891,10 @@
         "priority": "1",
         "subject": "Право недвижимости",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6051.2026",
@@ -1845,9 +1918,10 @@
         "priority": "1",
         "subject": "Теория и история права и государства",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5841.2026",
@@ -1871,9 +1945,10 @@
         "priority": "1",
         "subject": "Медицинское и фармацевтическое право",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5700.2026",
@@ -1897,9 +1972,10 @@
         "priority": "1",
         "subject": "Гражданское право",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5743.2026",
@@ -1923,9 +1999,10 @@
         "priority": "1",
         "subject": "Правовое обеспечение предпринимательской деятельности",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5878.2026",
@@ -1949,9 +2026,10 @@
         "priority": "1",
         "subject": "Уголовное право",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5788.2026",
@@ -1975,9 +2053,10 @@
         "priority": "1",
         "subject": "Гражданский процесс",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5552.2026",
@@ -2001,9 +2080,10 @@
         "priority": "1",
         "subject": "Международное публичное право",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5814.2026",
@@ -2027,9 +2107,10 @@
         "priority": "1",
         "subject": "Экологическое право",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6050.2026",
@@ -2053,9 +2134,10 @@
         "priority": "1",
         "subject": "Правовое обеспечение кредитно-расчетных отношений",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6016.2026",
@@ -2079,9 +2161,10 @@
         "priority": "1",
         "subject": "Уголовный процесс",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5787.2026",
@@ -2105,9 +2188,10 @@
         "priority": "1",
         "subject": "Спортивное право",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6053.2026",
@@ -2131,9 +2215,10 @@
         "priority": "1",
         "subject": "Банкротное право",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5849.2026",
@@ -2157,9 +2242,10 @@
         "priority": "1",
         "subject": "Transnational Legal Practice",
         "language": "английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ]
   },
@@ -2177,9 +2263,10 @@
         "priority": "1",
         "subject": "Основы адвокатуры",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5920.2026",
@@ -2203,9 +2290,10 @@
         "priority": "1",
         "subject": "Информационное право",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6049.2026",
@@ -2229,9 +2317,10 @@
         "priority": "1",
         "subject": "Политология",
         "language": "русский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5825.2026",
@@ -2255,9 +2344,10 @@
         "priority": "1",
         "subject": "Политология",
         "language": "русский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5817.2026",
@@ -2281,9 +2371,10 @@
         "priority": "1",
         "subject": "Политология",
         "language": "русский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5855.2026",
@@ -2307,9 +2398,10 @@
         "priority": "1",
         "subject": "Политология",
         "language": "русский",
-        "format": "35",
-        "min_score_budget": "30",
-        "min_score_paid": "100"
+        "min_score_budget": "35",
+        "min_score_special_right": "30",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5903.2026",
@@ -2333,9 +2425,10 @@
         "priority": "1",
         "subject": "Международные отношения",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5556.2026",
@@ -2359,9 +2452,10 @@
         "priority": "1",
         "subject": "Международные отношения",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5709.2026",
@@ -2385,9 +2479,10 @@
         "priority": "1",
         "subject": "Международные отношения",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5559.2026",
@@ -2411,9 +2506,10 @@
         "priority": "1",
         "subject": "Международные отношения",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5560.2026",
@@ -2437,9 +2533,10 @@
         "priority": "1",
         "subject": "Международные отношения",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5557.2026",
@@ -2463,9 +2560,10 @@
         "priority": "1",
         "subject": "Международные отношения",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5568.2026",
@@ -2489,9 +2587,10 @@
         "priority": "1",
         "subject": "Международные отношения",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5565.2026",
@@ -2515,9 +2614,10 @@
         "priority": "1",
         "subject": "Международные отношения",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5904.2026",
@@ -2541,9 +2641,10 @@
         "priority": "1",
         "subject": "Международные отношения (на английском языке)",
         "language": "английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5566.2026",
@@ -2567,9 +2668,10 @@
         "priority": "1",
         "subject": "Реклама и связи с общественностью",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6064.2026",
@@ -2593,9 +2695,10 @@
         "priority": "1",
         "subject": "Реклама и связи с общественностью",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6062.2026",
@@ -2619,9 +2722,10 @@
         "priority": "1",
         "subject": "Проектная деятельность в медиакоммуникациях",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6111.2026",
@@ -2645,9 +2749,10 @@
         "priority": "1",
         "subject": "Реклама и связи с общественностью",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6063.2026",
@@ -2671,9 +2776,10 @@
         "priority": "1",
         "subject": "Журналистика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6061.2026",
@@ -2697,9 +2803,10 @@
         "priority": "1",
         "subject": "Журналистика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6065.2026",
@@ -2723,9 +2830,10 @@
         "priority": "1",
         "subject": "Журналистика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6032.2026",
@@ -2749,9 +2857,10 @@
         "priority": "1",
         "subject": "Журналистика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6066.2026",
@@ -2775,9 +2884,10 @@
         "priority": "1",
         "subject": "Журналистика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5950.2026",
@@ -2801,9 +2911,10 @@
         "priority": "1",
         "subject": "Журналистика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5772.2026",
@@ -2827,9 +2938,10 @@
         "priority": "1",
         "subject": "Медиалингвистика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6030.2026",
@@ -2853,9 +2965,10 @@
         "priority": "1",
         "subject": "Основы туристской деятельности",
         "language": "русский",
-        "format": "30",
-        "min_score_budget": "25",
-        "min_score_paid": "100"
+        "min_score_budget": "30",
+        "min_score_special_right": "25",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5696.2026",
@@ -2879,9 +2992,10 @@
         "priority": "1",
         "subject": "Педагогика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5792.2026",
@@ -2905,9 +3019,10 @@
         "priority": "1",
         "subject": "Педагогика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5818.2026",
@@ -2931,9 +3046,10 @@
         "priority": "1",
         "subject": "Византийская и новогреческая филология",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5938.2026",
@@ -2957,9 +3073,10 @@
         "priority": "1",
         "subject": "Классическая филология",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5939.2026",
@@ -2983,9 +3100,10 @@
         "priority": "1",
         "subject": "Литература зарубежных стран",
         "language": "русский, иностранный",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6082.2026",
@@ -3009,9 +3127,10 @@
         "priority": "1",
         "subject": "Литература зарубежных стран",
         "language": "русский, иностранный",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5941.2026",
@@ -3035,9 +3154,10 @@
         "priority": "1",
         "subject": "Русская литература",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5942.2026",
@@ -3061,9 +3181,10 @@
         "priority": "1",
         "subject": "Русская литература",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5943.2026",
@@ -3087,9 +3208,10 @@
         "priority": "1",
         "subject": "Литературное творчество",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5944.2026",
@@ -3113,9 +3235,10 @@
         "priority": "1",
         "subject": "Немецкий язык",
         "language": "русский, немецкий",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5945.2026",
@@ -3139,9 +3262,10 @@
         "priority": "1",
         "subject": "Немецкий язык",
         "language": "русский, немецкий",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6026.2026",
@@ -3165,9 +3289,10 @@
         "priority": "1",
         "subject": "Немецкий язык",
         "language": "русский, немецкий",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6027.2026",
@@ -3191,9 +3316,10 @@
         "priority": "1",
         "subject": "Французский язык / испанский язык / итальянский язык",
         "language": "русский, французский, испанский, итальянский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5947.2026",
@@ -3217,9 +3343,10 @@
         "priority": "1",
         "subject": "Английский язык",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5948.2026",
@@ -3243,9 +3370,10 @@
         "priority": "1",
         "subject": "Английский язык",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5949.2026",
@@ -3269,9 +3397,10 @@
         "priority": "1",
         "subject": "Английский язык",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5951.2026",
@@ -3295,9 +3424,10 @@
         "priority": "1",
         "subject": "Английский язык",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5952.2026",
@@ -3321,9 +3451,10 @@
         "priority": "1",
         "subject": "Переводческое обеспечение государственной службы",
         "language": "русский, английский, немецкий",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6029.2026",
@@ -3347,9 +3478,10 @@
         "priority": "1",
         "subject": "Основы литературного перевода",
         "language": "русский, английский, немецкий, французский, испанский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6028.2026",
@@ -3373,9 +3505,10 @@
         "priority": "1",
         "subject": "Искусственный интеллект в моделировании речевой деятельности",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5892.2026",
@@ -3399,9 +3532,10 @@
         "priority": "1",
         "subject": "Компьютерная и прикладная лингвистика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5805.2026",
@@ -3425,9 +3559,10 @@
         "priority": "1",
         "subject": "Компьютерная и прикладная лингвистика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5915.2026",
@@ -3451,9 +3586,10 @@
         "priority": "1",
         "subject": "Русский язык",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6096.2026",
@@ -3477,9 +3613,10 @@
         "priority": "1",
         "subject": "Русский язык",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5956.2026",
@@ -3503,9 +3640,10 @@
         "priority": "1",
         "subject": "Русский язык",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5958.2026",
@@ -3529,9 +3667,10 @@
         "priority": "1",
         "subject": "Русский язык",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5959.2026",
@@ -3555,9 +3694,10 @@
         "priority": "1",
         "subject": "Русский язык",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5681.2026",
@@ -3581,9 +3721,10 @@
         "priority": "1",
         "subject": "Теория и история языка и языки народов Европы",
         "language": "русский, иностранный",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5960.2026",
@@ -3607,9 +3748,10 @@
         "priority": "1",
         "subject": "Лингвистические проблемы скандинавистики и нидерландистики",
         "language": "русский, иностранный",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6000.2026",
@@ -3633,9 +3775,10 @@
         "priority": "1",
         "subject": "Лингводидактика",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6001.2026",
@@ -3659,9 +3802,10 @@
         "priority": "1",
         "subject": "Английский язык деловой коммуникации",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6003.2026",
@@ -3685,9 +3829,10 @@
         "priority": "1",
         "subject": "Английский язык деловой коммуникации",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6004.2026",
@@ -3711,9 +3856,10 @@
         "priority": "1",
         "subject": "Английский язык деловой коммуникации",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6005.2026",
@@ -3737,9 +3883,10 @@
         "priority": "1",
         "subject": "Английский язык деловой коммуникации",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6006.2026",
@@ -3763,9 +3910,10 @@
         "priority": "1",
         "subject": "Английский язык деловой коммуникации",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6011.2026",
@@ -3789,9 +3937,10 @@
         "priority": "1",
         "subject": "Английский язык деловой коммуникации",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6013.2026",
@@ -3815,9 +3964,10 @@
         "priority": "1",
         "subject": "Английский язык деловой коммуникации",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6007.2026",
@@ -3841,9 +3991,10 @@
         "priority": "1",
         "subject": "Английский язык деловой коммуникации",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6008.2026",
@@ -3867,9 +4018,10 @@
         "priority": "1",
         "subject": "Английский язык деловой коммуникации",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6009.2026",
@@ -3893,9 +4045,10 @@
         "priority": "1",
         "subject": "Английский язык деловой коммуникации",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6010.2026",
@@ -3919,9 +4072,10 @@
         "priority": "1",
         "subject": "Английский язык деловой коммуникации",
         "language": "русский, английский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6014.2026",
@@ -3945,9 +4099,10 @@
         "priority": "1",
         "subject": "История",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6068.2026",
@@ -3971,9 +4126,10 @@
         "priority": "1",
         "subject": "История",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6069.2026",
@@ -3997,9 +4153,10 @@
         "priority": "1",
         "subject": "История",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6071.2026",
@@ -4023,9 +4180,10 @@
         "priority": "1",
         "subject": "История",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6072.2026",
@@ -4049,9 +4207,10 @@
         "priority": "1",
         "subject": "Этнология",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6115.2026",
@@ -4075,9 +4234,10 @@
         "priority": "1",
         "subject": "Археология",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6106.2026",
@@ -4101,9 +4261,10 @@
         "priority": "1",
         "subject": "Философия",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5864.2026",
@@ -4127,9 +4288,10 @@
         "priority": "1",
         "subject": "Философия",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5576.2026",
@@ -4153,9 +4315,10 @@
         "priority": "1",
         "subject": "Религиоведение",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6114.2026",
@@ -4179,9 +4342,10 @@
         "priority": "1",
         "subject": "Теология",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6112.2026",
@@ -4205,9 +4369,10 @@
         "priority": "1",
         "subject": "Теология",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6113.2026",
@@ -4231,9 +4396,10 @@
         "priority": "1",
         "subject": "Теология",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5859.2026",
@@ -4257,9 +4423,10 @@
         "priority": "1",
         "subject": "Физическая культура",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5930.2026",
@@ -4283,9 +4450,10 @@
         "priority": "1",
         "subject": "Арт-критика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6091.2026",
@@ -4309,9 +4477,10 @@
         "priority": "1",
         "subject": "Музыкальная критика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6090.2026",
@@ -4335,9 +4504,10 @@
         "priority": "1",
         "subject": "Кураторские исследования",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6092.2026",
@@ -4361,9 +4531,10 @@
         "priority": "1",
         "subject": "Когнитивные исследования",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5618.2026",
@@ -4387,9 +4558,10 @@
         "priority": "1",
         "subject": "Педагогика",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5583.2026",
@@ -4413,9 +4585,10 @@
         "priority": "1",
         "subject": "Музыкально- инструментальное исполнительство",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Конкурс документов (портфолио)"
       }
     ],
     "cipher": "BM.6042.2026",
@@ -4439,9 +4612,10 @@
         "priority": "1",
         "subject": "Искусствоведение",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6034.2026",
@@ -4465,9 +4639,10 @@
         "priority": "1",
         "subject": "Культурология",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5907.2026",
@@ -4491,9 +4666,10 @@
         "priority": "1",
         "subject": "Музеология",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6025.2026",
@@ -4517,9 +4693,10 @@
         "priority": "1",
         "subject": "Музейное кураторство",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.6074.2026",
@@ -4543,9 +4720,10 @@
         "priority": "1",
         "subject": "Графический дизайн",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Конкурс документов (портфолио)"
       }
     ],
     "cipher": "BM.6043.2026",
@@ -4569,9 +4747,10 @@
         "priority": "1",
         "subject": "Дизайн среды",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Конкурс документов (портфолио)"
       }
     ],
     "cipher": "BM.6044.2026",
@@ -4595,9 +4774,10 @@
         "priority": "1",
         "subject": "Реставрация",
         "language": "русский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Конкурс документов (портфолио)"
       }
     ],
     "cipher": "BM.6045.2026",
@@ -4621,9 +4801,10 @@
         "priority": "1",
         "subject": "Востоковедение и африканистика",
         "language": "русский, иностранный (языки Азии и Африки)",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5803.2026",
@@ -4647,9 +4828,10 @@
         "priority": "1",
         "subject": "Востоковедение и африканистика",
         "language": "русский, иностранный (языки Азии и Африки)",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5808.2026",
@@ -4673,9 +4855,10 @@
         "priority": "1",
         "subject": "Востоковедение и африканистика",
         "language": "русский, иностранный (языки Азии и Африки)",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5866.2026",
@@ -4699,9 +4882,10 @@
         "priority": "1",
         "subject": "Востоковедение и африканистика",
         "language": "русский, иностранный (языки Азии и Африки)",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5820.2026",
@@ -4725,9 +4909,10 @@
         "priority": "1",
         "subject": "Востоковедение и африканистика",
         "language": "русский, иностранный (языки Азии и Африки)",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5888.2026",
@@ -4751,9 +4936,10 @@
         "priority": "1",
         "subject": "Востоковедение и африканистика",
         "language": "русский, иностранный (языки Азии и Африки)",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5838.2026",
@@ -4777,9 +4963,10 @@
         "priority": "1",
         "subject": "Востоковедение и африканистика",
         "language": "русский, иностранный (языки Азии и Африки)",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5845.2026",
@@ -4803,9 +4990,10 @@
         "priority": "1",
         "subject": "Современный Китай: экономика, политика, общество",
         "language": "русский, китайский",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5738.2026",
@@ -4829,9 +5017,10 @@
         "priority": "1",
         "subject": "Теория и практика перевода (языки Азии и Африки)",
         "language": "русский, арабский, китайский, турецкий",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5908.2026",
@@ -4855,9 +5044,10 @@
         "priority": "1",
         "subject": "Исламоведение",
         "language": "русский, арабский, персидский, турецкий",
-        "format": "40",
-        "min_score_budget": "35",
-        "min_score_paid": "100"
+        "min_score_budget": "40",
+        "min_score_special_right": "35",
+        "max_score": "100",
+        "format": "Письменная"
       }
     ],
     "cipher": "BM.5702.2026",
