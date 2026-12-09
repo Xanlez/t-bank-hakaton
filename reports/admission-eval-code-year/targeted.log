@@ -1,4 +1,0 @@
-PASS PDF table column mapping with extracted-row fixture
-PASS local JSON: 197 programs; 190 exams; no numeric-only formats
-PASS exact year, faculty, program and score association
-RELEVANCE 9 other score rows; 7 from other faculties
