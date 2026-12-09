@@ -3,9 +3,18 @@
 
 import argparse
 import os
+try:
+    import readline  # noqa: F401
+except ImportError:
+    pass
 import re
 import sys
 from pathlib import Path
+
+if hasattr(sys.stdin, "reconfigure"):
+    sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 import requests
 
@@ -30,6 +39,19 @@ STOP_WORDS = {
 }
 
 
+SYNONYMS = {
+    "айти": ["информатик", "программир", "вычислительн", "программн", "данных", "интеллект", "кибернетик"],
+    "аити": ["информатик", "программир", "вычислительн", "программн", "данных", "интеллект", "кибернетик"],
+    "программист": ["информатик", "программир", "вычислительн", "программн"],
+    "программирование": ["информатик", "программир", "вычислительн", "программн"],
+    "разработчик": ["информатик", "программир", "программн"],
+    "нейросети": ["интеллект", "машинн", "данных", "информатик"],
+    "юрист": ["юриспруденц", "право"],
+    "врач": ["лечебн", "медицин", "стоматолог", "фармац"],
+    "экономист": ["экономик", "финанс", "менеджмент", "бизнес"],
+}
+
+
 def detect_filters(question: str) -> tuple[str | None, str | None, list[str]]:
     q = question.lower().replace("ё", "е")
     uni = None
@@ -44,11 +66,22 @@ def detect_filters(question: str) -> tuple[str | None, str | None, list[str]]:
     elif "бакалавр" in q or "специалитет" in q or "егэ" in q or "дви" in q:
         level = "bachelor_specialist"
 
-    tokens = [
-        t for t in re.findall(r"[a-zа-я0-9.]{3,}", q)
+    raw_tokens = [
+        t for t in re.findall(r"[a-zа-я0-9.]{2,}", q)
         if t not in STOP_WORDS
     ]
-    return uni, level, tokens[:6]
+    expanded: list[str] = []
+    for t in raw_tokens:
+        if t in ("it", "ит"):
+            expanded.extend(SYNONYMS["айти"])
+        elif t in SYNONYMS:
+            expanded.extend(SYNONYMS[t])
+        else:
+            expanded.append(t[:6] if len(t) > 6 else t)
+    # Deduplicate preserving order
+    seen = set()
+    tokens = [x for x in expanded if not (x in seen or seen.add(x))]
+    return uni, level, tokens[:10]
 
 
 def get_universities_context(db, uni_slug: str | None = None) -> str:
@@ -67,7 +100,7 @@ def get_universities_context(db, uni_slug: str | None = None) -> str:
 
 
 def search_programs(db, tokens: list[str], uni_slug: str | None = None, level: str | None = None, limit: int = 8) -> list[dict]:
-    flt: dict = {}
+    flt: dict = {"program_name": {"$not": {"$regex": r"^в том числе", "$options": "i"}}}
     if uni_slug:
         flt["university_slug"] = uni_slug
     if level:
