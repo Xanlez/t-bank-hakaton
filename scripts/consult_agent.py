@@ -153,25 +153,28 @@ def build_rag_context(question: str) -> str:
     try:
         parts = []
 
-        programs = search_programs(db, tokens, uni, level, per_uni=5)
+        programs = search_programs(db, tokens, uni, level, per_uni=10)
         if programs:
             prog_lines = ["Программы из базы данных:"]
             for p in programs:
                 exams = ", ".join(
                     f"{e.get('subject') or e.get('raw')}"
-                    for e in (p.get("exams") or [])[:4]
+                    + (f" ({e['format']})" if e.get("format") else "")
+                    + (f" [мин.бюджет: {e['min_score_budget']}]" if e.get("min_score_budget") else "")
+                    for e in (p.get("exams") or [])[:5]
                 )
-                tuition = f", платно {p['tuition_rf_rub']} руб/год" if p.get("tuition_rf_rub") else ""
+                tuition = f", стоимость РФ {p['tuition_rf_rub']} руб/год" if p.get("tuition_rf_rub") else ""
                 uni_name = "МГУ" if p["university_slug"] == "msu" else "СПбГУ"
                 lvl_name = "Магистратура" if p["level"] == "master" else "Бакалавриат/Специалитет"
                 prog_lines.append(
                     f"- {uni_name} ({lvl_name}): {p.get('code') or ''} {p.get('program_name')} "
                     f"[{p.get('faculty') or ''}] — бюджет: {p.get('budget_seats_raw') or '—'}, "
                     f"платно: {p.get('paid_seats_raw') or '—'}{tuition}. Экзамены: {exams or 'см. правила'}."
+                    + (f" Ссылка: {p['url']}" if p.get("url") else "")
                 )
             parts.append("\n".join(prog_lines))
 
-        scores = search_passing_scores(db, tokens, uni, limit=5)
+        scores = search_passing_scores(db, tokens, uni, limit=8)
         if scores:
             score_lines = ["Проходные баллы МГУ:"]
             for s in scores:
@@ -180,12 +183,11 @@ def build_rag_context(question: str) -> str:
                 )
             parts.append("\n".join(score_lines))
 
+        parts.append("Контакты и адреса приёмных комиссий:\n" + get_universities_context(db, uni))
         if wants_rules or not programs:
-            parts.append("Контакты и адреса:\n" + get_universities_context(db, uni))
-            sections = search_sections(db, tokens, uni, limit=1)
-            if sections:
-                sec = sections[0]
-                parts.append(f"{sec.get('title')} ({sec.get('source_url')}):\n{(sec.get('content') or '')[:800]}")
+            sections = search_sections(db, tokens, uni, limit=2)
+            for sec in sections:
+                parts.append(f"{sec.get('title')} ({sec.get('source_url')}):\n{(sec.get('content') or '')[:1500]}")
 
         return "\n\n".join(parts)
     finally:
@@ -222,18 +224,24 @@ def check_services() -> dict[str, bool]:
     }
 
 
+def clean_reply(text: str) -> str:
+    text = re.split(r"\n+\s*Вопрос\s*:", text, maxsplit=1)[0]
+    return text.strip()
+
+
 def call_hades_backend(question: str, context: str, model: str) -> str:
-    """Direct call to llama-server backend (8082/8083) with concise system + grounded user prompt."""
+    """Direct call to llama-server backend (8082/8083) with 8K context and detailed grounded prompt."""
     backend_url = MODEL_BACKENDS.get(model, MODEL_BACKENDS["Hades-5.0.0"])
     system_prompt = (
-        f"Ты — {model}, консультант приёмной комиссии МГУ и СПбГУ. "
-        "Перечисляй ТОЛЬКО программы, коды, баллы и цены из предоставленных фактов. "
-        "Запрещено выдумывать программы или отправлять пользователя искать на сайт, если программы уже перечислены в фактах."
+        f"Ты — {model}, подробный и точный консультант приёмной комиссии МГУ и СПбГУ. "
+        "Используй ТОЛЬКО факты из базы данных: указывай вуз, код направления, факультет, "
+        "бюджетные и платные места, стоимость обучения, экзамены (ЕГЭ/ДВИ) и проходные баллы. "
+        "Отвечай развёрнуто и структурированно. Не пиши повторно 'Вопрос:' или 'Ответ:'."
     )
     user_prompt = (
         f"Факты из базы данных:\n{context}\n\n"
-        f"Вопрос: {question}\n"
-        f"Ответь чётко по фактам выше на русском языке:"
+        f"Запрос абитуриента: «{question}».\n"
+        f"Дай подробный структурированный ответ на русском языке строго по фактам выше:"
     )
     resp = requests.post(
         f"{backend_url.rstrip('/')}/v1/chat/completions",
@@ -244,23 +252,24 @@ def call_hades_backend(question: str, context: str, model: str) -> str:
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            "temperature": 0.15,
+            "temperature": 0.2,
             "repeat_penalty": 1.12,
-            "max_tokens": 512,
+            "max_tokens": 2048,
+            "stop": ["\nВопрос:", "\n\nВопрос:", "<|im_end|>"],
             "stream": False,
         },
-        timeout=90,
+        timeout=180,
     )
     resp.raise_for_status()
-    return resp.json()["choices"][0]["message"]["content"]
+    return clean_reply(resp.json()["choices"][0]["message"]["content"])
 
 
 def call_hades_proxy(question: str, context: str, model: str) -> str:
     """Call Hades Multi-Model RAG Proxy (8080) with model routing (5.0.0 / 5.1.0)."""
     augmented_user = (
         f"Факты из базы данных МГУ и СПбГУ:\n{context}\n\n"
-        f"Вопрос абитуриента: {question}\n"
-        f"Перечисли конкретные программы, баллы и экзамены строго по фактам выше на русском языке:"
+        f"Запрос абитуриента: «{question}».\n"
+        f"Дай подробный структурированный ответ (вуз, код, места, стоимость, экзамены, баллы) строго по фактам выше:"
     )
     resp = requests.post(
         f"{HADES_PROXY_URL.rstrip('/')}/v1/chat/completions",
@@ -268,15 +277,16 @@ def call_hades_proxy(question: str, context: str, model: str) -> str:
         json={
             "model": model,
             "messages": [{"role": "user", "content": augmented_user}],
-            "temperature": 0.15,
+            "temperature": 0.2,
             "repeat_penalty": 1.12,
-            "max_tokens": 512,
+            "max_tokens": 2048,
+            "stop": ["\nВопрос:", "\n\nВопрос:", "<|im_end|>"],
             "stream": False,
         },
-        timeout=90,
+        timeout=180,
     )
     resp.raise_for_status()
-    return resp.json()["choices"][0]["message"]["content"]
+    return clean_reply(resp.json()["choices"][0]["message"]["content"])
 
 
 def call_hades_webchat(question: str, context: str) -> str:
