@@ -31,17 +31,18 @@ MODEL_BACKENDS = {
 }
 
 STOP_WORDS = {
-    "как", "что", "где", "когда", "сколько", "какие", "какой", "какая",
-    "для", "при", "или", "если", "есть", "надо", "нужно", "можно",
+    "как", "что", "где", "когда", "сколько", "какие", "какой", "какая", "какое",
+    "для", "при", "или", "если", "есть", "надо", "нужно", "можно", "связанные",
     "поступить", "поступление", "поступления", "вуз", "вуза", "университет",
     "мгу", "спбгу", "ломоносова", "бакалавриат", "магистратура", "специалитет",
-    "направление", "направления", "программа", "программы", "обучение",
+    "направление", "направления", "направлениях", "специальность", "специальности",
+    "программа", "программы", "обучение", "информационных", "технологиях", "технологии",
 }
-
 
 SYNONYMS = {
     "айти": ["информатик", "программир", "вычислительн", "программн", "данных", "интеллект", "кибернетик"],
     "аити": ["информатик", "программир", "вычислительн", "программн", "данных", "интеллект", "кибернетик"],
+    "информацион": ["информатик", "программир", "вычислительн", "программн", "данных", "интеллект", "кибернетик"],
     "программист": ["информатик", "программир", "вычислительн", "программн"],
     "программирование": ["информатик", "программир", "вычислительн", "программн"],
     "разработчик": ["информатик", "программир", "программн"],
@@ -52,7 +53,7 @@ SYNONYMS = {
 }
 
 
-def detect_filters(question: str) -> tuple[str | None, str | None, list[str]]:
+def detect_filters(question: str) -> tuple[str | None, str | None, list[str], bool]:
     q = question.lower().replace("ё", "е")
     uni = None
     if "мгу" in q or "ломоносов" in q:
@@ -66,11 +67,16 @@ def detect_filters(question: str) -> tuple[str | None, str | None, list[str]]:
     elif "бакалавр" in q or "специалитет" in q or "егэ" in q or "дви" in q:
         level = "bachelor_specialist"
 
+    wants_rules = any(w in q for w in ("срок", "дат", "календар", "документ", "правил", "квот", "олимпиад", "общежит", "адрес", "контакт", "телефон"))
+
+    expanded: list[str] = []
+    if "информационн" in q and "технолог" in q:
+        expanded.extend(SYNONYMS["айти"])
+
     raw_tokens = [
         t for t in re.findall(r"[a-zа-я0-9.]{2,}", q)
         if t not in STOP_WORDS
     ]
-    expanded: list[str] = []
     for t in raw_tokens:
         if t in ("it", "ит"):
             expanded.extend(SYNONYMS["айти"])
@@ -78,49 +84,48 @@ def detect_filters(question: str) -> tuple[str | None, str | None, list[str]]:
             expanded.extend(SYNONYMS[t])
         else:
             expanded.append(t[:6] if len(t) > 6 else t)
-    # Deduplicate preserving order
+
     seen = set()
     tokens = [x for x in expanded if not (x in seen or seen.add(x))]
-    return uni, level, tokens[:10]
+    return uni, level, tokens[:10], wants_rules
 
 
 def get_universities_context(db, uni_slug: str | None = None) -> str:
     flt = {"slug": uni_slug} if uni_slug else {}
-    blocks = []
+    lines = []
     for u in db.universities.find(flt).sort("slug", 1):
-        blocks.append(
-            f"### {u['short_name']} ({u['slug'].upper()})\n"
-            f"- Полное название: {u['full_name']}\n"
-            f"- Адрес: {u.get('address')}\n"
-            f"- Телефон ПК: {u.get('admission_phone')} | Email ПК: {u.get('admission_email')}\n"
-            f"- График ПК: {u.get('admission_hours')}\n"
-            f"- Сайт: {u.get('website')} | Приёмная комиссия: {u.get('admission_website')}"
+        lines.append(
+            f"- {u['short_name']}: адрес {u.get('address')}, ПК тел. {u.get('admission_phone')}, "
+            f"email {u.get('admission_email')}, сайт {u.get('admission_website')}"
         )
-    return "\n\n".join(blocks)
+    return "\n".join(lines)
 
 
-def search_programs(db, tokens: list[str], uni_slug: str | None = None, level: str | None = None, limit: int = 8) -> list[dict]:
-    flt: dict = {"program_name": {"$not": {"$regex": r"^в том числе", "$options": "i"}}}
-    if uni_slug:
-        flt["university_slug"] = uni_slug
+def search_programs(db, tokens: list[str], uni_slug: str | None = None, level: str | None = None, per_uni: int = 5) -> list[dict]:
+    base_flt: dict = {"program_name": {"$not": {"$regex": r"^в том числе", "$options": "i"}}}
     if level:
-        flt["level"] = level
+        base_flt["level"] = level
 
     if tokens:
         pattern = "|".join(re.escape(t) for t in tokens)
         regex = {"$regex": pattern, "$options": "i"}
-        flt["$or"] = [
+        # Match program_name / direction / code / faculty (not exams.subject, which pulls Physics/Biology)
+        base_flt["$or"] = [
             {"program_name": regex},
             {"direction": regex},
             {"code": regex},
             {"faculty": regex},
-            {"exams.subject": regex},
         ]
 
-    return list(db.programs.find(flt).limit(limit))
+    slugs = [uni_slug] if uni_slug else ["msu", "spbu"]
+    results = []
+    for slug in slugs:
+        flt = {**base_flt, "university_slug": slug}
+        results.extend(list(db.programs.find(flt).limit(per_uni)))
+    return results
 
 
-def search_passing_scores(db, tokens: list[str], uni_slug: str | None = None, limit: int = 8) -> list[dict]:
+def search_passing_scores(db, tokens: list[str], uni_slug: str | None = None, limit: int = 6) -> list[dict]:
     flt: dict = {}
     if uni_slug:
         flt["university_slug"] = uni_slug
@@ -143,49 +148,44 @@ def search_sections(db, tokens: list[str], uni_slug: str | None = None, limit: i
 
 
 def build_rag_context(question: str) -> str:
-    uni, level, tokens = detect_filters(question)
+    uni, level, tokens, wants_rules = detect_filters(question)
     client, db = mongo_db.get_db()
     try:
-        parts = ["## Базовая информация о вузах\n" + get_universities_context(db, uni)]
+        parts = []
 
-        programs = search_programs(db, tokens, uni, level, limit=8)
+        programs = search_programs(db, tokens, uni, level, per_uni=5)
         if programs:
-            prog_lines = ["## Найденные программы и направления в БД"]
+            prog_lines = ["Программы из базы данных:"]
             for p in programs:
                 exams = ", ".join(
                     f"{e.get('subject') or e.get('raw')}"
-                    + (f" ({e['format']})" if e.get("format") else "")
-                    + (f" [мин: {e['min_score_budget']}]" if e.get("min_score_budget") else "")
-                    for e in (p.get("exams") or [])
+                    for e in (p.get("exams") or [])[:4]
                 )
-                tuition = f" | Стоимость РФ: {p['tuition_rf_rub']} руб./год" if p.get("tuition_rf_rub") else ""
+                tuition = f", платно {p['tuition_rf_rub']} руб/год" if p.get("tuition_rf_rub") else ""
+                uni_name = "МГУ" if p["university_slug"] == "msu" else "СПбГУ"
+                lvl_name = "Магистратура" if p["level"] == "master" else "Бакалавриат/Специалитет"
                 prog_lines.append(
-                    f"- [{p['university_slug'].upper()} | {p['level']}] {p.get('code') or '—'} {p.get('program_name')}\n"
-                    f"  Факультет/группа: {p.get('faculty') or '—'} | Бюджет: {p.get('budget_seats_raw') or '—'} | "
-                    f"Платно: {p.get('paid_seats_raw') or '—'}{tuition}\n"
-                    f"  ВИ/ЕГЭ: {exams or 'см. правила'}"
-                    + (f"\n  URL: {p['url']}" if p.get("url") else "")
+                    f"- {uni_name} ({lvl_name}): {p.get('code') or ''} {p.get('program_name')} "
+                    f"[{p.get('faculty') or ''}] — бюджет: {p.get('budget_seats_raw') or '—'}, "
+                    f"платно: {p.get('paid_seats_raw') or '—'}{tuition}. Экзамены: {exams or 'см. правила'}."
                 )
             parts.append("\n".join(prog_lines))
 
-        scores = search_passing_scores(db, tokens, uni, limit=8)
+        scores = search_passing_scores(db, tokens, uni, limit=5)
         if scores:
-            score_lines = ["## Проходные баллы (из БД)"]
+            score_lines = ["Проходные баллы МГУ:"]
             for s in scores:
                 score_lines.append(
-                    f"- [{s['year']}] {s.get('faculty') or '—'} | {s.get('program_name')} -> {s.get('passing_score')}"
+                    f"- {s['year']} г.: {s.get('program_name')} ({s.get('faculty') or ''}) — {s.get('passing_score')}"
                 )
             parts.append("\n".join(score_lines))
 
-        sections = search_sections(db, tokens, uni, limit=2)
-        if sections:
-            sec_lines = ["## Релевантные разделы правил приёма"]
-            for sec in sections:
-                sec_lines.append(
-                    f"### {sec.get('title')} ({sec.get('source_url')})\n"
-                    f"{(sec.get('content') or '')[:1200]}"
-                )
-            parts.append("\n".join(sec_lines))
+        if wants_rules or not programs:
+            parts.append("Контакты и адреса:\n" + get_universities_context(db, uni))
+            sections = search_sections(db, tokens, uni, limit=1)
+            if sections:
+                sec = sections[0]
+                parts.append(f"{sec.get('title')} ({sec.get('source_url')}):\n{(sec.get('content') or '')[:800]}")
 
         return "\n\n".join(parts)
     finally:
@@ -223,13 +223,17 @@ def check_services() -> dict[str, bool]:
 
 
 def call_hades_backend(question: str, context: str, model: str) -> str:
-    """Direct call to llama-server backend (8082/8083/8081) — preserves custom system prompt."""
+    """Direct call to llama-server backend (8082/8083) with concise system + grounded user prompt."""
     backend_url = MODEL_BACKENDS.get(model, MODEL_BACKENDS["Hades-5.0.0"])
     system_prompt = (
-        f"Ты — {model}, консультант для абитуриентов МГУ имени М.В. Ломоносова и СПбГУ. "
-        "Отвечай точно на русском языке строго по фактам из базы данных ниже. "
-        "Если точных данных нет, скажи об этом и укажи контакты приёмной комиссии.\n\n"
-        f"{context}"
+        f"Ты — {model}, консультант приёмной комиссии МГУ и СПбГУ. "
+        "Перечисляй ТОЛЬКО программы, коды, баллы и цены из предоставленных фактов. "
+        "Запрещено выдумывать программы или отправлять пользователя искать на сайт, если программы уже перечислены в фактах."
+    )
+    user_prompt = (
+        f"Факты из базы данных:\n{context}\n\n"
+        f"Вопрос: {question}\n"
+        f"Ответь чётко по фактам выше на русском языке:"
     )
     resp = requests.post(
         f"{backend_url.rstrip('/')}/v1/chat/completions",
@@ -238,9 +242,10 @@ def call_hades_backend(question: str, context: str, model: str) -> str:
             "model": model,
             "messages": [
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": question},
+                {"role": "user", "content": user_prompt},
             ],
-            "temperature": 0.25,
+            "temperature": 0.15,
+            "repeat_penalty": 1.12,
             "max_tokens": 512,
             "stream": False,
         },
@@ -251,11 +256,11 @@ def call_hades_backend(question: str, context: str, model: str) -> str:
 
 
 def call_hades_proxy(question: str, context: str, model: str) -> str:
-    """Call Hades Multi-Model RAG Proxy (8080) with model routing (5.0.0 / 5.1.0 / 4.1.2)."""
+    """Call Hades Multi-Model RAG Proxy (8080) with model routing (5.0.0 / 5.1.0)."""
     augmented_user = (
-        f"Вот актуальные данные из базы данных МГУ и СПбГУ:\n{context}\n\n"
+        f"Факты из базы данных МГУ и СПбГУ:\n{context}\n\n"
         f"Вопрос абитуриента: {question}\n"
-        f"Дай точный и структурированный ответ на русском языке строго по этим данным:"
+        f"Перечисли конкретные программы, баллы и экзамены строго по фактам выше на русском языке:"
     )
     resp = requests.post(
         f"{HADES_PROXY_URL.rstrip('/')}/v1/chat/completions",
@@ -263,7 +268,8 @@ def call_hades_proxy(question: str, context: str, model: str) -> str:
         json={
             "model": model,
             "messages": [{"role": "user", "content": augmented_user}],
-            "temperature": 0.25,
+            "temperature": 0.15,
+            "repeat_penalty": 1.12,
             "max_tokens": 512,
             "stream": False,
         },
@@ -276,7 +282,7 @@ def call_hades_proxy(question: str, context: str, model: str) -> str:
 def call_hades_webchat(question: str, context: str) -> str:
     """Call web_chat_hades.py API (7860/api/chat)."""
     augmented_msg = (
-        f"Контекст из базы данных МГУ и СПбГУ:\n{context}\n\n"
+        f"Факты из базы данных МГУ и СПбГУ:\n{context}\n\n"
         f"Вопрос абитуриента: {question}"
     )
     resp = requests.post(
@@ -302,7 +308,6 @@ def ask_hades(question: str, model: str = DEFAULT_MODEL, mode: str = "auto", dry
     if mode == "webchat":
         return call_hades_webchat(question, context)
 
-    # auto: prefer direct model backend (preserves system prompt), then proxy 8080, then webchat 7860
     backend_url = MODEL_BACKENDS.get(model, MODEL_BACKENDS["Hades-5.0.0"])
     if check_url_alive(backend_url):
         return call_hades_backend(question, context, model)
