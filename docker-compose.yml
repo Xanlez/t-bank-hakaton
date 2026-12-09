@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 services:
   postgres:
     image: postgres:16
@@ -14,3 +15,45 @@ services:
 
 volumes:
   pg_data:
+=======
+name: marshrut-local
+
+services:
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
+      SESSION_COOKIE_SECURE: "false"
+    ports:
+      - "127.0.0.1:${MARSHRUT_PORT:-8080}:80"
+    volumes:
+      - parser_data:/var/lib/tfuture-parser
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:80/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+      start_period: 10s
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: marshrut
+      POSTGRES_USER: marshrut
+      POSTGRES_PASSWORD: marshrut-local
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U marshrut -d marshrut"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+volumes:
+  postgres_data:
+  parser_data:
+>>>>>>> master

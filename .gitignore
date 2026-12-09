@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 __pycache__/
 *.py[cod]
 .venv/
@@ -7,3 +8,13 @@ data/*.db
 data/*.db-wal
 data/*.db-shm
 data/sync.log
+=======
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+node_modules/
+dist/
+.parser-data/
+>>>>>>> master

@@ -1,0 +1,26 @@
+services:
+  app:
+    build: .
+    container_name: ${PROJECT_CONTAINER_NAME}
+    restart: unless-stopped
+    env_file: .env
+    expose:
+      - "80"
+    volumes:
+      - parser_data:/var/lib/tfuture-parser
+    networks:
+      - proxy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:80/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+networks:
+  proxy:
+    external: true
+    name: proxy_net
+
+volumes:
+  parser_data:
