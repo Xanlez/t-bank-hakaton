@@ -15,7 +15,8 @@
 │   ├── db.py               # Индексы и загрузчик данных в MongoDB
 │   ├── build_kb.py         # Генератор базы знаний из MongoDB (JSON + Markdown)
 │   ├── sync.py             # Пайплайн синхронизации раз в 3 часа (скрапинг -> MongoDB -> БЗ)
-│   └── print_all.py        # Вывод всех данных из MongoDB в консоль
+│   ├── print_all.py        # Вывод всех данных из MongoDB в консоль
+│   └── consult_agent.py    # Консультант: MongoDB + API Project Hades (v3.3.0)
 └── data/
     ├── knowledge_base/
     │   ├── universities_kb.json  # Структурированная база знаний (JSON)
@@ -62,4 +63,22 @@ python3 scripts/sync.py --daemon --interval-hours 3
 Или через `cron`:
 ```cron
 0 */3 * * * cd /home/xanlez/projects/t-bank-hakaton && /usr/bin/python3 scripts/sync.py >> data/sync.log 2>&1
+```
+
+## Интеграция с Project Hades (v3.3.0)
+
+Скрипт `scripts/consult_agent.py` подключает MongoDB к локальным API из `Xanlez/Ai-Assistant`:
+- `HADES_BACKEND_URL` (`http://127.0.0.1:8081/v1/chat/completions`) — прямой бэкенд `llama-server` (сохраняет `system` промпт с данными из MongoDB).
+- `HADES_PROXY_URL` (`http://localhost:8080/v1/chat/completions`) — прокси `hades_proxy.py` (передаёт данные MongoDB в `user`-сообщении, чтобы прокси не перезаписал системный промпт).
+- `HADES_WEB_CHAT_URL` (`http://localhost:7860/api/chat`) — API веб-чата `web_chat_hades.py`.
+
+```bash
+# Проверить доступность MongoDB и всех API Hades
+python3 scripts/consult_agent.py --check
+
+# Задать вопрос (режим auto сам выберет доступный API)
+python3 scripts/consult_agent.py -q "Какие ЕГЭ и сколько мест на ФКН / ВМК МГУ?"
+
+# Интерактивный режим или выбор конкретного API
+python3 scripts/consult_agent.py --mode proxy
 ```

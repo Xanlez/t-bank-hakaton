@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""Consultant agent connecting MongoDB admission data with Project Hades (v3.3.0) APIs."""
+
+import argparse
+import os
+import re
+import sys
+from pathlib import Path
+
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import db as mongo_db
+
+HADES_PROXY_URL = os.getenv("HADES_PROXY_URL", "http://localhost:8080")
+HADES_BACKEND_URL = os.getenv("HADES_BACKEND_URL", "http://127.0.0.1:8081")
+HADES_WEB_CHAT_URL = os.getenv("HADES_WEB_CHAT_URL", "http://localhost:7860")
+HADES_MODEL = os.getenv("HADES_MODEL", "Hades-3.3.0")
+
+STOP_WORDS = {
+    "как", "что", "где", "когда", "сколько", "какие", "какой", "какая",
+    "для", "при", "или", "если", "есть", "надо", "нужно", "можно",
+    "поступить", "поступление", "поступления", "вуз", "вуза", "университет",
+    "мгу", "спбгу", "ломоносова", "бакалавриат", "магистратура", "специалитет",
+    "направление", "направления", "программа", "программы", "обучение",
+}
+
+
+def detect_filters(question: str) -> tuple[str | None, str | None, list[str]]:
+    q = question.lower().replace("ё", "е")
+    uni = None
+    if "мгу" in q or "ломоносов" in q:
+        uni = "msu"
+    elif "спбгу" in q or "санкт-петербург" in q or "питер" in q:
+        uni = "spbu"
+
+    level = None
+    if "магистр" in q:
+        level = "master"
+    elif "бакалавр" in q or "специалитет" in q or "егэ" in q or "дви" in q:
+        level = "bachelor_specialist"
+
+    tokens = [
+        t for t in re.findall(r"[a-zа-я0-9.]{3,}", q)
+        if t not in STOP_WORDS
+    ]
+    return uni, level, tokens[:6]
+
+
+def get_universities_context(db, uni_slug: str | None = None) -> str:
+    flt = {"slug": uni_slug} if uni_slug else {}
+    blocks = []
+    for u in db.universities.find(flt).sort("slug", 1):
+        blocks.append(
+            f"### {u['short_name']} ({u['slug'].upper()})\n"
+            f"- Полное название: {u['full_name']}\n"
+            f"- Адрес: {u.get('address')}\n"
+            f"- Телефон ПК: {u.get('admission_phone')} | Email ПК: {u.get('admission_email')}\n"
+            f"- График ПК: {u.get('admission_hours')}\n"
+            f"- Сайт: {u.get('website')} | Приёмная комиссия: {u.get('admission_website')}"
+        )
+    return "\n\n".join(blocks)
+
+
+def search_programs(db, tokens: list[str], uni_slug: str | None = None, level: str | None = None, limit: int = 8) -> list[dict]:
+    flt: dict = {}
+    if uni_slug:
+        flt["university_slug"] = uni_slug
+    if level:
+        flt["level"] = level
+
+    if tokens:
+        pattern = "|".join(re.escape(t) for t in tokens)
+        regex = {"$regex": pattern, "$options": "i"}
+        flt["$or"] = [
+            {"program_name": regex},
+            {"direction": regex},
+            {"code": regex},
+            {"faculty": regex},
+            {"exams.subject": regex},
+        ]
+
+    return list(db.programs.find(flt).limit(limit))
+
+
+def search_passing_scores(db, tokens: list[str], uni_slug: str | None = None, limit: int = 8) -> list[dict]:
+    flt: dict = {}
+    if uni_slug:
+        flt["university_slug"] = uni_slug
+    if tokens:
+        pattern = "|".join(re.escape(t) for t in tokens)
+        regex = {"$regex": pattern, "$options": "i"}
+        flt["$or"] = [{"program_name": regex}, {"faculty": regex}]
+    return list(db.passing_scores.find(flt).sort("year", -1).limit(limit))
+
+
+def search_sections(db, tokens: list[str], uni_slug: str | None = None, limit: int = 2) -> list[dict]:
+    flt: dict = {}
+    if uni_slug:
+        flt["university_slug"] = uni_slug
+    if tokens:
+        pattern = "|".join(re.escape(t) for t in tokens)
+        regex = {"$regex": pattern, "$options": "i"}
+        flt["$or"] = [{"title": regex}, {"content": regex}]
+    return list(db.admission_sections.find(flt).limit(limit))
+
+
+def build_rag_context(question: str) -> str:
+    uni, level, tokens = detect_filters(question)
+    client, db = mongo_db.get_db()
+    try:
+        parts = ["## Базовая информация о вузах\n" + get_universities_context(db, uni)]
+
+        programs = search_programs(db, tokens, uni, level, limit=8)
+        if programs:
+            prog_lines = ["## Найденные программы и направления в БД"]
+            for p in programs:
+                exams = ", ".join(
+                    f"{e.get('subject') or e.get('raw')}"
+                    + (f" ({e['format']})" if e.get("format") else "")
+                    + (f" [мин: {e['min_score_budget']}]" if e.get("min_score_budget") else "")
+                    for e in (p.get("exams") or [])
+                )
+                tuition = f" | Стоимость РФ: {p['tuition_rf_rub']} руб./год" if p.get("tuition_rf_rub") else ""
+                prog_lines.append(
+                    f"- [{p['university_slug'].upper()} | {p['level']}] {p.get('code') or '—'} {p.get('program_name')}\n"
+                    f"  Факультет/группа: {p.get('faculty') or '—'} | Бюджет: {p.get('budget_seats_raw') or '—'} | "
+                    f"Платно: {p.get('paid_seats_raw') or '—'}{tuition}\n"
+                    f"  ВИ/ЕГЭ: {exams or 'см. правила'}"
+                    + (f"\n  URL: {p['url']}" if p.get("url") else "")
+                )
+            parts.append("\n".join(prog_lines))
+
+        scores = search_passing_scores(db, tokens, uni, limit=8)
+        if scores:
+            score_lines = ["## Проходные баллы (из БД)"]
+            for s in scores:
+                score_lines.append(
+                    f"- [{s['year']}] {s.get('faculty') or '—'} | {s.get('program_name')} -> {s.get('passing_score')}"
+                )
+            parts.append("\n".join(score_lines))
+
+        sections = search_sections(db, tokens, uni, limit=2)
+        if sections:
+            sec_lines = ["## Релевантные разделы правил приёма"]
+            for sec in sections:
+                sec_lines.append(
+                    f"### {sec.get('title')} ({sec.get('source_url')})\n"
+                    f"{(sec.get('content') or '')[:1200]}"
+                )
+            parts.append("\n".join(sec_lines))
+
+        return "\n\n".join(parts)
+    finally:
+        client.close()
+
+
+def check_url_alive(url: str) -> bool:
+    for path in ("/health", "/v1/models", "/"):
+        try:
+            r = requests.get(f"{url.rstrip('/')}{path}", headers={"User-Agent": "Hades"}, timeout=2)
+            if r.status_code < 500:
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def check_services() -> dict[str, bool]:
+    mongo_ok = False
+    try:
+        client, _ = mongo_db.get_db()
+        client.admin.command("ping")
+        client.close()
+        mongo_ok = True
+    except Exception:
+        pass
+
+    return {
+        "mongodb": mongo_ok,
+        "hades_backend_8081": check_url_alive(HADES_BACKEND_URL),
+        "hades_proxy_8080": check_url_alive(HADES_PROXY_URL),
+        "hades_webchat_7860": check_url_alive(HADES_WEB_CHAT_URL),
+    }
+
+
+def call_hades_backend(question: str, context: str) -> str:
+    """Direct call to llama-server backend (8081) — preserves custom system prompt."""
+    system_prompt = (
+        f"Ты — {HADES_MODEL}, консультант для абитуриентов МГУ имени М.В. Ломоносова и СПбГУ. "
+        "Отвечай точно на русском языке строго по фактам из базы данных ниже. "
+        "Если точных данных нет, скажи об этом и укажи контакты приёмной комиссии.\n\n"
+        f"{context}"
+    )
+    resp = requests.post(
+        f"{HADES_BACKEND_URL.rstrip('/')}/v1/chat/completions",
+        headers={"Content-Type": "application/json"},
+        json={
+            "model": HADES_MODEL,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": question},
+            ],
+            "temperature": 0.2,
+            "top_p": 0.85,
+            "repeat_penalty": 1.12,
+            "max_tokens": 450,
+            "stream": False,
+        },
+        timeout=90,
+    )
+    resp.raise_for_status()
+    return resp.json()["choices"][0]["message"]["content"]
+
+
+def call_hades_proxy(question: str, context: str) -> str:
+    """Call Hades Adaptive RAG Proxy (8080).
+
+    Note: hades_proxy.py overwrites messages[0] (system role), so MongoDB facts
+    are embedded directly into the user prompt.
+    """
+    augmented_user = (
+        f"Вот актуальные данные из базы данных МГУ и СПбГУ:\n{context}\n\n"
+        f"Вопрос абитуриента: {question}\n"
+        f"Дай точный и структурированный ответ на русском языке строго по этим данным:"
+    )
+    resp = requests.post(
+        f"{HADES_PROXY_URL.rstrip('/')}/v1/chat/completions",
+        headers={"Content-Type": "application/json"},
+        json={
+            "model": HADES_MODEL,
+            "messages": [{"role": "user", "content": augmented_user}],
+            "temperature": 0.2,
+            "top_p": 0.85,
+            "repeat_penalty": 1.12,
+            "max_tokens": 450,
+            "stream": False,
+        },
+        timeout=90,
+    )
+    resp.raise_for_status()
+    return resp.json()["choices"][0]["message"]["content"]
+
+
+def call_hades_webchat(question: str, context: str) -> str:
+    """Call web_chat_hades.py API (7860/api/chat)."""
+    augmented_msg = (
+        f"Контекст из базы данных МГУ и СПбГУ:\n{context}\n\n"
+        f"Вопрос абитуриента: {question}"
+    )
+    resp = requests.post(
+        f"{HADES_WEB_CHAT_URL.rstrip('/')}/api/chat",
+        headers={"Content-Type": "application/json"},
+        json={"message": augmented_msg, "use_search": False, "history": []},
+        timeout=90,
+    )
+    resp.raise_for_status()
+    data = resp.json()
+    return data.get("reply") or data.get("response") or str(data)
+
+
+def ask_hades(question: str, mode: str = "auto", dry_run: bool = False) -> str:
+    context = build_rag_context(question)
+    if dry_run:
+        return f"[DRY-RUN | mode={mode}]\n\n{context}"
+
+    if mode == "backend":
+        return call_hades_backend(question, context)
+    if mode == "proxy":
+        return call_hades_proxy(question, context)
+    if mode == "webchat":
+        return call_hades_webchat(question, context)
+
+    # auto: prefer direct backend 8081 (no system-prompt overwrite), then proxy 8080, then webchat 7860
+    if check_url_alive(HADES_BACKEND_URL):
+        return call_hades_backend(question, context)
+    if check_url_alive(HADES_PROXY_URL):
+        return call_hades_proxy(question, context)
+    if check_url_alive(HADES_WEB_CHAT_URL):
+        return call_hades_webchat(question, context)
+
+    raise RuntimeError(
+        "Ни один из API Hades не доступен "
+        f"({HADES_BACKEND_URL}, {HADES_PROXY_URL}, {HADES_WEB_CHAT_URL}). "
+        "Запустите сервер Hades или используйте --dry-run."
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Консультант по поступлению (MongoDB + Hades 3.3.0).")
+    parser.add_argument("-q", "--question", help="Одиночный вопрос (иначе — интерактивный чат)")
+    parser.add_argument(
+        "--mode",
+        choices=["auto", "backend", "proxy", "webchat"],
+        default="auto",
+        help="Какой API Hades использовать (по умолчанию: auto)",
+    )
+    parser.add_argument("--check", action="store_true", help="Проверить доступность MongoDB и API Hades")
+    parser.add_argument("--dry-run", action="store_true", help="Показать контекст из MongoDB без вызова Hades")
+    args = parser.parse_args()
+
+    if args.check:
+        for name, ok in check_services().items():
+            print(f"  {name}: {'OK' if ok else 'OFFLINE'}")
+        return
+
+    if args.question:
+        print(ask_hades(args.question, mode=args.mode, dry_run=args.dry_run))
+        return
+
+    print(f"Консультант ({HADES_MODEL}, mode={args.mode}). Введите вопрос (или 'exit'):")
+    while True:
+        try:
+            q = input("\nВы: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            break
+        if not q or q.lower() in {"exit", "quit", "q"}:
+            break
+        try:
+            print("\nHades:", ask_hades(q, mode=args.mode, dry_run=args.dry_run))
+        except Exception as e:
+            print(f"\nОшибка: {e}")
+
+
+if __name__ == "__main__":
+    main()
