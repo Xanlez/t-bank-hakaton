@@ -1107,7 +1107,8 @@
     }
   ],
   "dormitories": {
-    "error": "HTTPSConnectionPool(host='msu.ru', port=443): Read timed out. (read timeout=30)"
+    "url": "https://msu.ru/depts/host/",
+    "text": ""
   },
   "olympiads": {
     "url": "https://msu.ru/entrance/olimp.html",
