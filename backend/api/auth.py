@@ -1,0 +1,61 @@
+from fastapi import APIRouter, HTTPException, Request, Response
+from sqlalchemy.orm import Session
+
+from ..config import COOKIE_NAME, SECURE_COOKIE, SESSION_SECONDS
+from ..db.models import Account
+from ..db.session import DatabaseSession
+from ..schemas.auth import Credentials
+from ..services.auth import account_response, auth_limit_exceeded, authenticate, create_account, issue_session, revoke_session
+from .dependencies import SessionAccount, write_dependencies
+
+
+router = APIRouter(prefix="/api")
+
+
+def check_auth_limit(db: Session, request: Request, email: str) -> None:
+    host = request.client.host if request.client else "unknown"
+    if auth_limit_exceeded(db, host, email):
+        raise HTTPException(429, "Слишком много попыток. Попробуй через несколько минут.")
+
+
+def open_session(db: Session, request: Request, response: Response, account: Account):
+    token = issue_session(db, account, request.cookies.get(COOKIE_NAME))
+    response.set_cookie(COOKIE_NAME, token, max_age=SESSION_SECONDS, httponly=True, secure=SECURE_COOKIE, samesite="lax")
+    return account_response(account.email, account.profile)
+
+
+@router.get("/session")
+def session(account: SessionAccount):
+    if account is None:
+        return {"account": None}
+    return account_response(account.email, account.profile)
+
+
+@router.post("/register", status_code=201, dependencies=write_dependencies)
+def register(credentials: Credentials, request: Request, response: Response, db: DatabaseSession):
+    if len(credentials.password) < 10:
+        raise HTTPException(422, "Пароль должен содержать минимум 10 символов.")
+    email = credentials.email.casefold()
+    check_auth_limit(db, request, email)
+    account = create_account(db, email, credentials.password)
+    if account is None:
+        raise HTTPException(409, "Аккаунт с этой почтой уже есть. Попробуй войти.")
+    return open_session(db, request, response, account)
+
+
+@router.post("/login", dependencies=write_dependencies)
+def login(credentials: Credentials, request: Request, response: Response, db: DatabaseSession):
+    email = credentials.email.casefold()
+    check_auth_limit(db, request, email)
+    account = authenticate(db, email, credentials.password)
+    if account is None:
+        raise HTTPException(401, "Проверь почту и пароль.")
+    return open_session(db, request, response, account)
+
+
+@router.post("/logout", dependencies=write_dependencies)
+def logout(request: Request, response: Response, db: DatabaseSession):
+    revoke_session(db, request.cookies.get(COOKIE_NAME))
+    db.commit()
+    response.delete_cookie(COOKIE_NAME, httponly=True, secure=SECURE_COOKIE, samesite="lax")
+    return {"account": None}

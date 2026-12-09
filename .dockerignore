@@ -1,0 +1,10 @@
+.git
+.agents
+.aws
+.codex
+.env*
+.venv
+**/__pycache__
+**/node_modules
+**/dist
+.parser-data
