@@ -1,46 +1,47 @@
 # Парсер данных о поступлении
 
-Исходный сборщик и снимки данных о МГУ и СПбГУ перенесены из [Xanlez/t-bank-hakaton](https://github.com/Xanlez/t-bank-hakaton/tree/dc533e7863133e69cafdfb9438cc48676d33694d). В комплекте данные приёмной кампании 2026 года. По этим снимкам можно проверить импорт и поиск, а даты и условия для нового набора нужно сверять с сайтами вузов.
+Сборщики МГУ и СПбГУ и снимки данных о приёмной кампании 2026 года перенесены из [Xanlez/t-bank-hakaton](https://github.com/Xanlez/t-bank-hakaton/tree/dc533e7863133e69cafdfb9438cc48676d33694d).
 
-## Запуск в Docker
+## Настройка
 
-Из корня проекта:
+Парсер и консультант читают `.env` в корне проекта. При запуске значения, переданные в окружение процесса, имеют приоритет. Шаблон находится в [`.env.example`](../../../.env.example).
 
-```sh
-docker compose up --build -d
-docker compose exec app python -m backend.services.parser.sync --skip-scrape
-```
+| Переменная | Назначение |
+| --- | --- |
+| `DATABASE_URL` | Основное подключение к PostgreSQL. |
+| `PARSER_DATABASE_URL` | Отдельное подключение для парсера и консультанта. Пустое значение использует `DATABASE_URL`. |
+| `PARSER_DATA_DIR` | Каталог для обновлённых снимков и экспорта. При запуске из Python по умолчанию используется `.parser-data/` в корне проекта. |
+| `HADES_MODEL` | `Hades-5.0.0` по умолчанию или `Hades-5.1.0`. |
+| `HADES_MODE` | `auto`, `backend`, `proxy` или `webchat`. По умолчанию `auto` пробует прямой бэкенд выбранной модели, затем веб-чат с выключенным поиском. |
+| `HADES_500_URL` | Базовый адрес прямого бэкенда Hades 5.0.0 для режимов `backend` и `auto`. |
+| `HADES_510_URL` | Базовый адрес прямого бэкенда Hades 5.1.0 для режимов `backend` и `auto`. |
+| `HADES_PROXY_URL` | Базовый адрес прокси Hades для режима `proxy`. |
+| `HADES_WEB_CHAT_URL` | Базовый адрес веб-чата Hades для режимов `webchat` и `auto`. |
 
-Команда загружает сохранённые снимки. При первом запуске используются файлы из `backend/services/parser/data/`. После успешного сбора с сайтов последующие импорты могут брать сохранённые локальные снимки. Повторный запуск сопоставляет записи по хэшу содержимого.
+Для режима `backend` заполните адрес выбранной модели. Для `proxy` и `webchat` заполните соответствующий адрес. Подставляйте базовый адрес, например `http://hades:8082`. Консультант сам добавляет путь API. Для импорта и `--dry-run` настройки Hades можно оставить пустыми.
 
-В серверной конфигурации используйте `docker compose -f docker-compose.prod.yml exec app …`.
+## Импорт из Python
 
-## Что получает модель
-
-- PostgreSQL хранит данные в `admissions.universities`, `admissions.programs`, `admissions.passing_scores` и `admissions.admission_sections`. История прогонов записывается в `admissions.sync_runs`.
-- Экспорт содержит `knowledge_base/universities_kb.json` и Markdown-карточки вузов. В Docker они хранятся в `/var/lib/tfuture-parser` в отдельном томе.
-- Модуль `consult_agent` умеет подобрать контекст из PostgreSQL. `--dry-run` выводит контекст без обращения к Hades. Генератор маршрутов сайта подключается к этому набору отдельно.
-
-```sh
-docker compose exec app python -m backend.services.parser.consult_agent --dry-run -q "Какие экзамены нужны для 01.03.02 в МГУ?"
-docker compose exec app python -m backend.services.parser.print_all --uni spbu --level master
-```
-
-Для вызовов модели нужны адреса доступного из контейнера Hades. Консультант читает `HADES_PROXY_URL`, `HADES_500_URL`, `HADES_510_URL` и `HADES_WEB_CHAT_URL`. Модуль консультанта и генератор маршрутов FastAPI запускаются через разные точки входа.
-
-## Обновление с сайтов
+Из корня проекта создайте виртуальное окружение и заполните строку подключения в `.env` или передайте её в окружение.
 
 ```sh
-docker compose exec app python -m backend.services.parser.sync
-```
-
-Сборщик читает официальные страницы и PDF, формирует снимки и загружает целые снимки по каждому вузу. При сбое источника его предыдущие записи сохраняются. Частичный или неудачный прогон возвращает ненулевой код и записывается в `admissions.sync_runs`. Для пересборки файлов базы знаний при неизменных данных используется `--force-kb`.
-
-## Запуск без Docker
-
-```sh
+python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements.txt -r backend/services/parser/requirements.txt
-DATABASE_URL=postgresql://localhost/marshrut .venv/bin/python -m backend.services.parser.sync --skip-scrape
+.venv/bin/python -m backend.services.parser.sync --skip-scrape
 ```
 
-Для отдельной базы задайте `PARSER_DATABASE_URL`. По умолчанию используется `DATABASE_URL`. Роль подключения должна иметь доступ к схеме `admissions` и возможность создать её при первом запуске, если её ещё нет. Для вывода файлов можно задать `PARSER_DATA_DIR`. При запуске без Docker по умолчанию используется `.parser-data/` в корне проекта.
+При первом импорте используются снимки из `data/`. После успешного сбора с сайтов импорт берёт сохранённые локальные снимки, если они доступны. Роль PostgreSQL должна иметь доступ к схеме `admissions` и право создать её, если её ещё нет.
+
+Чтобы обновить данные с официальных страниц и PDF, запустите `.venv/bin/python -m backend.services.parser.sync`. При сбое источника его предыдущие записи сохраняются. Для пересборки файлов базы знаний при неизменных данных используется `--force-kb`.
+
+## Данные и консультант
+
+PostgreSQL хранит данные в `admissions.universities`, `admissions.programs`, `admissions.passing_scores` и `admissions.admission_sections`. История прогонов записывается в `admissions.sync_runs`. Экспорт содержит `knowledge_base/universities_kb.json` и Markdown-карточки вузов.
+
+```sh
+.venv/bin/python -m backend.services.parser.consult_agent --check
+.venv/bin/python -m backend.services.parser.consult_agent \
+  --dry-run -q "Какие экзамены нужны для 01.03.02 в МГУ?"
+```
+
+`--dry-run` выводит контекст из PostgreSQL. После настройки Hades уберите этот флаг для обычного запроса. Для точных вопросов консультант может собрать ответ прямо из БД. Добавьте `--llm-only`, чтобы проверить именно вызов модели. `--model` и `--mode` переопределяют настройки из окружения для одного вызова.

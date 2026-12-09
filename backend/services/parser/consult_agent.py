@@ -2,26 +2,20 @@
 """Consultant agent connecting PostgreSQL admission data with Project Hades (v5.0.0 / v5.1.0) APIs."""
 
 import argparse
-import os
+import re
+import sys
+
 try:
     import readline  # noqa: F401
 except ImportError:
     pass
-import re
-import sys
 
 import requests
 
 from . import db as pg_db
+from .config import HADES_MODE, HADES_MODEL, HADES_PROXY_URL, HADES_WEB_CHAT_URL, MODEL_BACKENDS, MODEL_ENDPOINT_NAMES
 
-HADES_PROXY_URL = os.getenv("HADES_PROXY_URL", "http://localhost:8080")
-HADES_WEB_CHAT_URL = os.getenv("HADES_WEB_CHAT_URL", "http://localhost:7860")
-DEFAULT_MODEL = os.getenv("HADES_MODEL", "Hades-5.0.0")
-
-MODEL_BACKENDS = {
-    "Hades-5.0.0": os.getenv("HADES_500_URL", "http://127.0.0.1:8082"),
-    "Hades-5.1.0": os.getenv("HADES_510_URL", "http://127.0.0.1:8083"),
-}
+HADES_MODES = ("auto", "backend", "proxy", "webchat")
 
 STOP_WORDS = {
     "как", "что", "где", "когда", "сколько", "какие", "какой", "какая", "какое",
@@ -437,13 +431,15 @@ def build_rag_context(question: str) -> str:
         return "\n\n".join(parts)
 
 
-def check_url_alive(url: str) -> bool:
+def check_url_alive(url: str | None) -> bool:
+    if not url:
+        return False
     for path in ("/health", "/v1/models", "/"):
         try:
             r = requests.get(f"{url.rstrip('/')}{path}", headers={"User-Agent": "Hades"}, timeout=2)
-            if r.status_code < 500:
+            if r.ok:
                 return True
-        except Exception:
+        except requests.RequestException:
             continue
     return False
 
@@ -458,11 +454,11 @@ def check_services() -> dict[str, bool]:
         pass
 
     return {
-        "postgresql (5432)": pg_ok,
-        "hades_proxy (8080)": check_url_alive(HADES_PROXY_URL),
-        "Hades-5.0.0 backend (8082)": check_url_alive(MODEL_BACKENDS["Hades-5.0.0"]),
-        "Hades-5.1.0 backend (8083)": check_url_alive(MODEL_BACKENDS["Hades-5.1.0"]),
-        "hades_webchat (7860)": check_url_alive(HADES_WEB_CHAT_URL),
+        "PostgreSQL": pg_ok,
+        "HADES_PROXY_URL": check_url_alive(HADES_PROXY_URL),
+        "HADES_500_URL": check_url_alive(MODEL_BACKENDS["Hades-5.0.0"]),
+        "HADES_510_URL": check_url_alive(MODEL_BACKENDS["Hades-5.1.0"]),
+        "HADES_WEB_CHAT_URL": check_url_alive(HADES_WEB_CHAT_URL),
     }
 
 
@@ -480,9 +476,15 @@ def clean_reply(text: str) -> str:
     return "\n".join(out_lines).strip()
 
 
+def require_url(url: str | None, variable: str) -> str:
+    if not url:
+        raise RuntimeError(f"Укажи {variable} в .env или в окружении консультанта.")
+    return url.rstrip("/")
+
+
 def call_hades_backend(question: str, context: str, model: str) -> str:
     """Direct call to llama-server backend (8082/8083)."""
-    backend_url = MODEL_BACKENDS.get(model, MODEL_BACKENDS["Hades-5.0.0"])
+    backend_url = require_url(MODEL_BACKENDS[model], MODEL_ENDPOINT_NAMES[model])
     system_prompt = (
         f"Ты — {model}, офлайн-консультант приёмной комиссии МГУ и СПбГУ. "
         "Используй ИСКЛЮЧИТЕЛЬНО факты из блока «Факты из базы данных» ниже. "
@@ -494,7 +496,7 @@ def call_hades_backend(question: str, context: str, model: str) -> str:
         f"Ответь чётко по фактам выше на русском языке:"
     )
     resp = requests.post(
-        f"{backend_url.rstrip('/')}/v1/chat/completions",
+        f"{backend_url}/v1/chat/completions",
         headers={"Content-Type": "application/json"},
         json={
             "model": model,
@@ -516,13 +518,14 @@ def call_hades_backend(question: str, context: str, model: str) -> str:
 
 def call_hades_proxy(question: str, context: str, model: str) -> str:
     """Call Hades Multi-Model RAG Proxy (8080) with model routing (5.0.0 / 5.1.0)."""
+    proxy_url = require_url(HADES_PROXY_URL, "HADES_PROXY_URL")
     augmented_user = (
         f"Факты из базы данных МГУ и СПбГУ:\n{context}\n\n"
         f"Запрос абитуриента: «{question}».\n"
         f"Дай краткий и законченный ответ (5–8 пунктов, 1 строка на программу, без повторов) строго по фактам выше:"
     )
     resp = requests.post(
-        f"{HADES_PROXY_URL.rstrip('/')}/v1/chat/completions",
+        f"{proxy_url}/v1/chat/completions",
         headers={"Content-Type": "application/json"},
         json={
             "model": model,
@@ -541,12 +544,13 @@ def call_hades_proxy(question: str, context: str, model: str) -> str:
 
 def call_hades_webchat(question: str, context: str) -> str:
     """Call web_chat_hades.py API (7860/api/chat)."""
+    webchat_url = require_url(HADES_WEB_CHAT_URL, "HADES_WEB_CHAT_URL")
     augmented_msg = (
         f"Факты из базы данных МГУ и СПбГУ:\n{context}\n\n"
         f"Вопрос абитуриента: {question}"
     )
     resp = requests.post(
-        f"{HADES_WEB_CHAT_URL.rstrip('/')}/api/chat",
+        f"{webchat_url}/api/chat",
         headers={"Content-Type": "application/json"},
         json={"message": augmented_msg, "use_search": False, "history": []},
         timeout=90,
@@ -558,8 +562,8 @@ def call_hades_webchat(question: str, context: str) -> str:
 
 def ask_hades(
     question: str,
-    model: str = DEFAULT_MODEL,
-    mode: str = "auto",
+    model: str = HADES_MODEL,
+    mode: str = HADES_MODE,
     dry_run: bool = False,
     llm_only: bool = False,
 ) -> str:
@@ -582,15 +586,15 @@ def ask_hades(
         return call_hades_webchat(question, context)
 
     # Offline-only in auto mode: direct backend (8082/8083) or webchat with use_search=False (never proxy 8080 web search)
-    backend_url = MODEL_BACKENDS.get(model, MODEL_BACKENDS["Hades-5.0.0"])
+    backend_url = MODEL_BACKENDS[model]
     if check_url_alive(backend_url):
         return call_hades_backend(question, context, model)
     if check_url_alive(HADES_WEB_CHAT_URL):
         return call_hades_webchat(question, context)
 
     raise RuntimeError(
-        f"Локальный бэкенд {model} ({backend_url}) не доступен. "
-        "Запустите сервер Hades (без выхода в интернет) или укажите --mode proxy / --dry-run."
+        f"Для режима auto нужен доступный {MODEL_ENDPOINT_NAMES[model]} или HADES_WEB_CHAT_URL. "
+        "Для прокси выбери режим proxy. Для проверки контекста используй --dry-run."
     )
 
 
@@ -603,19 +607,23 @@ def main() -> None:
     parser.add_argument(
         "--model",
         choices=list(MODEL_BACKENDS.keys()),
-        default=DEFAULT_MODEL,
-        help="Модель Hades (по умолчанию: Hades-5.0.0)",
+        default=HADES_MODEL,
+        help="Модель из HADES_MODEL (по умолчанию Hades-5.0.0)",
     )
     parser.add_argument(
         "--mode",
-        choices=["auto", "backend", "proxy", "webchat"],
-        default="auto",
-        help="Какой API Hades использовать (по умолчанию: auto)",
+        choices=HADES_MODES,
+        default=HADES_MODE,
+        help="Режим из HADES_MODE (по умолчанию auto)",
     )
     parser.add_argument("--check", action="store_true", help="Проверить доступность PostgreSQL и всех API Hades")
     parser.add_argument("--dry-run", action="store_true", help="Показать контекст из PostgreSQL без вызова Hades")
     parser.add_argument("--llm-only", action="store_true", help="Всегда отвечать через Hades без шаблонных ответов")
     args = parser.parse_args()
+    if args.model not in MODEL_BACKENDS:
+        parser.error("HADES_MODEL должен быть Hades-5.0.0 или Hades-5.1.0.")
+    if args.mode not in HADES_MODES:
+        parser.error("HADES_MODE должен быть auto, backend, proxy или webchat.")
 
     if args.check:
         for name, ok in check_services().items():
@@ -623,7 +631,11 @@ def main() -> None:
         return
 
     if args.question:
-        print(ask_hades(args.question, model=args.model, mode=args.mode, dry_run=args.dry_run, llm_only=args.llm_only))
+        try:
+            answer = ask_hades(args.question, model=args.model, mode=args.mode, dry_run=args.dry_run, llm_only=args.llm_only)
+        except (RuntimeError, requests.RequestException) as error:
+            parser.exit(1, f"Ошибка Hades: {error}\n")
+        print(answer)
         return
 
     print(f"Консультант ({args.model}, mode={args.mode}). Введите вопрос (или 'exit'):")

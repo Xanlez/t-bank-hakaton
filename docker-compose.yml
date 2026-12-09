@@ -2,14 +2,14 @@ name: marshrut-local
 
 services:
   app:
-    build: .
+    build:
+      context: .
+      target: app
     environment:
       DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
       SESSION_COOKIE_SECURE: "false"
     ports:
       - "127.0.0.1:${MARSHRUT_PORT:-8080}:80"
-    volumes:
-      - parser_data:/var/lib/tfuture-parser
     depends_on:
       db:
         condition: service_healthy
@@ -19,6 +19,24 @@ services:
       timeout: 4s
       retries: 10
       start_period: 10s
+
+  parser:
+    profiles: [parser]
+    build:
+      context: .
+      target: parser
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - parser_data:/var/lib/tfuture-parser
+    depends_on:
+      db:
+        condition: service_healthy
 
   db:
     image: postgres:16-alpine

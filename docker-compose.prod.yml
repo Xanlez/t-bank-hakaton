@@ -1,13 +1,13 @@
 services:
   app:
-    build: .
+    build:
+      context: .
+      target: app
     container_name: ${PROJECT_CONTAINER_NAME}
     restart: unless-stopped
     env_file: .env
     expose:
       - "80"
-    volumes:
-      - parser_data:/var/lib/tfuture-parser
     networks:
       - proxy
     healthcheck:
@@ -16,6 +16,17 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
+  parser:
+    profiles: [parser]
+    build:
+      context: .
+      target: parser
+    env_file: .env
+    volumes:
+      - parser_data:/var/lib/tfuture-parser
+    networks:
+      - proxy
 
 networks:
   proxy:
