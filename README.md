@@ -65,18 +65,17 @@ python3 scripts/sync.py --daemon --interval-hours 3
 0 */3 * * * cd /home/xanlez/projects/t-bank-hakaton && /usr/bin/python3 scripts/sync.py >> data/sync.log 2>&1
 ```
 
-## Интеграция с Project Hades (v5.0.0 / v5.1.0 / v4.1.2)
+## Интеграция с Project Hades (v5.0.0 / v5.1.0)
 
-Скрипт `scripts/consult_agent.py` подключает MongoDB к мультимодельному стеку из локального `../Ai-Assistant`:
-- `HADES_PROXY_URL` (`http://localhost:8080/v1/chat/completions`) — единый RAG-прокси с маршрутизацией по полю `model` (`Hades-5.0.0`, `Hades-5.1.0`, `Hades-4.1.2`).
+Скрипт `scripts/consult_agent.py` подключает MongoDB к моделям из локального `../Ai-Assistant` (без `4.1.2`):
+- `HADES_PROXY_URL` (`http://localhost:8080/v1/chat/completions`) — единый RAG-прокси с маршрутизацией по полю `model` (`Hades-5.0.0`, `Hades-5.1.0`).
 - Прямые бэкенды `llama-server` (сохраняют `system`-промпт с данными из MongoDB):
   - `Hades-5.0.0` (Flagship, `Q4_K_M`, по умолчанию) → `http://127.0.0.1:8082/v1/chat/completions`
   - `Hades-5.1.0` (Thinking) → `http://127.0.0.1:8083/v1/chat/completions`
-  - `Hades-4.1.2` (BitNet 1.58-bit) → `http://127.0.0.1:8081/v1/chat/completions`
 - `HADES_WEB_CHAT_URL` (`http://localhost:7860/api/chat`) — API веб-чата `web_chat_hades.py`.
 
 ```bash
-# Проверить доступность MongoDB и всех API Hades (8080, 8082, 8083, 8081, 7860)
+# Проверить доступность MongoDB и API Hades (8080, 8082, 8083, 7860)
 python3 scripts/consult_agent.py --check
 
 # Задать вопрос (по умолчанию используется Hades-5.0.0)

@@ -186,7 +186,6 @@ def check_services() -> dict[str, bool]:
         "hades_proxy (8080)": check_url_alive(HADES_PROXY_URL),
         "Hades-5.0.0 backend (8082)": check_url_alive(MODEL_BACKENDS["Hades-5.0.0"]),
         "Hades-5.1.0 backend (8083)": check_url_alive(MODEL_BACKENDS["Hades-5.1.0"]),
-        "Hades-4.1.2 backend (8081)": check_url_alive(MODEL_BACKENDS["Hades-4.1.2"]),
         "hades_webchat (7860)": check_url_alive(HADES_WEB_CHAT_URL),
     }
 
@@ -287,7 +286,7 @@ def ask_hades(question: str, model: str = DEFAULT_MODEL, mode: str = "auto", dry
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Консультант по поступлению (MongoDB + Project Hades 5.0.0/5.1.0/4.1.2).")
+    parser = argparse.ArgumentParser(description="Консультант по поступлению (MongoDB + Project Hades 5.0.0/5.1.0).")
     parser.add_argument("-q", "--question", help="Одиночный вопрос (иначе — интерактивный чат)")
     parser.add_argument(
         "--model",
