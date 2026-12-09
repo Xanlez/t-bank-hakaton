@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consultant agent connecting MongoDB admission data with Project Hades (v5.0.0 / v5.1.0) APIs."""
+"""Consultant agent connecting PostgreSQL admission data with Project Hades (v5.0.0 / v5.1.0) APIs."""
 
 import argparse
 import os
@@ -19,7 +19,7 @@ if hasattr(sys.stdout, "reconfigure"):
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import db as mongo_db
+import db as pg_db
 
 HADES_PROXY_URL = os.getenv("HADES_PROXY_URL", "http://localhost:8080")
 HADES_WEB_CHAT_URL = os.getenv("HADES_WEB_CHAT_URL", "http://localhost:7860")
@@ -50,6 +50,13 @@ SYNONYMS = {
     "юрист": ["юриспруденц", "право"],
     "врач": ["лечебн", "медицин", "стоматолог", "фармац"],
     "экономист": ["экономик", "финанс", "менеджмент", "бизнес"],
+    "вмк": ["вычислительной математики и кибернетики"],
+    "мехмат": ["механико-математический"],
+    "физфак": ["физический факультет"],
+    "химфак": ["химический факультет"],
+    "биофак": ["биологический факультет"],
+    "эконом": ["экономический факультет"],
+    "юрфак": ["юридический факультет"],
 }
 
 
@@ -90,70 +97,87 @@ def detect_filters(question: str) -> tuple[str | None, str | None, list[str], bo
     return uni, level, tokens[:10], wants_rules
 
 
-def get_universities_context(db, uni_slug: str | None = None) -> str:
-    flt = {"slug": uni_slug} if uni_slug else {}
-    lines = []
-    for u in db.universities.find(flt).sort("slug", 1):
-        lines.append(
-            f"- {u['short_name']}: адрес {u.get('address')}, ПК тел. {u.get('admission_phone')}, "
-            f"email {u.get('admission_email')}, сайт {u.get('admission_website')}"
-        )
-    return "\n".join(lines)
+def get_universities_context(conn, uni_slug: str | None = None) -> str:
+    with conn.cursor() as cur:
+        if uni_slug:
+            cur.execute("SELECT * FROM universities WHERE slug = %s ORDER BY slug", (uni_slug,))
+        else:
+            cur.execute("SELECT * FROM universities ORDER BY slug")
+        rows = cur.fetchall()
+    return "\n".join(
+        f"- {u['short_name']}: адрес {u.get('address')}, ПК тел. {u.get('admission_phone')}, "
+        f"email {u.get('admission_email')}, сайт {u.get('admission_website')}"
+        for u in rows
+    )
 
 
-def search_programs(db, tokens: list[str], uni_slug: str | None = None, level: str | None = None, per_uni: int = 5) -> list[dict]:
-    base_flt: dict = {"program_name": {"$not": {"$regex": r"^в том числе", "$options": "i"}}}
-    if level:
-        base_flt["level"] = level
-
-    if tokens:
-        pattern = "|".join(re.escape(t) for t in tokens)
-        regex = {"$regex": pattern, "$options": "i"}
-        # Match program_name / direction / code / faculty (not exams.subject, which pulls Physics/Biology)
-        base_flt["$or"] = [
-            {"program_name": regex},
-            {"direction": regex},
-            {"code": regex},
-            {"faculty": regex},
-        ]
-
+def search_programs(conn, tokens: list[str], uni_slug: str | None = None, level: str | None = None, per_uni: int = 5) -> list[dict]:
     slugs = [uni_slug] if uni_slug else ["msu", "spbu"]
     results = []
-    for slug in slugs:
-        flt = {**base_flt, "university_slug": slug}
-        results.extend(list(db.programs.find(flt).limit(per_uni)))
+    pattern = "|".join(re.escape(t) for t in tokens) if tokens else None
+
+    with conn.cursor() as cur:
+        for slug in slugs:
+            clauses = ["university_slug = %s", "program_name !~* '^в том числе'"]
+            params: list = [slug]
+            if level:
+                clauses.append("level = %s")
+                params.append(level)
+            if pattern:
+                clauses.append("(program_name ~* %s OR direction ~* %s OR COALESCE(code, '') ~* %s OR COALESCE(faculty, '') ~* %s)")
+                params.extend([pattern, pattern, pattern, pattern])
+
+            sql = f"SELECT * FROM programs WHERE {' AND '.join(clauses)} ORDER BY id LIMIT %s"
+            params.append(per_uni)
+            cur.execute(sql, params)
+            results.extend(cur.fetchall())
     return results
 
 
-def search_passing_scores(db, tokens: list[str], uni_slug: str | None = None, limit: int = 6) -> list[dict]:
-    flt: dict = {}
+def search_passing_scores(conn, tokens: list[str], uni_slug: str | None = None, limit: int = 8) -> list[dict]:
+    clauses = []
+    params: list = []
     if uni_slug:
-        flt["university_slug"] = uni_slug
+        clauses.append("university_slug = %s")
+        params.append(uni_slug)
     if tokens:
         pattern = "|".join(re.escape(t) for t in tokens)
-        regex = {"$regex": pattern, "$options": "i"}
-        flt["$or"] = [{"program_name": regex}, {"faculty": regex}]
-    return list(db.passing_scores.find(flt).sort("year", -1).limit(limit))
+        clauses.append("(program_name ~* %s OR COALESCE(faculty, '') ~* %s)")
+        params.extend([pattern, pattern])
+
+    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    sql = f"SELECT * FROM passing_scores {where} ORDER BY year DESC, id LIMIT %s"
+    params.append(limit)
+    with conn.cursor() as cur:
+        cur.execute(sql, params)
+        return cur.fetchall()
 
 
-def search_sections(db, tokens: list[str], uni_slug: str | None = None, limit: int = 2) -> list[dict]:
-    flt: dict = {}
+def search_sections(conn, tokens: list[str], uni_slug: str | None = None, limit: int = 2) -> list[dict]:
+    clauses = []
+    params: list = []
     if uni_slug:
-        flt["university_slug"] = uni_slug
+        clauses.append("university_slug = %s")
+        params.append(uni_slug)
     if tokens:
         pattern = "|".join(re.escape(t) for t in tokens)
-        regex = {"$regex": pattern, "$options": "i"}
-        flt["$or"] = [{"title": regex}, {"content": regex}]
-    return list(db.admission_sections.find(flt).limit(limit))
+        clauses.append("(COALESCE(title, '') ~* %s OR COALESCE(content, '') ~* %s)")
+        params.extend([pattern, pattern])
+
+    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    sql = f"SELECT * FROM admission_sections {where} ORDER BY id LIMIT %s"
+    params.append(limit)
+    with conn.cursor() as cur:
+        cur.execute(sql, params)
+        return cur.fetchall()
 
 
 def build_rag_context(question: str) -> str:
     uni, level, tokens, wants_rules = detect_filters(question)
-    client, db = mongo_db.get_db()
-    try:
+    with pg_db.get_conn() as conn:
         parts = []
 
-        programs = search_programs(db, tokens, uni, level, per_uni=5)
+        programs = search_programs(conn, tokens, uni, level, per_uni=5)
         if programs:
             prog_lines = ["Программы из базы данных:"]
             for p in programs:
@@ -174,7 +198,7 @@ def build_rag_context(question: str) -> str:
                 )
             parts.append("\n".join(prog_lines))
 
-        scores = search_passing_scores(db, tokens, uni, limit=8)
+        scores = search_passing_scores(conn, tokens, uni, limit=8)
         if scores:
             score_lines = ["Проходные баллы МГУ:"]
             for s in scores:
@@ -183,15 +207,13 @@ def build_rag_context(question: str) -> str:
                 )
             parts.append("\n".join(score_lines))
 
-        parts.append("Контакты и адреса приёмных комиссий:\n" + get_universities_context(db, uni))
+        parts.append("Контакты и адреса приёмных комиссий:\n" + get_universities_context(conn, uni))
         if wants_rules or not programs:
-            sections = search_sections(db, tokens, uni, limit=2)
+            sections = search_sections(conn, tokens, uni, limit=2)
             for sec in sections:
                 parts.append(f"{sec.get('title')} ({sec.get('source_url')}):\n{(sec.get('content') or '')[:1500]}")
 
         return "\n\n".join(parts)
-    finally:
-        client.close()
 
 
 def check_url_alive(url: str) -> bool:
@@ -206,17 +228,17 @@ def check_url_alive(url: str) -> bool:
 
 
 def check_services() -> dict[str, bool]:
-    mongo_ok = False
+    pg_ok = False
     try:
-        client, _ = mongo_db.get_db()
-        client.admin.command("ping")
-        client.close()
-        mongo_ok = True
+        with pg_db.get_conn() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1")
+                pg_ok = True
     except Exception:
         pass
 
     return {
-        "mongodb (27017)": mongo_ok,
+        "postgresql (5432)": pg_ok,
         "hades_proxy (8080)": check_url_alive(HADES_PROXY_URL),
         "Hades-5.0.0 backend (8082)": check_url_alive(MODEL_BACKENDS["Hades-5.0.0"]),
         "Hades-5.1.0 backend (8083)": check_url_alive(MODEL_BACKENDS["Hades-5.1.0"]),
@@ -225,22 +247,31 @@ def check_services() -> dict[str, bool]:
 
 
 def clean_reply(text: str) -> str:
-    text = re.split(r"\n+\s*Вопрос\s*:", text, maxsplit=1)[0]
-    return text.strip()
+    text = re.split(r"\n+\s*Вопрос\s*:", text, maxsplit=1)[0].strip()
+    seen_lines: set[str] = set()
+    out_lines: list[str] = []
+    for line in text.splitlines():
+        norm = re.sub(r"\s+", " ", line).strip()
+        if len(norm) > 20 and norm in seen_lines:
+            continue
+        if len(norm) > 20:
+            seen_lines.add(norm)
+        out_lines.append(line)
+    return "\n".join(out_lines).strip()
 
 
 def call_hades_backend(question: str, context: str, model: str) -> str:
-    """Direct call to llama-server backend (8082/8083) with 8K context and detailed grounded prompt."""
+    """Direct call to llama-server backend (8082/8083)."""
     backend_url = MODEL_BACKENDS.get(model, MODEL_BACKENDS["Hades-5.0.0"])
     system_prompt = (
-        f"Ты — {model}, краткий и точный консультант приёмной комиссии МГУ и СПбГУ. "
-        "Отвечай КРАТКО (не более 10–12 строк): перечисли только 5–8 самых подходящих программ из фактов "
-        "(1 строка = вуз, код, название, бюджет/платно, основные экзамены). Не дублируй строки и не пиши длинных вступлений."
+        f"Ты — {model}, консультант приёмной комиссии МГУ и СПбГУ. "
+        "Перечисляй ТОЛЬКО программы, коды, баллы и цены из предоставленных фактов. "
+        "Запрещено выдумывать программы или отправлять пользователя искать на сайт, если программы уже перечислены в фактах."
     )
     user_prompt = (
         f"Факты из базы данных:\n{context}\n\n"
-        f"Запрос абитуриента: «{question}».\n"
-        f"Дай краткий, чёткий и законченный ответ на русском языке (5–8 пунктов, без повторов):"
+        f"Вопрос: {question}\n"
+        f"Ответь чётко по фактам выше на русском языке:"
     )
     resp = requests.post(
         f"{backend_url.rstrip('/')}/v1/chat/completions",
@@ -251,9 +282,9 @@ def call_hades_backend(question: str, context: str, model: str) -> str:
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            "temperature": 0.2,
-            "repeat_penalty": 1.15,
-            "max_tokens": 1024,
+            "temperature": 0.15,
+            "repeat_penalty": 1.12,
+            "max_tokens": 700,
             "stop": ["\nВопрос:", "\n\nВопрос:", "<|im_end|>"],
             "stream": False,
         },
@@ -332,7 +363,7 @@ def ask_hades(question: str, model: str = DEFAULT_MODEL, mode: str = "auto", dry
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Консультант по поступлению (MongoDB + Project Hades 5.0.0/5.1.0).")
+    parser = argparse.ArgumentParser(description="Консультант по поступлению (PostgreSQL + Project Hades 5.0.0/5.1.0).")
     parser.add_argument("-q", "--question", help="Одиночный вопрос (иначе — интерактивный чат)")
     parser.add_argument(
         "--model",
@@ -346,8 +377,8 @@ def main() -> None:
         default="auto",
         help="Какой API Hades использовать (по умолчанию: auto)",
     )
-    parser.add_argument("--check", action="store_true", help="Проверить доступность MongoDB и всех API Hades")
-    parser.add_argument("--dry-run", action="store_true", help="Показать контекст из MongoDB без вызова Hades")
+    parser.add_argument("--check", action="store_true", help="Проверить доступность PostgreSQL и всех API Hades")
+    parser.add_argument("--dry-run", action="store_true", help="Показать контекст из PostgreSQL без вызова Hades")
     args = parser.parse_args()
 
     if args.check:

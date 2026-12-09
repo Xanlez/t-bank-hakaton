@@ -1,39 +1,134 @@
 #!/usr/bin/env python3
-"""MongoDB schema, indexes, and loader for MSU and SPbU admission & programs data."""
+"""PostgreSQL schema, indexes, hash-based diffing, and loader for MSU and SPbU data."""
 
+import hashlib
 import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from pymongo import ASCENDING, DESCENDING, MongoClient
-from pymongo.database import Database
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
-MONGO_DB = os.getenv("MONGO_DB", "universities_db")
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres@127.0.0.1:5432/universities_db")
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS universities (
+    id SERIAL PRIMARY KEY,
+    slug TEXT UNIQUE NOT NULL,
+    full_name TEXT NOT NULL,
+    short_name TEXT NOT NULL,
+    founded_year INTEGER,
+    city TEXT,
+    address TEXT,
+    rector TEXT,
+    phone TEXT,
+    email TEXT,
+    admission_phone TEXT,
+    admission_email TEXT,
+    admission_hours TEXT,
+    website TEXT,
+    admission_website TEXT,
+    dormitories_info TEXT,
+    content_hash TEXT NOT NULL,
+    data_changed BOOLEAN NOT NULL DEFAULT TRUE,
+    last_changed_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS programs (
+    id SERIAL PRIMARY KEY,
+    program_key TEXT UNIQUE NOT NULL,
+    university_slug TEXT NOT NULL REFERENCES universities(slug) ON DELETE CASCADE,
+    level TEXT NOT NULL,
+    code TEXT,
+    direction TEXT,
+    program_name TEXT,
+    faculty TEXT,
+    study_form TEXT,
+    duration TEXT,
+    budget_seats INTEGER,
+    paid_seats INTEGER,
+    budget_seats_raw TEXT,
+    paid_seats_raw TEXT,
+    tuition_rf_rub TEXT,
+    tuition_foreign_rub TEXT,
+    url TEXT,
+    details_text TEXT,
+    exams JSONB NOT NULL DEFAULT '[]'::jsonb,
+    content_hash TEXT NOT NULL,
+    data_changed BOOLEAN NOT NULL DEFAULT TRUE,
+    last_changed_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS passing_scores (
+    id SERIAL PRIMARY KEY,
+    university_slug TEXT NOT NULL REFERENCES universities(slug) ON DELETE CASCADE,
+    year INTEGER NOT NULL,
+    faculty TEXT,
+    program_name TEXT,
+    passing_score TEXT,
+    content_hash TEXT NOT NULL,
+    data_changed BOOLEAN NOT NULL DEFAULT TRUE,
+    last_changed_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admission_sections (
+    id SERIAL PRIMARY KEY,
+    university_slug TEXT NOT NULL REFERENCES universities(slug) ON DELETE CASCADE,
+    section_key TEXT NOT NULL,
+    title TEXT,
+    content TEXT,
+    source_url TEXT,
+    content_hash TEXT NOT NULL,
+    data_changed BOOLEAN NOT NULL DEFAULT TRUE,
+    last_changed_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL,
+    UNIQUE (university_slug, section_key)
+);
+
+CREATE TABLE IF NOT EXISTS sync_runs (
+    id SERIAL PRIMARY KEY,
+    started_at TIMESTAMPTZ NOT NULL,
+    finished_at TIMESTAMPTZ,
+    status TEXT NOT NULL,
+    msu_programs INTEGER DEFAULT 0,
+    spbu_programs INTEGER DEFAULT 0,
+    has_changes BOOLEAN DEFAULT FALSE,
+    diff_stats JSONB,
+    error_message TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_programs_uni_level ON programs(university_slug, level);
+CREATE INDEX IF NOT EXISTS idx_programs_code ON programs(code);
+CREATE INDEX IF NOT EXISTS idx_programs_changed ON programs(data_changed);
+CREATE INDEX IF NOT EXISTS idx_passing_uni_year ON passing_scores(university_slug, year DESC);
+CREATE INDEX IF NOT EXISTS idx_sections_uni_key ON admission_sections(university_slug, section_key);
+CREATE INDEX IF NOT EXISTS idx_sync_runs_started ON sync_runs(started_at DESC);
+"""
 
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def get_db(uri: str = MONGO_URI, db_name: str = MONGO_DB) -> tuple[MongoClient, Database]:
-    client = MongoClient(uri, serverSelectionTimeoutMS=5000)
-    db = client[db_name]
-    ensure_indexes(db)
-    return client, db
+def compute_hash(payload: dict) -> str:
+    raw = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def ensure_indexes(db: Database) -> None:
-    db.universities.create_index([("slug", ASCENDING)], unique=True)
-    db.programs.create_index([("university_slug", ASCENDING), ("level", ASCENDING)])
-    db.programs.create_index([("code", ASCENDING)])
-    db.passing_scores.create_index([("university_slug", ASCENDING), ("year", DESCENDING)])
-    db.admission_sections.create_index([("university_slug", ASCENDING), ("section_key", ASCENDING)], unique=True)
-    db.sync_runs.create_index([("started_at", DESCENDING)])
+def get_conn(dsn: str = DATABASE_URL) -> psycopg.Connection:
+    conn = psycopg.connect(dsn, row_factory=dict_row, connect_timeout=5)
+    with conn.cursor() as cur:
+        cur.execute(SCHEMA_SQL)
+    conn.commit()
+    return conn
 
 
 def to_int_or_none(val) -> int | None:
@@ -44,81 +139,303 @@ def to_int_or_none(val) -> int | None:
     return None
 
 
-def upsert_university(db: Database, uni: dict) -> None:
-    doc = {**uni, "updated_at": now_iso()}
-    db.universities.update_one({"slug": uni["slug"]}, {"$set": doc}, upsert=True)
-
-
-def replace_programs(db: Database, university_slug: str, level: str, items: list[dict]) -> int:
+def upsert_university(conn: psycopg.Connection, uni: dict) -> dict:
     ts = now_iso()
-    db.programs.delete_many({"university_slug": university_slug, "level": level})
-    docs = []
-    for item in items:
-        prog_name = item.get("program_name") or item.get("description") or ""
-        direction = item.get("direction") or item.get("description") or ""
-        budget_raw = None if item.get("budget_seats") is None else str(item.get("budget_seats"))
-        paid_raw = None if item.get("paid_seats") is None else str(item.get("paid_seats"))
-        docs.append({
-            "university_slug": university_slug,
-            "level": level,
-            "code": item.get("code"),
-            "direction": direction,
-            "program_name": prog_name,
-            "faculty": item.get("faculty") or item.get("group"),
-            "study_form": item.get("study_form"),
-            "duration": item.get("duration"),
-            "budget_seats": to_int_or_none(item.get("budget_seats")),
-            "paid_seats": to_int_or_none(item.get("paid_seats")),
-            "budget_seats_raw": budget_raw,
-            "paid_seats_raw": paid_raw,
-            "tuition_rf_rub": item.get("tuition_rf_rub"),
-            "tuition_foreign_rub": item.get("tuition_foreign_rub"),
-            "url": item.get("url"),
-            "details_text": item.get("details_text"),
-            "exams": item.get("exams") or [],
-            "updated_at": ts,
-        })
-    if docs:
-        db.programs.insert_many(docs)
-    return len(docs)
+    h = compute_hash(uni)
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT content_hash, last_changed_at FROM universities WHERE slug = %s",
+            (uni["slug"],),
+        )
+        existing = cur.fetchone()
+        changed = (existing is None) or (existing["content_hash"] != h)
+        last_changed = ts if changed else existing["last_changed_at"]
+
+        cur.execute(
+            """
+            INSERT INTO universities (
+                slug, full_name, short_name, founded_year, city, address, rector,
+                phone, email, admission_phone, admission_email, admission_hours,
+                website, admission_website, dormitories_info,
+                content_hash, data_changed, last_changed_at, updated_at
+            ) VALUES (
+                %(slug)s, %(full_name)s, %(short_name)s, %(founded_year)s, %(city)s, %(address)s, %(rector)s,
+                %(phone)s, %(email)s, %(admission_phone)s, %(admission_email)s, %(admission_hours)s,
+                %(website)s, %(admission_website)s, %(dormitories_info)s,
+                %(content_hash)s, %(data_changed)s, %(last_changed_at)s, %(updated_at)s
+            )
+            ON CONFLICT (slug) DO UPDATE SET
+                full_name = EXCLUDED.full_name,
+                short_name = EXCLUDED.short_name,
+                founded_year = EXCLUDED.founded_year,
+                city = EXCLUDED.city,
+                address = EXCLUDED.address,
+                rector = EXCLUDED.rector,
+                phone = EXCLUDED.phone,
+                email = EXCLUDED.email,
+                admission_phone = EXCLUDED.admission_phone,
+                admission_email = EXCLUDED.admission_email,
+                admission_hours = EXCLUDED.admission_hours,
+                website = EXCLUDED.website,
+                admission_website = EXCLUDED.admission_website,
+                dormitories_info = EXCLUDED.dormitories_info,
+                content_hash = EXCLUDED.content_hash,
+                data_changed = EXCLUDED.data_changed,
+                last_changed_at = EXCLUDED.last_changed_at,
+                updated_at = EXCLUDED.updated_at
+            """,
+            {
+                **uni,
+                "founded_year": uni.get("founded_year"),
+                "rector": uni.get("rector"),
+                "dormitories_info": uni.get("dormitories_info"),
+                "content_hash": h,
+                "data_changed": changed,
+                "last_changed_at": last_changed,
+                "updated_at": ts,
+            },
+        )
+    return {"added": int(existing is None), "updated": int(existing is not None and changed), "unchanged": int(not changed)}
 
 
-def replace_sections(db: Database, university_slug: str, sections: list[dict]) -> None:
+def _program_key(doc: dict) -> str:
+    return "|".join([
+        doc.get("university_slug") or "",
+        doc.get("level") or "",
+        doc.get("code") or "",
+        doc.get("faculty") or "",
+        doc.get("program_name") or "",
+        doc.get("study_form") or "",
+    ])
+
+
+def sync_programs(conn: psycopg.Connection, university_slug: str, level: str, items: list[dict]) -> dict:
     ts = now_iso()
-    db.admission_sections.delete_many({"university_slug": university_slug})
-    if sections:
-        docs = [{**sec, "university_slug": university_slug, "updated_at": ts} for sec in sections]
-        db.admission_sections.insert_many(docs)
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT id, program_key, content_hash, last_changed_at FROM programs WHERE university_slug = %s AND level = %s",
+            (university_slug, level),
+        )
+        existing_by_key = {r["program_key"]: r for r in cur.fetchall()}
+
+    stats = {"total": 0, "added": 0, "updated": 0, "unchanged": 0, "deleted": 0}
+    key_counts: dict[str, int] = {}
+    seen_keys = set()
+
+    with conn.cursor() as cur:
+        for item in items:
+            prog_name = item.get("program_name") or item.get("description") or ""
+            direction = item.get("direction") or item.get("description") or ""
+            budget_raw = None if item.get("budget_seats") is None else str(item.get("budget_seats"))
+            paid_raw = None if item.get("paid_seats") is None else str(item.get("paid_seats"))
+
+            core = {
+                "university_slug": university_slug,
+                "level": level,
+                "code": item.get("code"),
+                "direction": direction,
+                "program_name": prog_name,
+                "faculty": item.get("faculty") or item.get("group"),
+                "study_form": item.get("study_form"),
+                "duration": item.get("duration"),
+                "budget_seats": to_int_or_none(item.get("budget_seats")),
+                "paid_seats": to_int_or_none(item.get("paid_seats")),
+                "budget_seats_raw": budget_raw,
+                "paid_seats_raw": paid_raw,
+                "tuition_rf_rub": item.get("tuition_rf_rub"),
+                "tuition_foreign_rub": item.get("tuition_foreign_rub"),
+                "url": item.get("url"),
+                "details_text": item.get("details_text"),
+                "exams": item.get("exams") or [],
+            }
+            base_k = _program_key(core)
+            occ = key_counts.get(base_k, 0)
+            key_counts[base_k] = occ + 1
+            prog_key = f"{base_k}#{occ}"
+            seen_keys.add(prog_key)
+            h = compute_hash(core)
+
+            prev = existing_by_key.get(prog_key)
+            stats["total"] += 1
+
+            if prev is None:
+                stats["added"] += 1
+                cur.execute(
+                    """
+                    INSERT INTO programs (
+                        program_key, university_slug, level, code, direction, program_name,
+                        faculty, study_form, duration, budget_seats, paid_seats,
+                        budget_seats_raw, paid_seats_raw, tuition_rf_rub, tuition_foreign_rub,
+                        url, details_text, exams, content_hash, data_changed, last_changed_at, updated_at
+                    ) VALUES (
+                        %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s,
+                        %s, %s, %s, %s, TRUE, %s, %s
+                    )
+                    """,
+                    (
+                        prog_key, university_slug, level, core["code"], core["direction"], core["program_name"],
+                        core["faculty"], core["study_form"], core["duration"], core["budget_seats"], core["paid_seats"],
+                        core["budget_seats_raw"], core["paid_seats_raw"], core["tuition_rf_rub"], core["tuition_foreign_rub"],
+                        core["url"], core["details_text"], Jsonb(core["exams"]), h, ts, ts,
+                    ),
+                )
+            elif prev["content_hash"] != h:
+                stats["updated"] += 1
+                cur.execute(
+                    """
+                    UPDATE programs SET
+                        code=%s, direction=%s, program_name=%s, faculty=%s, study_form=%s, duration=%s,
+                        budget_seats=%s, paid_seats=%s, budget_seats_raw=%s, paid_seats_raw=%s,
+                        tuition_rf_rub=%s, tuition_foreign_rub=%s, url=%s, details_text=%s, exams=%s,
+                        content_hash=%s, data_changed=TRUE, last_changed_at=%s, updated_at=%s
+                    WHERE id=%s
+                    """,
+                    (
+                        core["code"], core["direction"], core["program_name"], core["faculty"], core["study_form"], core["duration"],
+                        core["budget_seats"], core["paid_seats"], core["budget_seats_raw"], core["paid_seats_raw"],
+                        core["tuition_rf_rub"], core["tuition_foreign_rub"], core["url"], core["details_text"], Jsonb(core["exams"]),
+                        h, ts, ts, prev["id"],
+                    ),
+                )
+            else:
+                stats["unchanged"] += 1
+                cur.execute(
+                    "UPDATE programs SET data_changed=FALSE, updated_at=%s WHERE id=%s",
+                    (ts, prev["id"]),
+                )
+
+        stale_ids = [r["id"] for k, r in existing_by_key.items() if k not in seen_keys]
+        if stale_ids:
+            cur.execute("DELETE FROM programs WHERE id = ANY(%s)", (stale_ids,))
+            stats["deleted"] = cur.rowcount
+
+    return stats
 
 
-def replace_passing_scores(db: Database, university_slug: str, scores_dict: dict) -> None:
-    db.passing_scores.delete_many({"university_slug": university_slug})
-    docs = []
+def sync_sections(conn: psycopg.Connection, university_slug: str, sections: list[dict]) -> dict:
+    ts = now_iso()
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT section_key, content_hash, last_changed_at FROM admission_sections WHERE university_slug = %s",
+            (university_slug,),
+        )
+        existing = {r["section_key"]: r for r in cur.fetchall()}
+
+    stats = {"added": 0, "updated": 0, "unchanged": 0, "deleted": 0}
+    seen_keys = set()
+
+    with conn.cursor() as cur:
+        for sec in sections:
+            key = sec["section_key"]
+            seen_keys.add(key)
+            core = {
+                "university_slug": university_slug,
+                "section_key": key,
+                "title": sec.get("title"),
+                "content": sec.get("content"),
+                "source_url": sec.get("source_url"),
+            }
+            h = compute_hash(core)
+            prev = existing.get(key)
+            changed = (prev is None) or (prev["content_hash"] != h)
+
+            if prev is None:
+                stats["added"] += 1
+            elif changed:
+                stats["updated"] += 1
+            else:
+                stats["unchanged"] += 1
+
+            last_changed = ts if changed else prev["last_changed_at"]
+            cur.execute(
+                """
+                INSERT INTO admission_sections (
+                    university_slug, section_key, title, content, source_url,
+                    content_hash, data_changed, last_changed_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (university_slug, section_key) DO UPDATE SET
+                    title = EXCLUDED.title,
+                    content = EXCLUDED.content,
+                    source_url = EXCLUDED.source_url,
+                    content_hash = EXCLUDED.content_hash,
+                    data_changed = EXCLUDED.data_changed,
+                    last_changed_at = EXCLUDED.last_changed_at,
+                    updated_at = EXCLUDED.updated_at
+                """,
+                (university_slug, key, core["title"], core["content"], core["source_url"], h, changed, last_changed, ts),
+            )
+
+        stale = [k for k in existing if k not in seen_keys]
+        if stale:
+            cur.execute(
+                "DELETE FROM admission_sections WHERE university_slug = %s AND section_key = ANY(%s)",
+                (university_slug, stale),
+            )
+            stats["deleted"] = cur.rowcount
+    return stats
+
+
+def sync_passing_scores(conn: psycopg.Connection, university_slug: str, scores_dict: dict) -> dict:
+    ts = now_iso()
+    new_docs = []
     for year_str, payload in scores_dict.items():
         if not year_str.isdigit() or not isinstance(payload, dict):
             continue
         year = int(year_str)
         for item in payload.get("items", []):
-            docs.append({
+            core = {
                 "university_slug": university_slug,
                 "year": year,
                 "faculty": item.get("faculty"),
                 "program_name": item.get("program"),
                 "passing_score": item.get("passing_score"),
-            })
-    if docs:
-        db.passing_scores.insert_many(docs)
+            }
+            new_docs.append((core, compute_hash(core)))
+
+    with conn.cursor() as cur:
+        cur.execute("SELECT content_hash FROM passing_scores WHERE university_slug = %s", (university_slug,))
+        existing_hashes = {r["content_hash"] for r in cur.fetchall()}
+        new_hashes = {h for _, h in new_docs}
+
+        if existing_hashes and existing_hashes == new_hashes:
+            cur.execute(
+                "UPDATE passing_scores SET data_changed = FALSE, updated_at = %s WHERE university_slug = %s",
+                (ts, university_slug),
+            )
+            return {"added": 0, "unchanged": len(new_docs), "deleted": 0}
+
+        cur.execute("DELETE FROM passing_scores WHERE university_slug = %s", (university_slug,))
+        for core, h in new_docs:
+            changed = h not in existing_hashes
+            cur.execute(
+                """
+                INSERT INTO passing_scores (
+                    university_slug, year, faculty, program_name, passing_score,
+                    content_hash, data_changed, last_changed_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    university_slug, core["year"], core["faculty"], core["program_name"],
+                    core["passing_score"], h, changed, ts, ts,
+                ),
+            )
+
+    added = len(new_hashes - existing_hashes)
+    deleted = len(existing_hashes - new_hashes)
+    return {"added": added, "unchanged": len(new_docs) - added, "deleted": deleted}
 
 
-def load_msu(db: Database) -> int:
+def load_msu(conn: psycopg.Connection) -> dict:
     msu_dir = DATA_DIR / "msu"
     adm = json.loads((msu_dir / "admission_info.json").read_text(encoding="utf-8"))
     bac = json.loads((msu_dir / "programs_bachelor.json").read_text(encoding="utf-8"))
     mag = json.loads((msu_dir / "programs_master.json").read_text(encoding="utf-8"))
     scores = json.loads((msu_dir / "passing_scores.json").read_text(encoding="utf-8"))
 
-    upsert_university(
-        db,
+    uni_stats = upsert_university(
+        conn,
         {
             "slug": "msu",
             "full_name": "Федеральное государственное бюджетное образовательное учреждение высшего образования «Московский государственный университет имени М.В. Ломоносова»",
@@ -158,21 +475,28 @@ def load_msu(db: Database) -> int:
             "source_url": adm["olympiads"].get("url"),
         })
 
-    replace_sections(db, "msu", sections)
-    replace_passing_scores(db, "msu", scores)
-    c1 = replace_programs(db, "msu", "bachelor_specialist", bac)
-    c2 = replace_programs(db, "msu", "master", mag)
-    return c1 + c2
+    sec_stats = sync_sections(conn, "msu", sections)
+    score_stats = sync_passing_scores(conn, "msu", scores)
+    bac_stats = sync_programs(conn, "msu", "bachelor_specialist", bac)
+    mag_stats = sync_programs(conn, "msu", "master", mag)
+    return {
+        "university": uni_stats,
+        "sections": sec_stats,
+        "passing_scores": score_stats,
+        "bachelor_specialist": bac_stats,
+        "master": mag_stats,
+        "total_programs": bac_stats["total"] + mag_stats["total"],
+    }
 
 
-def load_spbu(db: Database) -> int:
+def load_spbu(conn: psycopg.Connection) -> dict:
     spbu_dir = DATA_DIR / "spbu"
     adm = json.loads((spbu_dir / "admission_info.json").read_text(encoding="utf-8"))
     bac = json.loads((spbu_dir / "programs_bachelor.json").read_text(encoding="utf-8"))
     mag = json.loads((spbu_dir / "programs_master.json").read_text(encoding="utf-8"))
 
-    upsert_university(
-        db,
+    uni_stats = upsert_university(
+        conn,
         {
             "slug": "spbu",
             "full_name": "Федеральное государственное бюджетное образовательное учреждение высшего образования «Санкт-Петербургский государственный университет»",
@@ -213,22 +537,41 @@ def load_spbu(db: Database) -> int:
                 "source_url": block.get("url"),
             })
 
-    replace_sections(db, "spbu", sections)
-    c1 = replace_programs(db, "spbu", "bachelor_specialist", bac)
-    c2 = replace_programs(db, "spbu", "master", mag)
-    return c1 + c2
+    sec_stats = sync_sections(conn, "spbu", sections)
+    bac_stats = sync_programs(conn, "spbu", "bachelor_specialist", bac)
+    mag_stats = sync_programs(conn, "spbu", "master", mag)
+    return {
+        "university": uni_stats,
+        "sections": sec_stats,
+        "bachelor_specialist": bac_stats,
+        "master": mag_stats,
+        "total_programs": bac_stats["total"] + mag_stats["total"],
+    }
 
 
-def load_all_to_db(uri: str = MONGO_URI, db_name: str = MONGO_DB) -> tuple[int, int]:
-    client, db = get_db(uri, db_name)
-    try:
-        msu_count = load_msu(db)
-        spbu_count = load_spbu(db)
-        return msu_count, spbu_count
-    finally:
-        client.close()
+def _has_changes(stats: dict) -> bool:
+    for v in stats.values():
+        if isinstance(v, dict):
+            if v.get("added", 0) or v.get("updated", 0) or v.get("deleted", 0):
+                return True
+    return False
+
+
+def load_all_to_db(dsn: str = DATABASE_URL) -> dict:
+    with get_conn(dsn) as conn:
+        msu_stats = load_msu(conn)
+        spbu_stats = load_spbu(conn)
+        conn.commit()
+        has_changes = _has_changes(msu_stats) or _has_changes(spbu_stats)
+        return {
+            "msu_programs": msu_stats["total_programs"],
+            "spbu_programs": spbu_stats["total_programs"],
+            "has_changes": has_changes,
+            "msu": msu_stats,
+            "spbu": spbu_stats,
+        }
 
 
 if __name__ == "__main__":
-    msu_n, spbu_n = load_all_to_db()
-    print(f"Loaded into MongoDB ({MONGO_URI} / {MONGO_DB}): MSU={msu_n} programs, SPbU={spbu_n} programs")
+    summary = load_all_to_db()
+    print(json.dumps(summary, ensure_ascii=False, indent=2))

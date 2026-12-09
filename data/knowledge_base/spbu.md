@@ -89,11 +89,11 @@
 
 ## Ключевые разделы и источники
 - **Поступление в бакалавриат и специалитет**: https://abiturient.spbu.ru/programs/bakalavriat/
+- **Поступление в магистратуру**: https://abiturient.spbu.ru/programs/magistratura/
 - **Календарь приёма (бакалавриат и специалитет)**: https://spbu.ru/postupayushchim/calendar/bakalavriat
 - **Календарь приёма (магистратура)**: https://spbu.ru/postupayushchim/calendar/magistratura
-- **Контакты приёмной комиссии**: https://abiturient.spbu.ru/page-contacts/
-- **Приём иностранных граждан**: https://abiturient.spbu.ru/reception-foreign/
 - **Общая информация и нормативные документы**: https://abiturient.spbu.ru/info/general-info/
-- **Поступление в магистратуру**: https://abiturient.spbu.ru/programs/magistratura/
+- **Контакты приёмной комиссии**: https://abiturient.spbu.ru/page-contacts/
 - **Олимпиады и конкурсы**: https://abiturient.spbu.ru/info/olympiady-konkursy/
 - **Целевое обучение**: https://abiturient.spbu.ru/page-tselevoe-obuchenie-/
+- **Приём иностранных граждан**: https://abiturient.spbu.ru/reception-foreign/

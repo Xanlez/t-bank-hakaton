@@ -1,12 +1,16 @@
 services:
-  mongodb:
-    image: mongo:7
-    container_name: uni-mongodb
+  postgres:
+    image: postgres:16
+    container_name: uni-postgres
     restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: universities_db
     ports:
-      - "27017:27017"
+      - "5432:5432"
     volumes:
-      - mongo_data:/data/db
+      - pg_data:/var/lib/postgresql/data
 
 volumes:
-  mongo_data:
+  pg_data:
