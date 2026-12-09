@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consultant agent connecting MongoDB admission data with Project Hades (v5.0.0 / v5.1.0 / v4.1.2) APIs."""
+"""Consultant agent connecting MongoDB admission data with Project Hades (v5.0.0 / v5.1.0) APIs."""
 
 import argparse
 import os
@@ -19,7 +19,6 @@ DEFAULT_MODEL = os.getenv("HADES_MODEL", "Hades-5.0.0")
 MODEL_BACKENDS = {
     "Hades-5.0.0": os.getenv("HADES_500_URL", "http://127.0.0.1:8082"),
     "Hades-5.1.0": os.getenv("HADES_510_URL", "http://127.0.0.1:8083"),
-    "Hades-4.1.2": os.getenv("HADES_412_URL", "http://127.0.0.1:8081"),
 }
 
 STOP_WORDS = {
