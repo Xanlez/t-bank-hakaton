@@ -153,7 +153,7 @@ def build_rag_context(question: str) -> str:
     try:
         parts = []
 
-        programs = search_programs(db, tokens, uni, level, per_uni=10)
+        programs = search_programs(db, tokens, uni, level, per_uni=5)
         if programs:
             prog_lines = ["Программы из базы данных:"]
             for p in programs:
@@ -233,15 +233,14 @@ def call_hades_backend(question: str, context: str, model: str) -> str:
     """Direct call to llama-server backend (8082/8083) with 8K context and detailed grounded prompt."""
     backend_url = MODEL_BACKENDS.get(model, MODEL_BACKENDS["Hades-5.0.0"])
     system_prompt = (
-        f"Ты — {model}, подробный и точный консультант приёмной комиссии МГУ и СПбГУ. "
-        "Используй ТОЛЬКО факты из базы данных: указывай вуз, код направления, факультет, "
-        "бюджетные и платные места, стоимость обучения, экзамены (ЕГЭ/ДВИ) и проходные баллы. "
-        "Отвечай развёрнуто и структурированно. Не пиши повторно 'Вопрос:' или 'Ответ:'."
+        f"Ты — {model}, краткий и точный консультант приёмной комиссии МГУ и СПбГУ. "
+        "Отвечай КРАТКО (не более 10–12 строк): перечисли только 5–8 самых подходящих программ из фактов "
+        "(1 строка = вуз, код, название, бюджет/платно, основные экзамены). Не дублируй строки и не пиши длинных вступлений."
     )
     user_prompt = (
         f"Факты из базы данных:\n{context}\n\n"
         f"Запрос абитуриента: «{question}».\n"
-        f"Дай подробный структурированный ответ на русском языке строго по фактам выше:"
+        f"Дай краткий, чёткий и законченный ответ на русском языке (5–8 пунктов, без повторов):"
     )
     resp = requests.post(
         f"{backend_url.rstrip('/')}/v1/chat/completions",
@@ -253,8 +252,8 @@ def call_hades_backend(question: str, context: str, model: str) -> str:
                 {"role": "user", "content": user_prompt},
             ],
             "temperature": 0.2,
-            "repeat_penalty": 1.12,
-            "max_tokens": 2048,
+            "repeat_penalty": 1.15,
+            "max_tokens": 1024,
             "stop": ["\nВопрос:", "\n\nВопрос:", "<|im_end|>"],
             "stream": False,
         },
@@ -269,7 +268,7 @@ def call_hades_proxy(question: str, context: str, model: str) -> str:
     augmented_user = (
         f"Факты из базы данных МГУ и СПбГУ:\n{context}\n\n"
         f"Запрос абитуриента: «{question}».\n"
-        f"Дай подробный структурированный ответ (вуз, код, места, стоимость, экзамены, баллы) строго по фактам выше:"
+        f"Дай краткий и законченный ответ (5–8 пунктов, 1 строка на программу, без повторов) строго по фактам выше:"
     )
     resp = requests.post(
         f"{HADES_PROXY_URL.rstrip('/')}/v1/chat/completions",
@@ -278,8 +277,8 @@ def call_hades_proxy(question: str, context: str, model: str) -> str:
             "model": model,
             "messages": [{"role": "user", "content": augmented_user}],
             "temperature": 0.2,
-            "repeat_penalty": 1.12,
-            "max_tokens": 2048,
+            "repeat_penalty": 1.15,
+            "max_tokens": 1024,
             "stop": ["\nВопрос:", "\n\nВопрос:", "<|im_end|>"],
             "stream": False,
         },
