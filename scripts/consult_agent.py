@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consultant agent connecting MongoDB admission data with Project Hades (v3.3.0) APIs."""
+"""Consultant agent connecting MongoDB admission data with Project Hades (v5.0.0 / v5.1.0 / v4.1.2) APIs."""
 
 import argparse
 import os
@@ -13,9 +13,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import db as mongo_db
 
 HADES_PROXY_URL = os.getenv("HADES_PROXY_URL", "http://localhost:8080")
-HADES_BACKEND_URL = os.getenv("HADES_BACKEND_URL", "http://127.0.0.1:8081")
 HADES_WEB_CHAT_URL = os.getenv("HADES_WEB_CHAT_URL", "http://localhost:7860")
-HADES_MODEL = os.getenv("HADES_MODEL", "Hades-3.3.0")
+DEFAULT_MODEL = os.getenv("HADES_MODEL", "Hades-5.0.0")
+
+MODEL_BACKENDS = {
+    "Hades-5.0.0": os.getenv("HADES_500_URL", "http://127.0.0.1:8082"),
+    "Hades-5.1.0": os.getenv("HADES_510_URL", "http://127.0.0.1:8083"),
+    "Hades-4.1.2": os.getenv("HADES_412_URL", "http://127.0.0.1:8081"),
+}
 
 STOP_WORDS = {
     "как", "что", "где", "когда", "сколько", "какие", "какой", "какая",
@@ -177,34 +182,35 @@ def check_services() -> dict[str, bool]:
         pass
 
     return {
-        "mongodb": mongo_ok,
-        "hades_backend_8081": check_url_alive(HADES_BACKEND_URL),
-        "hades_proxy_8080": check_url_alive(HADES_PROXY_URL),
-        "hades_webchat_7860": check_url_alive(HADES_WEB_CHAT_URL),
+        "mongodb (27017)": mongo_ok,
+        "hades_proxy (8080)": check_url_alive(HADES_PROXY_URL),
+        "Hades-5.0.0 backend (8082)": check_url_alive(MODEL_BACKENDS["Hades-5.0.0"]),
+        "Hades-5.1.0 backend (8083)": check_url_alive(MODEL_BACKENDS["Hades-5.1.0"]),
+        "Hades-4.1.2 backend (8081)": check_url_alive(MODEL_BACKENDS["Hades-4.1.2"]),
+        "hades_webchat (7860)": check_url_alive(HADES_WEB_CHAT_URL),
     }
 
 
-def call_hades_backend(question: str, context: str) -> str:
-    """Direct call to llama-server backend (8081) — preserves custom system prompt."""
+def call_hades_backend(question: str, context: str, model: str) -> str:
+    """Direct call to llama-server backend (8082/8083/8081) — preserves custom system prompt."""
+    backend_url = MODEL_BACKENDS.get(model, MODEL_BACKENDS["Hades-5.0.0"])
     system_prompt = (
-        f"Ты — {HADES_MODEL}, консультант для абитуриентов МГУ имени М.В. Ломоносова и СПбГУ. "
+        f"Ты — {model}, консультант для абитуриентов МГУ имени М.В. Ломоносова и СПбГУ. "
         "Отвечай точно на русском языке строго по фактам из базы данных ниже. "
         "Если точных данных нет, скажи об этом и укажи контакты приёмной комиссии.\n\n"
         f"{context}"
     )
     resp = requests.post(
-        f"{HADES_BACKEND_URL.rstrip('/')}/v1/chat/completions",
+        f"{backend_url.rstrip('/')}/v1/chat/completions",
         headers={"Content-Type": "application/json"},
         json={
-            "model": HADES_MODEL,
+            "model": model,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": question},
             ],
-            "temperature": 0.2,
-            "top_p": 0.85,
-            "repeat_penalty": 1.12,
-            "max_tokens": 450,
+            "temperature": 0.25,
+            "max_tokens": 512,
             "stream": False,
         },
         timeout=90,
@@ -213,12 +219,8 @@ def call_hades_backend(question: str, context: str) -> str:
     return resp.json()["choices"][0]["message"]["content"]
 
 
-def call_hades_proxy(question: str, context: str) -> str:
-    """Call Hades Adaptive RAG Proxy (8080).
-
-    Note: hades_proxy.py overwrites messages[0] (system role), so MongoDB facts
-    are embedded directly into the user prompt.
-    """
+def call_hades_proxy(question: str, context: str, model: str) -> str:
+    """Call Hades Multi-Model RAG Proxy (8080) with model routing (5.0.0 / 5.1.0 / 4.1.2)."""
     augmented_user = (
         f"Вот актуальные данные из базы данных МГУ и СПбГУ:\n{context}\n\n"
         f"Вопрос абитуриента: {question}\n"
@@ -228,12 +230,10 @@ def call_hades_proxy(question: str, context: str) -> str:
         f"{HADES_PROXY_URL.rstrip('/')}/v1/chat/completions",
         headers={"Content-Type": "application/json"},
         json={
-            "model": HADES_MODEL,
+            "model": model,
             "messages": [{"role": "user", "content": augmented_user}],
-            "temperature": 0.2,
-            "top_p": 0.85,
-            "repeat_penalty": 1.12,
-            "max_tokens": 450,
+            "temperature": 0.25,
+            "max_tokens": 512,
             "stream": False,
         },
         timeout=90,
@@ -259,43 +259,49 @@ def call_hades_webchat(question: str, context: str) -> str:
     return data.get("reply") or data.get("response") or str(data)
 
 
-def ask_hades(question: str, mode: str = "auto", dry_run: bool = False) -> str:
+def ask_hades(question: str, model: str = DEFAULT_MODEL, mode: str = "auto", dry_run: bool = False) -> str:
     context = build_rag_context(question)
     if dry_run:
-        return f"[DRY-RUN | mode={mode}]\n\n{context}"
+        return f"[DRY-RUN | model={model} | mode={mode}]\n\n{context}"
 
     if mode == "backend":
-        return call_hades_backend(question, context)
+        return call_hades_backend(question, context, model)
     if mode == "proxy":
-        return call_hades_proxy(question, context)
+        return call_hades_proxy(question, context, model)
     if mode == "webchat":
         return call_hades_webchat(question, context)
 
-    # auto: prefer direct backend 8081 (no system-prompt overwrite), then proxy 8080, then webchat 7860
-    if check_url_alive(HADES_BACKEND_URL):
-        return call_hades_backend(question, context)
+    # auto: prefer direct model backend (preserves system prompt), then proxy 8080, then webchat 7860
+    backend_url = MODEL_BACKENDS.get(model, MODEL_BACKENDS["Hades-5.0.0"])
+    if check_url_alive(backend_url):
+        return call_hades_backend(question, context, model)
     if check_url_alive(HADES_PROXY_URL):
-        return call_hades_proxy(question, context)
+        return call_hades_proxy(question, context, model)
     if check_url_alive(HADES_WEB_CHAT_URL):
         return call_hades_webchat(question, context)
 
     raise RuntimeError(
-        "Ни один из API Hades не доступен "
-        f"({HADES_BACKEND_URL}, {HADES_PROXY_URL}, {HADES_WEB_CHAT_URL}). "
-        "Запустите сервер Hades или используйте --dry-run."
+        f"Ни один из API Hades не доступен ({backend_url}, {HADES_PROXY_URL}, {HADES_WEB_CHAT_URL}). "
+        "Запустите ./start_hades_arch.sh в Ai-Assistant или используйте --dry-run."
     )
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Консультант по поступлению (MongoDB + Hades 3.3.0).")
+    parser = argparse.ArgumentParser(description="Консультант по поступлению (MongoDB + Project Hades 5.0.0/5.1.0/4.1.2).")
     parser.add_argument("-q", "--question", help="Одиночный вопрос (иначе — интерактивный чат)")
+    parser.add_argument(
+        "--model",
+        choices=list(MODEL_BACKENDS.keys()),
+        default=DEFAULT_MODEL,
+        help="Модель Hades (по умолчанию: Hades-5.0.0)",
+    )
     parser.add_argument(
         "--mode",
         choices=["auto", "backend", "proxy", "webchat"],
         default="auto",
         help="Какой API Hades использовать (по умолчанию: auto)",
     )
-    parser.add_argument("--check", action="store_true", help="Проверить доступность MongoDB и API Hades")
+    parser.add_argument("--check", action="store_true", help="Проверить доступность MongoDB и всех API Hades")
     parser.add_argument("--dry-run", action="store_true", help="Показать контекст из MongoDB без вызова Hades")
     args = parser.parse_args()
 
@@ -305,10 +311,10 @@ def main() -> None:
         return
 
     if args.question:
-        print(ask_hades(args.question, mode=args.mode, dry_run=args.dry_run))
+        print(ask_hades(args.question, model=args.model, mode=args.mode, dry_run=args.dry_run))
         return
 
-    print(f"Консультант ({HADES_MODEL}, mode={args.mode}). Введите вопрос (или 'exit'):")
+    print(f"Консультант ({args.model}, mode={args.mode}). Введите вопрос (или 'exit'):")
     while True:
         try:
             q = input("\nВы: ").strip()
@@ -317,7 +323,7 @@ def main() -> None:
         if not q or q.lower() in {"exit", "quit", "q"}:
             break
         try:
-            print("\nHades:", ask_hades(q, mode=args.mode, dry_run=args.dry_run))
+            print(f"\n{args.model}:", ask_hades(q, model=args.model, mode=args.mode, dry_run=args.dry_run))
         except Exception as e:
             print(f"\nОшибка: {e}")
 
