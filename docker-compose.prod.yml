@@ -26,12 +26,17 @@ services:
     volumes:
       - parser_data:/var/lib/tfuture-parser
     networks:
-      - proxy
+      - app_net
+      - proxy_net
 
 networks:
-  proxy:
+  app-net:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  proxy_net:
     external: true
-    name: proxy_net
+
 
 volumes:
   parser_data:
