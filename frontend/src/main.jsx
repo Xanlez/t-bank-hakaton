@@ -33,7 +33,7 @@ function Landing() {
         <article className="step-card">
           <span className="step-icon icon-compare" aria-hidden="true" />
           <h3>Сравни маршруты</h3>
-          <p>Сравни условия и нагрузку. Добавь подходящие варианты в свой план.</p>
+          <p>Сравни условия и нагрузку. Выбери подходящую стратегию.</p>
         </article>
         <article className="step-card">
           <span className="step-icon icon-check" aria-hidden="true" />
@@ -103,7 +103,7 @@ function AccountDialog({ dialogRef, account, onLogin, onLogout, signup, setSignu
       <button className="text-button auth-switch" onClick={logout} disabled={busy} type="button">Выйти из аккаунта</button>
     </> : <>
       <h2 id="auth-title">{signup ? 'Создать аккаунт' : 'Вход в Т-Будущее'}</h2>
-      <p className="muted">Сохрани план и возвращайся к выполненным шагам.</p>
+      <p className="muted">Сохрани план, чтобы вернуться к нему позже.</p>
       <form onSubmit={submit}>
         <label>Электронная почта<input type="email" name="email" autoComplete="email" maxLength={254} placeholder="name@example.ru" required /></label>
         <label>Пароль<input type="password" name="password" autoComplete={signup ? 'new-password' : 'current-password'} minLength={signup ? 10 : undefined} maxLength={128} placeholder={signup ? 'Не меньше 10 символов' : undefined} required /></label>
@@ -151,7 +151,7 @@ function App() {
       const session = await api('/profile', 'PUT', profile);
       setAccount(session.account);
       if (profile.onboarding_id) setSavedDraftId(profile.onboarding_id);
-      setStatus('План и прогресс сохранены в твоём аккаунте.');
+      setStatus('План сохранён в твоём аккаунте.');
     } catch (failure) {
       if (failure.status === 401) setAccount(null);
       setStatus(failure.message);
@@ -166,7 +166,7 @@ function App() {
     pendingProfile.current = null;
     if (onboarding) {
       setSavedDraftId(onboarding.onboarding_id);
-      setStatus('План и прогресс сохранены в твоём аккаунте.');
+      setStatus('План сохранён в твоём аккаунте.');
     }
   }
 

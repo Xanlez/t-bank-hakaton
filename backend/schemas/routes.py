@@ -122,7 +122,7 @@ RouteProgress = Annotated[dict[RouteId, Annotated[list[StrictInt], Field(max_len
 
 class OnboardingSelection(BaseModel):
     onboarding_id: UUID | None = None
-    progress_by_route: RouteProgress
+    progress_by_route: Annotated[RouteProgress, Field(min_length=1, max_length=1)]
 
 
 class SavedPlan(GenerationResult):

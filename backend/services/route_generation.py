@@ -34,15 +34,26 @@ def generate_routes(answers: RoutePreferences) -> GenerationResult:
         "admission": (admission_title, "Сравни требования и собери график поступления.", 3, 5,
                       "Понадобится регулярная подготовка к испытаниям.",
                       "Университет «Сириус» — поступление", admission_url,
-                      ("Сравни две программы", admission_action), ("Выбери формат подготовки", search)),
+                      ("Сравни две программы", admission_action), ("Выбери формат подготовки", search),
+                      ("Проверь свой уровень", "Реши пробный вариант или посмотри образец вступительного испытания. Отметь темы, которые нужно повторить.")),
         "competition": ("Олимпиадная стратегия", "Попробуй задачи и оцени, подходит ли тебе темп подготовки.", 4, 6,
                         "Нужно проверить допуск, сроки и условия льгот.",
                         "Олимпиады Т-Образования", "https://education.tbank.ru/school/olympiads/",
-                        ("Разбери задания прошлых лет", entry_point), ("Сверь условия участия", f"Проверь класс, правила отбора и дедлайны. {search}")),
+                        ("Разбери задания прошлых лет", entry_point), ("Сверь условия участия", f"Проверь класс, правила отбора и дедлайны. {search}"),
+                        ("Выбери две темы", "Начни с тем, на которых чаще всего теряешь баллы в разобранных заданиях."),
+                        ("Подбери тренировку", "Найди подборку задач или открытое занятие по выбранным темам."),
+                        ("Реши пробный тур", "Ограничь время и пройди тур в условиях, похожих на олимпиаду."),
+                        ("Разбери ошибки", "Отдели ошибки в идее решения от ошибок в реализации или вычислениях."),
+                        ("Проверь регистрацию", "Открой сайт организатора и уточни, какие документы и шаги нужны для участия.")),
         "portfolio": ("Проектное портфолио", "Собери небольшой проект, которым можно подтвердить навыки.", 2, 4,
                       "Нужно время на первую версию и обратную связь.",
                       "«Большие вызовы» Образовательного центра «Сириус»", "https://konkurs.sochisirius.ru/",
-                      ("Выбери задачу для проекта", entry_point), ("Собери первую версию", f"Опиши, кому пригодится результат, и покажи его одному человеку. {search}")),
+                      ("Выбери задачу для проекта", entry_point),
+                      ("Определи результат", "Опиши, кому пригодится проект и как поймёшь, что задача решена."),
+                      ("Подбери инструменты", search),
+                      ("Собери первую версию", "Сделай один рабочий сценарий, который можно показать другому человеку."),
+                      ("Проверь на примере", "Попроси одного человека воспользоваться результатом и запиши его замечания."),
+                      ("Оформи портфолио", "Добавь описание задачи, демонстрацию результата и короткий список того, что сделал сам.")),
         "practice": ("Подготовка к стажировке", "Сравни роли и попробуй типовую задачу отбора.", 3, 5,
                      "Доступность зависит от условий набора и возраста.",
                      "Т-Старт", "https://education.tbank.ru/start/",
@@ -69,7 +80,7 @@ def generate_routes(answers: RoutePreferences) -> GenerationResult:
 
     routes = []
     for key in list(dict.fromkeys([*preferred, *audience]))[:4]:
-        title, summary, minimum, maximum, tradeoff, source_title, source_url, first, second = templates[key]
+        title, summary, minimum, maximum, tradeoff, source_title, source_url, *steps = templates[key]
         available = {"1-2": 2, "3-5": 5, "6+": 6}.get(limits.weekly_time)
         workload = f"Ориентир {minimum}–{maximum} ч/нед."
         if available is not None and available < minimum:
@@ -78,7 +89,7 @@ def generate_routes(answers: RoutePreferences) -> GenerationResult:
             id=key, title=title, summary=summary, format=", ".join(formats).capitalize(), workload=workload,
             cost=cost, tradeoff=tradeoff, sources=[RouteSource(title=source_title, url=source_url)],
             steps=[RouteStep(title=name, description=text) for name, text in [
-                first, second, ("Спланируй продолжение", next_date)
+                *steps, ("Спланируй продолжение", next_date)
             ]],
         ))
     return GenerationResult(routes=routes)
