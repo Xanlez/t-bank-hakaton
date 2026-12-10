@@ -9,7 +9,11 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from ..config import AUTH_WINDOW_SECONDS
-from .models import AuthAttempt, Base, LoginSession, Profile
+from .models import AuthAttempt, Base, LoginSession, TemporaryOnboarding, UserOnboarding
+
+
+def expired_onboardings():
+    return delete(TemporaryOnboarding).where(TemporaryOnboarding.expires_at <= func.clock_timestamp())
 
 
 def create_database_engine(database_url: str | None = None) -> Engine:
@@ -22,14 +26,17 @@ def create_database_engine(database_url: str | None = None) -> Engine:
 def prepare_database(engine: Engine) -> None:
     with engine.begin() as connection:
         connection.execute(select(func.pg_advisory_xact_lock(84730219)))
+        tables = inspect(connection)
+        if tables.has_table("profiles") and not tables.has_table(UserOnboarding.__tablename__):
+            connection.exec_driver_sql("ALTER TABLE profiles RENAME TO user_onboardings")
         Base.metadata.create_all(connection)
 
         # The earliest schema did not store route snapshots or consent metadata.
-        columns = {column["name"] for column in inspect(connection).get_columns(Profile.__tablename__)}
+        columns = {column["name"] for column in inspect(connection).get_columns(UserOnboarding.__tablename__)}
         if not {"route_plan", "consent_version", "consent_recorded_at"} <= columns:
             connection.exec_driver_sql(
                 """
-                ALTER TABLE profiles
+                ALTER TABLE user_onboardings
                     ADD COLUMN IF NOT EXISTS route_plan jsonb,
                     ADD COLUMN IF NOT EXISTS consent_version text,
                     ADD COLUMN IF NOT EXISTS consent_recorded_at timestamptz
@@ -42,6 +49,7 @@ def prepare_database(engine: Engine) -> None:
 
         connection.execute(delete(LoginSession).where(LoginSession.expires_at <= func.now()))
         connection.execute(delete(AuthAttempt).where(AuthAttempt.window_start < int(time()) // AUTH_WINDOW_SECONDS))
+        connection.execute(expired_onboardings())
 
 
 def database_session(request: Request) -> Iterator[Session]:

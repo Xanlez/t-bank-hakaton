@@ -52,8 +52,7 @@ function Landing() {
   </main>;
 }
 
-function AccountDialog({ dialogRef, account, onLogin, onLogout }) {
-  const [signup, setSignup] = useState(false);
+function AccountDialog({ dialogRef, account, onLogin, onLogout, signup, setSignup, pendingProfile }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -63,9 +62,11 @@ function AccountDialog({ dialogRef, account, onLogin, onLogout }) {
     setBusy(true);
     setError('');
     try {
+      const onboarding = pendingProfile.current;
+      if (onboarding) credentials.onboarding = onboarding;
       const session = await api(signup ? '/register' : '/login', 'POST', credentials);
       dialogRef.current.close();
-      onLogin(session);
+      onLogin(session, onboarding);
     } catch (failure) {
       setError(failure.message);
     } finally {
@@ -120,6 +121,8 @@ function AccountDialog({ dialogRef, account, onLogin, onLogout }) {
 
 function App() {
   const [account, setAccount] = useState(null);
+  const [signup, setSignup] = useState(false);
+  const [savedDraftId, setSavedDraftId] = useState(null);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
   const [quizKey, setQuizKey] = useState(0);
@@ -147,6 +150,7 @@ function App() {
     try {
       const session = await api('/profile', 'PUT', profile);
       setAccount(session.account);
+      if (profile.onboarding_id) setSavedDraftId(profile.onboarding_id);
       setStatus('План и прогресс сохранены в твоём аккаунте.');
     } catch (failure) {
       if (failure.status === 401) setAccount(null);
@@ -156,19 +160,20 @@ function App() {
     }
   }
 
-  function login(session) {
+  function login(session, onboarding) {
     accountChanged.current = true;
     setAccount(session.account);
-    if (pendingProfile.current) {
-      const profile = pendingProfile.current;
-      pendingProfile.current = null;
-      save(profile);
+    pendingProfile.current = null;
+    if (onboarding) {
+      setSavedDraftId(onboarding.onboarding_id);
+      setStatus('План и прогресс сохранены в твоём аккаунте.');
     }
   }
 
   function logout() {
     accountChanged.current = true;
     setAccount(null);
+    setSavedDraftId(null);
     setStatus('');
     setQuizKey(value => value + 1);
   }
@@ -177,15 +182,16 @@ function App() {
     <header className="site-header">
       <div className="shell header-inner">
         <Brand />
-        <button className="button button-outline" type="button" disabled={busy} onClick={() => { pendingProfile.current = null; dialog.current.showModal(); }}>
+        <button className="button button-outline" type="button" disabled={busy} onClick={() => { pendingProfile.current = null; setSignup(false); dialog.current.showModal(); }}>
           {account ? 'Аккаунт' : 'Войти'}
         </button>
       </div>
     </header>
-    {quizPage ? <Quiz key={quizKey} account={account} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
+    {quizPage ? <Quiz key={quizKey} account={account} savedDraftId={savedDraftId} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
       if (account) save(profile);
       else {
         pendingProfile.current = profile;
+        setSignup(true);
         dialog.current.showModal();
       }
     }} /> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>
@@ -199,7 +205,7 @@ function App() {
         </nav>
       </div>
     </footer>
-    <AccountDialog dialogRef={dialog} account={account} onLogin={login} onLogout={logout} />
+    <AccountDialog dialogRef={dialog} account={account} onLogin={login} onLogout={logout} signup={signup} setSignup={setSignup} pendingProfile={pendingProfile} />
   </>;
 }
 

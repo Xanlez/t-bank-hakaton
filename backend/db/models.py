@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID, uuid4
 
 from sqlalchemy import BigInteger, DateTime, ForeignKey, Identity, Index, LargeBinary, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
@@ -15,7 +16,7 @@ class Account(Base):
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     email: Mapped[str] = mapped_column(Text, unique=True)
     password_hash: Mapped[str] = mapped_column(Text)
-    profile: Mapped["Profile | None"] = relationship()
+    onboarding: Mapped["UserOnboarding | None"] = relationship()
 
 
 class LoginSession(Base):
@@ -27,8 +28,8 @@ class LoginSession(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
-class Profile(Base):
-    __tablename__ = "profiles"
+class UserOnboarding(Base):
+    __tablename__ = "user_onboardings"
 
     account_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("accounts.id", ondelete="CASCADE"), primary_key=True)
     answers: Mapped[dict] = mapped_column(JSONB)
@@ -36,6 +37,19 @@ class Profile(Base):
     consent_version: Mapped[str | None] = mapped_column(Text)
     consent_recorded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TemporaryOnboarding(Base):
+    __tablename__ = "temporary_onboardings"
+    __table_args__ = (Index("temporary_onboardings_expires_at", "expires_at"),)
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
+    answers: Mapped[dict] = mapped_column(JSONB)
+    route_plan: Mapped[dict] = mapped_column(JSONB)
+    consent_version: Mapped[str] = mapped_column(Text)
+    consent_recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class AuthAttempt(Base):

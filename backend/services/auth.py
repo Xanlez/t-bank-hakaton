@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, joinedload
 
 from ..config import AUTH_WINDOW_SECONDS, SESSION_SECONDS
-from ..db.models import Account, AuthAttempt, LoginSession, Profile
+from ..db.models import Account, AuthAttempt, LoginSession, UserOnboarding
 
 
 PASSWORDS = PasswordHash.recommended()
@@ -23,7 +23,7 @@ def create_account(db: Session, email: str, password: str) -> Account | None:
 
 
 def authenticate(db: Session, email: str, password: str) -> Account | None:
-    account = db.scalar(select(Account).options(joinedload(Account.profile)).where(Account.email == email))
+    account = db.scalar(select(Account).options(joinedload(Account.onboarding)).where(Account.email == email))
     if PASSWORDS.verify(password, account.password_hash if account else DUMMY_HASH):
         return account
     return None
@@ -35,7 +35,7 @@ def account_for_token(db: Session, token: str | None) -> Account | None:
     return db.scalar(
         select(Account)
         .join(LoginSession)
-        .options(joinedload(Account.profile))
+        .options(joinedload(Account.onboarding))
         .where(LoginSession.token_hash == sha256(token.encode()).digest(), LoginSession.expires_at > func.now())
     )
 
@@ -53,7 +53,6 @@ def issue_session(db: Session, account: Account, previous_token: str | None) -> 
         account_id=account.id,
         expires_at=datetime.now(timezone.utc) + timedelta(seconds=SESSION_SECONDS),
     ))
-    db.commit()
     return token
 
 
@@ -76,7 +75,7 @@ def auth_limit_exceeded(db: Session, host: str, email: str) -> bool:
     return exceeded
 
 
-def account_response(email: str, profile: Profile | None):
+def account_response(email: str, profile: UserOnboarding | None):
     return {"account": {
         "email": email,
         "answers": profile.answers if profile else None,
