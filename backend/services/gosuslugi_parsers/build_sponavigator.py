@@ -44,6 +44,7 @@ from datetime import datetime
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateSchema
 
@@ -59,11 +60,19 @@ from .config import (
     SPO_FORMS_PAYMENT,
     SPO_HEADERS,
     SPO_ORG_FIELDS,
+    SPO_ORGANIZATION_UPDATE_COLUMNS,
     SPO_ORGS_PATH,
     SPO_SPEC_FIELDS,
     SPO_SPECS_PATH,
 )
-from .db_utils import chunked, ensure_id, upsert_rows
+from .db_utils import (
+    chunked,
+    database_error_message,
+    ensure_id,
+    resolve_database_url,
+    upsert_rows,
+)
+from .schemas import SPO_VIEWS
 from .spo_models import (
     AdmissionBase,
     Base,
@@ -82,96 +91,6 @@ from .spo_models import (
     program_qualifications,
     program_subjects,
 )
-
-VIEW_PROGRAMS_SQL = f"""
-CREATE OR REPLACE VIEW {SPO_DB_SCHEMA}.v_programs AS
-SELECT
-    p.id                AS program_id,
-    o.okpo,
-    o.short_title       AS organization,
-    o.full_title,
-    c.name              AS city,
-    r.name              AS region,
-    s.code              AS specialty_code,
-    s.name              AS specialty,
-    el.name             AS level,
-    ab.name             AS admission_base,
-    fe.name             AS form_education,
-    fp.name             AS form_payment,
-    bl.name             AS budget_level,
-    p.number_places,
-    p.term_study,
-    p.passing_score,
-    p.cost_of_study,
-    p.entrance_test,
-    p.medical_certificate,
-    p.target_education,
-    p.professionalitet,
-    p.in_demand,
-    p.accreditation,
-    (SELECT string_agg(sub.name, '; ')
-       FROM {SPO_DB_SCHEMA}.program_subjects ps
-       JOIN {SPO_DB_SCHEMA}.subjects sub ON sub.id = ps.subject_id
-      WHERE ps.program_id = p.id) AS subjects,
-    (SELECT string_agg(q.name, '; ')
-       FROM {SPO_DB_SCHEMA}.program_qualifications pq
-       JOIN {SPO_DB_SCHEMA}.qualifications q ON q.id = pq.qualification_id
-      WHERE pq.program_id = p.id) AS qualifications,
-    o.phone,
-    o.hostel_provided
-FROM {SPO_DB_SCHEMA}.programs p
-JOIN {SPO_DB_SCHEMA}.organizations o ON o.okpo = p.organization_id
-JOIN {SPO_DB_SCHEMA}.specialties s ON s.id = p.specialty_id
-LEFT JOIN {SPO_DB_SCHEMA}.cities c ON c.id = o.city_id
-LEFT JOIN {SPO_DB_SCHEMA}.regions r ON r.id = o.region_id
-LEFT JOIN {SPO_DB_SCHEMA}.education_levels el ON el.id = p.level_id
-LEFT JOIN {SPO_DB_SCHEMA}.admission_bases ab ON ab.id = p.admission_base_id
-LEFT JOIN {SPO_DB_SCHEMA}.form_education fe ON fe.id = p.form_education_id
-LEFT JOIN {SPO_DB_SCHEMA}.form_payment fp ON fp.id = p.form_payment_id
-LEFT JOIN {SPO_DB_SCHEMA}.budget_levels bl ON bl.id = p.budget_level_id
-"""
-
-VIEW_ORGANIZATIONS_SQL = f"""
-CREATE OR REPLACE VIEW {SPO_DB_SCHEMA}.v_organizations AS
-SELECT o.okpo, o.gos_id, o.short_title, o.full_title, c.name AS city, r.name AS region,
-       o.phone, o.address, o.hostel_provided, o.hostel_capacity, o.has_budget_places, o.filial,
-       (SELECT count(*) FROM {SPO_DB_SCHEMA}.programs p WHERE p.organization_id = o.okpo) AS programs,
-       (SELECT coalesce(sum(p.number_places), 0)
-          FROM {SPO_DB_SCHEMA}.programs p WHERE p.organization_id = o.okpo) AS places_total
-FROM {SPO_DB_SCHEMA}.organizations o
-LEFT JOIN {SPO_DB_SCHEMA}.cities c ON c.id = o.city_id
-LEFT JOIN {SPO_DB_SCHEMA}.regions r ON r.id = o.region_id
-"""
-
-VIEW_SUMMARY_SQL = f"""
-CREATE OR REPLACE VIEW {SPO_DB_SCHEMA}.v_summary AS
-SELECT level, count(*) AS programs, coalesce(sum(number_places), 0) AS places
-FROM {SPO_DB_SCHEMA}.v_programs
-GROUP BY level
-ORDER BY places DESC
-"""
-
-VIEWS = (VIEW_PROGRAMS_SQL, VIEW_ORGANIZATIONS_SQL, VIEW_SUMMARY_SQL)
-
-ORG_UPDATE_COLUMNS = [
-    "gos_id",
-    "oktmo",
-    "short_title",
-    "full_title",
-    "city_id",
-    "region_id",
-    "phone",
-    "address",
-    "address_normalized",
-    "hostel_provided",
-    "has_budget_places",
-    "visually_impaired",
-    "blind_accessible",
-    "hearing_accessible",
-    "speech_accessible",
-    "mobility_accessible",
-]
-
 
 # --------------------------------------------------------------------- запросы
 
@@ -209,7 +128,10 @@ def fetch_organizations(page_size: int) -> list[dict]:
         if not isinstance(batch, list) or not batch:
             break
         for item in batch:
-            items[str(item.get("okpo"))] = item
+            okpo = str(item.get("okpo") or "").strip()
+            if not okpo:
+                continue
+            items[okpo] = item
         print(f"  организации, страница {page}: +{len(batch)} (всего {len(items)})")
         if len(batch) < page_size:
             break
@@ -232,11 +154,16 @@ def fetch_specialties(page_size: int) -> list[dict]:
     while True:
         url = f"{API_HOST}{SPO_SPECS_PATH}?page={page}&size={page_size}&sort=specialtyName,asc"
         response = _post(url, payload)
-        content = (response or {}).get("content") or []
+        content = response.get("content") if isinstance(response, dict) else []
+        content = content or []
+        has_next = bool(response.get("hasNext")) if isinstance(response, dict) else False
         for item in content:
-            items[str(item.get("id"))] = item
+            spec_id = item.get("id")
+            if spec_id is None:
+                continue
+            items[str(spec_id)] = item
         print(f"  специальности, страница {page}: +{len(content)} (всего {len(items)})")
-        if not content or not response.get("hasNext"):
+        if not content or not has_next:
             break
         page += 1
     return list(items.values())
@@ -271,7 +198,8 @@ def to_float(value) -> float | None:
     if value in (None, ""):
         return None
     try:
-        return float(str(value).replace(",", "."))
+        normalized = str(value).replace("\xa0", "").replace(" ", "").replace(",", ".")
+        return float(normalized)
     except ValueError:
         return None
 
@@ -449,7 +377,7 @@ def sync_organizations(session: Session, orgs: list[dict], specs: list[dict]) ->
         Organization,
         list(rows.values()),
         ["okpo"],
-        update_columns=ORG_UPDATE_COLUMNS,
+        update_columns=SPO_ORGANIZATION_UPDATE_COLUMNS,
     )
 
 
@@ -460,9 +388,10 @@ def sync_programs(session: Session, specs: list[dict]) -> tuple[int, list[str]]:
 
     for spec in specs:
         okpo = str(spec.get("okpo") or "").strip()
+        program_id = str(spec.get("id") or "").strip()
         code = clean(spec.get("specialtyCode"))
         name = clean(spec.get("specialtyName"))
-        if not okpo or not code or not name:
+        if not okpo or not code or not name or not program_id:
             skipped += 1
             continue
         if code not in specialties:
@@ -476,7 +405,7 @@ def sync_programs(session: Session, specs: list[dict]) -> tuple[int, list[str]]:
         budget_code = to_int(spec.get("levelBudgetCode"))
         rows.append(
             {
-                "id": str(spec.get("id")),
+                "id": program_id,
                 "organization_id": okpo,
                 "specialty_id": specialties[code],
                 "level_id": to_int(spec.get("levelId")),
@@ -523,7 +452,7 @@ def sync_links(session: Session, specs: list[dict], program_ids: list[str]) -> i
     qualification_links: dict[tuple[str, int], dict] = {}
 
     for spec in specs:
-        program_id = str(spec.get("id"))
+        program_id = str(spec.get("id") or "")
         if program_id not in known:
             continue
         for name in split_list(spec.get("subjectNames")):
@@ -562,7 +491,7 @@ def build_database(engine, orgs: list[dict], specs: list[dict], meta: dict) -> d
         conn.execute(select(func.pg_advisory_xact_lock(SPO_ADVISORY_LOCK_KEY)))
         conn.execute(CreateSchema(SPO_DB_SCHEMA, if_not_exists=True))
         Base.metadata.create_all(conn)
-        for view in VIEWS:
+        for view in SPO_VIEWS:
             conn.exec_driver_sql(view)
 
     with Session(engine) as session, session.begin():
@@ -613,12 +542,21 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    print("Запрашиваю организации СПО...")
-    orgs = fetch_organizations(args.org_page_size)
-    print(f"Организаций: {len(orgs)}")
+    database_url = resolve_database_url(args.database_url)
+    try:
+        engine = create_database_engine(database_url)
+    except ModuleNotFoundError as error:
+        raise SystemExit(f"Не установлен драйвер БД: {error.name}.") from error
 
-    print("Запрашиваю специальности с количеством мест...")
-    specs = fetch_specialties(args.page_size)
+    print("Запрашиваю организации СПО...")
+    try:
+        orgs = fetch_organizations(args.org_page_size)
+        print(f"Организаций: {len(orgs)}")
+
+        print("Запрашиваю специальности с количеством мест...")
+        specs = fetch_specialties(args.page_size)
+    except RuntimeError as error:
+        raise SystemExit(str(error)) from error
     print(f"Записей программ: {len(specs)}")
 
     meta = {
@@ -631,9 +569,14 @@ def main() -> int:
         "code_meanings": "сверены с подписями карточек на портале (очная/заочная/очно-заочная, после 9/11 класса)",
     }
 
-    engine = create_database_engine(args.database_url)
     try:
         stats = build_database(engine, orgs, specs, meta)
+    except OperationalError as error:
+        raise SystemExit(
+            f"Не удалось подключиться к PostgreSQL: {database_error_message(error)}"
+        ) from error
+    except SQLAlchemyError as error:
+        raise SystemExit(f"Ошибка записи в PostgreSQL: {database_error_message(error)}") from error
     finally:
         engine.dispose()
 

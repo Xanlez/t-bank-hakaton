@@ -13,16 +13,29 @@
 ключам, организации и программы — по своим идентификаторам, связи
 перезаписываются для обработанных записей.
 
+Константы парсеров находятся в `config.py`, DDL представлений — в `schemas.py`.
+
 ## Настройка
 
-Скрипты читают `.env` в корне проекта (если установлен `python-dotenv`) и
-переменные окружения процесса.
+Скрипты читают `.env` в корне проекта (в том числе без установленного
+`python-dotenv`) и переменные окружения процесса. Уже заданные переменные
+окружения имеют приоритет над `.env`.
 
 | Переменная | Назначение |
 | --- | --- |
 | `PARSER_DATABASE_URL` | Отдельное подключение для парсеров. Пустое значение использует `DATABASE_URL`. |
 | `DATABASE_URL` | Основное подключение к PostgreSQL. |
 | `PARSER_DATA_DIR` | Каталог для JSON-выгрузки вузов. По умолчанию `.parser-data/vuznavigator/`. |
+
+Парсеры работают только с PostgreSQL. Если `DATABASE_URL` не задан, скрипт
+завершится с подсказкой, что заполнить, без traceback. Нужен драйвер `psycopg`
+из `backend/requirements.txt` — запускайте из `.venv` проекта.
+
+Пример для локального PostgreSQL:
+
+```sh
+DATABASE_URL=postgresql://marshrut:marshrut-local@127.0.0.1:5432/marshrut
+```
 
 Роль PostgreSQL должна иметь доступ к схемам `vuznavigator` / `sponavigator` и
 право создать их, если их ещё нет.
@@ -32,13 +45,15 @@
 Из корня проекта:
 
 ```sh
-python -m backend.services.gosuslugi_parsers.build_vuznavigator
-python -m backend.services.gosuslugi_parsers.build_vuznavigator --year 2026 --workers 12
-python -m backend.services.gosuslugi_parsers.build_vuznavigator --json ""   # без JSON-выгрузки
+.venv\Scripts\python -m backend.services.gosuslugi_parsers.build_vuznavigator
+.venv\Scripts\python -m backend.services.gosuslugi_parsers.build_vuznavigator --year 2026 --workers 12
+.venv\Scripts\python -m backend.services.gosuslugi_parsers.build_vuznavigator --no-json
 
-python -m backend.services.gosuslugi_parsers.build_sponavigator
-python -m backend.services.gosuslugi_parsers.build_sponavigator --page-size 1000
+.venv\Scripts\python -m backend.services.gosuslugi_parsers.build_sponavigator
+.venv\Scripts\python -m backend.services.gosuslugi_parsers.build_sponavigator --page-size 1000
 ```
+
+На Linux/macOS замените `.venv\Scripts\python` на `.venv/bin/python`.
 
 Параметры `build_vuznavigator`:
 
@@ -46,6 +61,7 @@ python -m backend.services.gosuslugi_parsers.build_sponavigator --page-size 1000
 - `--size` — размер страницы списка.
 - `--workers` — число потоков для загрузки карточек.
 - `--json` — путь к плоской JSON-выгрузке; пустая строка отключает запись.
+- `--no-json` — не писать JSON-выгрузку (удобно в PowerShell, где `""` теряется).
 
 Параметры `build_sponavigator`:
 

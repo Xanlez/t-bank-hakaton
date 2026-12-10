@@ -5,11 +5,27 @@ from pathlib import Path
 
 from ...config import ROOT
 
-
 try:
     from dotenv import load_dotenv
 except ModuleNotFoundError:
-    pass
+    def load_dotenv(path: Path) -> None:
+        if not path.is_file():
+            return
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            if key.startswith("export "):
+                key = key[len("export "):].strip()
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            if key and key not in os.environ:
+                os.environ[key] = value
+
+    load_dotenv(ROOT / ".env")
 else:
     load_dotenv(ROOT / ".env")
 
@@ -138,3 +154,22 @@ SPO_BUDGET_LEVELS = {
     2: "бюджет субъекта РФ",
     3: "местный бюджет",
 }
+
+SPO_ORGANIZATION_UPDATE_COLUMNS = [
+    "gos_id",
+    "oktmo",
+    "short_title",
+    "full_title",
+    "city_id",
+    "region_id",
+    "phone",
+    "address",
+    "address_normalized",
+    "hostel_provided",
+    "has_budget_places",
+    "visually_impaired",
+    "blind_accessible",
+    "hearing_accessible",
+    "speech_accessible",
+    "mobility_accessible",
+]

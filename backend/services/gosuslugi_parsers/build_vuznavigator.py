@@ -42,6 +42,7 @@ from pathlib import Path
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateSchema
 
@@ -59,7 +60,13 @@ from .config import (
     LEVEL_ORDER,
     LIST_PATH,
 )
-from .db_utils import chunked, ensure_id, upsert_rows
+from .db_utils import (
+    chunked,
+    database_error_message,
+    ensure_id,
+    resolve_database_url,
+    upsert_rows,
+)
 from .models import (
     Base,
     City,
@@ -71,63 +78,7 @@ from .models import (
     Website,
     organization_education_levels,
 )
-
-VIEW_ORGANIZATIONS_SQL = f"""
-CREATE OR REPLACE VIEW {DB_SCHEMA}.v_organizations AS
-SELECT
-    o.id,
-    o.name,
-    o.short_title,
-    o.full_title,
-    c.name  AS city,
-    r.name  AS region,
-    co.name AS country,
-    w.url   AS site,
-    o.email,
-    o.phone,
-    o.address,
-    o.is_branch,
-    o.is_state,
-    o.hostel,
-    o.hostel_capacity,
-    o.military_department,
-    o.internship,
-    o.scientific_laboratory,
-    o.special_scholarships,
-    o.partner_projects,
-    o.necessary_equipment,
-    o.practice_employers,
-    o.additional_qualifications,
-    o.financial_social_support,
-    o.club_association,
-    (SELECT string_agg(el.name, ', ' ORDER BY el.sort_order)
-       FROM {DB_SCHEMA}.organization_education_levels l
-       JOIN {DB_SCHEMA}.education_levels el ON el.id = l.education_level_id
-      WHERE l.organization_id = o.id) AS education_levels,
-    o.parent_org_id,
-    p.name AS parent_name,
-    o.card_url
-FROM {DB_SCHEMA}.organizations o
-LEFT JOIN {DB_SCHEMA}.cities      c  ON c.id  = o.city_id
-LEFT JOIN {DB_SCHEMA}.regions     r  ON r.id  = c.region_id
-LEFT JOIN {DB_SCHEMA}.countries   co ON co.id = r.country_id
-LEFT JOIN {DB_SCHEMA}.websites    w  ON w.id  = o.website_id
-LEFT JOIN {DB_SCHEMA}.organizations p ON p.id = o.parent_org_id
-"""
-
-VIEW_COUNT_BY_REGION_SQL = f"""
-CREATE OR REPLACE VIEW {DB_SCHEMA}.v_count_by_region AS
-SELECT
-    r.name AS region,
-    count(o.id) AS organizations,
-    count(*) FILTER (WHERE o.is_branch) AS branches
-FROM {DB_SCHEMA}.organizations o
-JOIN {DB_SCHEMA}.cities  c ON c.id = o.city_id
-JOIN {DB_SCHEMA}.regions r ON r.id = c.region_id
-GROUP BY r.id, r.name
-ORDER BY organizations DESC
-"""
-
+from .schemas import VUZ_VIEWS
 
 # --------------------------------------------------------------------------- API
 
@@ -156,11 +107,16 @@ def fetch_list(year: int, size: int) -> list[dict]:
     page = 0
     while True:
         url = API_HOST + LIST_PATH.format(year=year) + f"?page={page}&size={size}"
-        batch = _get_json(url, json.dumps(FILTERS, ensure_ascii=False).encode("utf-8")).get("content") or []
+        payload = _get_json(url, json.dumps(FILTERS, ensure_ascii=False).encode("utf-8"))
+        batch = payload.get("content") if isinstance(payload, dict) else []
+        batch = batch or []
         if not batch:
             break
         for item in batch:
-            by_id[item.get("organizationId")] = item
+            org_id = item.get("organizationId")
+            if org_id is None:
+                continue
+            by_id[org_id] = item
         print(f"  список, страница {page}: +{len(batch)} (всего {len(by_id)})")
         if len(batch) < size:
             break
@@ -239,7 +195,7 @@ def clean_int(value) -> int | None:
     if value is None:
         return None
     try:
-        return int(str(value).strip())
+        return int(re.sub(r"\s+", "", str(value)))
     except (TypeError, ValueError):
         return None
 
@@ -325,7 +281,9 @@ def load_dimensions(session: Session, items: list[dict], cards: dict[int, dict])
         flags = {flag: bool(item.get(flag)) for flag in FLAGS}
         org_rows.append({
             "id": org_id,
-            "name": clean_text(item.get("humanReadableTitle")) or clean_text(item.get("shortTitle")),
+            "name": clean_text(item.get("humanReadableTitle"))
+            or clean_text(item.get("shortTitle"))
+            or f"Организация {org_id}",
             "short_title": clean_text(item.get("shortTitle")),
             "full_title": clean_text(item.get("fullTitle")),
             "city_id": city_id,
@@ -403,8 +361,8 @@ def build_database(engine, items: list[dict], cards: dict[int, dict], meta: dict
         conn.execute(select(func.pg_advisory_xact_lock(ADVISORY_LOCK_KEY)))
         conn.execute(CreateSchema(DB_SCHEMA, if_not_exists=True))
         Base.metadata.create_all(conn)
-        conn.exec_driver_sql(VIEW_ORGANIZATIONS_SQL)
-        conn.exec_driver_sql(VIEW_COUNT_BY_REGION_SQL)
+        for view in VUZ_VIEWS:
+            conn.exec_driver_sql(view)
 
     with Session(engine) as session, session.begin():
         loaded = load_dimensions(session, items, cards)
@@ -441,7 +399,9 @@ def export_json(path: Path, items: list[dict], cards: dict[int, dict], meta: dic
         card = cards.get(item["organizationId"]) or {}
         records.append({
             "id": item["organizationId"],
-            "name": clean_text(item.get("humanReadableTitle")) or clean_text(item.get("shortTitle")),
+            "name": clean_text(item.get("humanReadableTitle"))
+            or clean_text(item.get("shortTitle"))
+            or f"Организация {item['organizationId']}",
             "short_title": clean_text(item.get("shortTitle")),
             "full_title": clean_text(item.get("fullTitle")),
             "site": clean_url(card.get("site")),
@@ -479,10 +439,22 @@ def main() -> int:
         default=str(DEFAULT_JSON),
         help="файл плоского JSON ('' — не писать)",
     )
+    parser.add_argument("--no-json", action="store_true", help="не писать JSON-выгрузку")
     args = parser.parse_args()
+    if args.no_json:
+        args.json = ""
+
+    database_url = resolve_database_url(args.database_url)
+    try:
+        engine = create_database_engine(database_url)
+    except ModuleNotFoundError as error:
+        raise SystemExit(f"Не установлен драйвер БД: {error.name}.") from error
 
     print(f"Запрашиваю список вузов за {args.year} год...")
-    items = fetch_list(args.year, args.size)
+    try:
+        items = fetch_list(args.year, args.size)
+    except RuntimeError as error:
+        raise SystemExit(str(error)) from error
     if not items:
         print("Список пуст.", file=sys.stderr)
         return 1
@@ -501,9 +473,14 @@ def main() -> int:
         "with_card": len(cards),
     }
 
-    engine = create_database_engine(args.database_url)
     try:
         stats = build_database(engine, items, cards, meta)
+    except OperationalError as error:
+        raise SystemExit(
+            f"Не удалось подключиться к PostgreSQL: {database_error_message(error)}"
+        ) from error
+    except SQLAlchemyError as error:
+        raise SystemExit(f"Ошибка записи в PostgreSQL: {database_error_message(error)}") from error
     finally:
         engine.dispose()
 
