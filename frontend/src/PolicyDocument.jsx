@@ -20,7 +20,7 @@ export default function PolicyDocument({ path }) {
       <aside className="policy-notice" aria-label="Статус документа">
         <strong>Проект документа для прототипа</strong>
         <p>В тексте описана планируемая версия сервиса. Реквизиты оператора и указанные функции требуют подтверждения перед запуском с реальными данными.</p>
-        {path === '/cookies' && <p>Сейчас сайт устанавливает только технический cookie <code>marshrut_session</code> при входе или регистрации. Он действует до семи дней, а при выходе удаляется.</p>}
+        {path === '/cookies' && <p>В прототипе используются технические cookie <code>marshrut_session</code> для входа (до семи дней) и <code>marshrut_onboarding</code> для восстановления результата анкеты (до 24 часов).</p>}
       </aside>
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents} skipHtml>
         {documents[path]}

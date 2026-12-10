@@ -1,6 +1,7 @@
 import json
 from datetime import date
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, StrictBool, StrictInt, StringConstraints, model_validator
 
@@ -116,11 +117,16 @@ class GenerationResult(BaseModel):
         return self
 
 
+RouteProgress = Annotated[dict[RouteId, Annotated[list[StrictInt], Field(max_length=12)]], Field(max_length=4)]
+
+
+class OnboardingSelection(BaseModel):
+    onboarding_id: UUID | None = None
+    progress_by_route: RouteProgress
+
+
 class SavedPlan(GenerationResult):
-    progress_by_route: Annotated[
-        dict[RouteId, Annotated[list[StrictInt], Field(max_length=12)]],
-        Field(min_length=1, max_length=4),
-    ]
+    progress_by_route: RouteProgress
 
     @model_validator(mode="before")
     @classmethod
@@ -140,8 +146,3 @@ class SavedPlan(GenerationResult):
             ):
                 raise ValueError("Проверь отметки о выполнении шагов.")
         return self
-
-
-class QuizProfile(BaseModel):
-    answers: Questionnaire
-    plan: SavedPlan
