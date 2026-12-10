@@ -5,11 +5,27 @@ from pathlib import Path
 
 from ...config import ROOT
 
-
 try:
     from dotenv import load_dotenv
 except ModuleNotFoundError:
-    pass
+    def load_dotenv(path: Path) -> None:
+        if not path.is_file():
+            return
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            if key.startswith("export "):
+                key = key[len("export "):].strip()
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            if key and key not in os.environ:
+                os.environ[key] = value
+
+    load_dotenv(ROOT / ".env")
 else:
     load_dotenv(ROOT / ".env")
 
@@ -27,6 +43,27 @@ API_HOST = "https://www.gosuslugi.ru"
 LIST_PATH = "/api/vuz-navigator/public/v1/{year}/find-organizations"
 CARD_PATH = "/api/vuz-navigator/public/v1/{year}/organization/{org_id}"
 CARD_URL = "https://www.gosuslugi.ru/vuznavigator/universities/{org_id}"
+
+# Образовательные программы (специальности) с местами и ценами.
+PROGRAMS_PATH = "/api/vuz-navigator/public/v1/{year}/educational-programs/items"
+# Календарь приёма: сроки этапов зачисления.
+ADMISSION_EVENTS_PATH = "/api/vuz-navigator/public/v1/{year}/admission_events"
+# Ссылки карточки вуза: правила приёма, олимпиады, достижения, VK.
+USEFUL_LINKS_PATH = "/api/vuz-navigator/public/v1/{year}/organization-useful-links/{org_id}"
+
+# Тело POST для educational-programs/items: пустые фильтры + orgId.
+PROGRAM_FILTER = {
+    "educationLevelsIds": [],
+    "oksoCodes": [],
+    "educationFormsIds": [],
+    "subjectsEgeIds": [],
+}
+
+PROGRAM_PAGE_SIZE = 500
+ADMISSION_EVENT_PAGE_SIZE = 500
+
+# Ключи organization-useful-links, которые не являются ссылками.
+USEFUL_LINKS_SKIP = {"organizationId", "id"}
 
 HEADERS = {
     "User-Agent": (
@@ -138,3 +175,22 @@ SPO_BUDGET_LEVELS = {
     2: "бюджет субъекта РФ",
     3: "местный бюджет",
 }
+
+SPO_ORGANIZATION_UPDATE_COLUMNS = [
+    "gos_id",
+    "oktmo",
+    "short_title",
+    "full_title",
+    "city_id",
+    "region_id",
+    "phone",
+    "address",
+    "address_normalized",
+    "hostel_provided",
+    "has_budget_places",
+    "visually_impaired",
+    "blind_accessible",
+    "hearing_accessible",
+    "speech_accessible",
+    "mobility_accessible",
+]
