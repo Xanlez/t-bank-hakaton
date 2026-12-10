@@ -103,13 +103,37 @@ CREATE TABLE IF NOT EXISTS sync_runs (
     error_message TEXT
 );
 
+CREATE TABLE IF NOT EXISTS crawl_sources (
+    id SERIAL PRIMARY KEY,
+    slug TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    city TEXT,
+    start_url TEXT NOT NULL,
+    allowed_domains JSONB NOT NULL DEFAULT '[]'::jsonb,
+    max_depth INTEGER NOT NULL DEFAULT 3,
+    max_pages INTEGER NOT NULL DEFAULT 30,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    last_crawled_at TIMESTAMPTZ,
+    last_run_hash TEXT,
+    last_pages_count INTEGER DEFAULT 0,
+    last_status TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_programs_uni_level ON programs(university_slug, level);
 CREATE INDEX IF NOT EXISTS idx_programs_code ON programs(code);
 CREATE INDEX IF NOT EXISTS idx_programs_changed ON programs(data_changed);
 CREATE INDEX IF NOT EXISTS idx_passing_uni_year ON passing_scores(university_slug, year DESC);
 CREATE INDEX IF NOT EXISTS idx_sections_uni_key ON admission_sections(university_slug, section_key);
 CREATE INDEX IF NOT EXISTS idx_sync_runs_started ON sync_runs(started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_crawl_sources_enabled ON crawl_sources(enabled, slug);
 """
+
+DEFAULT_CRAWL_SOURCES = (
+    ("msu", "МГУ имени М.В. Ломоносова", "Москва", "https://cpk.msu.ru/"),
+    ("spbu", "СПбГУ", "Санкт-Петербург", "https://abiturient.spbu.ru/"),
+)
 
 
 def now_iso() -> str:
@@ -130,6 +154,15 @@ def get_engine():
             conn.exec_driver_sql("CREATE SCHEMA IF NOT EXISTS admissions")
             conn.exec_driver_sql("SET LOCAL search_path TO admissions, pg_catalog")
             conn.exec_driver_sql(SCHEMA_SQL)
+            for slug, name, city, url in DEFAULT_CRAWL_SOURCES:
+                conn.exec_driver_sql(
+                    """
+                    INSERT INTO crawl_sources (slug, name, city, start_url)
+                    VALUES (%s, %s, %s, %s)
+                    ON CONFLICT (slug) DO NOTHING
+                    """,
+                    (slug, name, city, url),
+                )
     except Exception:
         engine.dispose()
         raise
@@ -141,6 +174,105 @@ def get_conn():
     with get_engine().begin() as conn:
         conn.exec_driver_sql("SET LOCAL search_path TO admissions, pg_catalog")
         yield conn
+
+
+def list_crawl_sources(conn: Connection, enabled_only: bool = False) -> list[dict]:
+    sql = "SELECT * FROM crawl_sources"
+    if enabled_only:
+        sql += " WHERE enabled = TRUE"
+    sql += " ORDER BY id"
+    return [dict(r) for r in conn.exec_driver_sql(sql).mappings().all()]
+
+
+def upsert_crawl_source(
+    conn: Connection,
+    slug: str,
+    name: str,
+    start_url: str,
+    city: str | None = None,
+    allowed_domains: list[str] | None = None,
+    max_depth: int = 3,
+    max_pages: int = 30,
+    enabled: bool = True,
+) -> dict:
+    ts = now_iso()
+    domains_json = json.dumps(allowed_domains or [], ensure_ascii=False)
+    row = conn.exec_driver_sql(
+        """
+        INSERT INTO crawl_sources (
+            slug, name, city, start_url, allowed_domains,
+            max_depth, max_pages, enabled, created_at, updated_at
+        ) VALUES (%s, %s, %s, %s, CAST(%s AS jsonb), %s, %s, %s, %s, %s)
+        ON CONFLICT (slug) DO UPDATE SET
+            name = EXCLUDED.name,
+            city = EXCLUDED.city,
+            start_url = EXCLUDED.start_url,
+            allowed_domains = EXCLUDED.allowed_domains,
+            max_depth = EXCLUDED.max_depth,
+            max_pages = EXCLUDED.max_pages,
+            enabled = EXCLUDED.enabled,
+            updated_at = EXCLUDED.updated_at
+        RETURNING *
+        """,
+        (slug, name, city, start_url, domains_json, max_depth, max_pages, enabled, ts, ts),
+    ).mappings().first()
+    return dict(row)
+
+
+def set_crawl_source_enabled(conn: Connection, slug: str, enabled: bool) -> bool:
+    res = conn.exec_driver_sql(
+        "UPDATE crawl_sources SET enabled = %s, updated_at = %s WHERE slug = %s",
+        (enabled, now_iso(), slug),
+    )
+    return res.rowcount > 0
+
+
+def delete_crawl_source(conn: Connection, slug: str) -> bool:
+    res = conn.exec_driver_sql("DELETE FROM crawl_sources WHERE slug = %s", (slug,))
+    return res.rowcount > 0
+
+
+def update_crawl_source_status(
+    conn: Connection,
+    slug: str,
+    run_hash: str | None,
+    pages_count: int,
+    status: str,
+) -> None:
+    ts = now_iso()
+    conn.exec_driver_sql(
+        """
+        UPDATE crawl_sources
+        SET last_crawled_at = %s,
+            last_run_hash = %s,
+            last_pages_count = %s,
+            last_status = %s,
+            updated_at = %s
+        WHERE slug = %s
+        """,
+        (ts, run_hash, pages_count, status, ts, slug),
+    )
+
+
+def ensure_university_stub(
+    conn: Connection,
+    slug: str,
+    name: str,
+    start_url: str,
+    city: str | None = None,
+) -> None:
+    ts = now_iso()
+    h = compute_hash({"slug": slug, "name": name, "start_url": start_url, "city": city})
+    conn.exec_driver_sql(
+        """
+        INSERT INTO universities (
+            slug, full_name, short_name, city, admission_website,
+            content_hash, data_changed, last_changed_at, updated_at
+        ) VALUES (%s, %s, %s, %s, %s, %s, TRUE, %s, %s)
+        ON CONFLICT (slug) DO NOTHING
+        """,
+        (slug, name, name, city, start_url, h, ts, ts),
+    )
 
 
 @contextmanager
