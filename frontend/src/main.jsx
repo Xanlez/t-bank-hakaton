@@ -34,7 +34,7 @@ function Landing() {
         <article className="step-card">
           <span className="step-icon icon-compare" aria-hidden="true" />
           <h3>Сравни маршруты</h3>
-          <p>Сравни условия и нагрузку. Добавь подходящие варианты в свой план.</p>
+          <p>Сравни условия и нагрузку. Выбери подходящую стратегию.</p>
         </article>
         <article className="step-card">
           <span className="step-icon icon-check" aria-hidden="true" />
@@ -53,8 +53,7 @@ function Landing() {
   </main>;
 }
 
-function AccountDialog({ dialogRef, account, onLogin, onLogout }) {
-  const [signup, setSignup] = useState(false);
+function AccountDialog({ dialogRef, account, onLogin, onLogout, signup, setSignup, pendingProfile }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -64,9 +63,11 @@ function AccountDialog({ dialogRef, account, onLogin, onLogout }) {
     setBusy(true);
     setError('');
     try {
+      const onboarding = pendingProfile.current;
+      if (onboarding) credentials.onboarding = onboarding;
       const session = await api(signup ? '/register' : '/login', 'POST', credentials);
       dialogRef.current.close();
-      onLogin(session);
+      onLogin(session, onboarding);
     } catch (failure) {
       setError(failure.message);
     } finally {
@@ -103,7 +104,7 @@ function AccountDialog({ dialogRef, account, onLogin, onLogout }) {
       <button className="text-button auth-switch" onClick={logout} disabled={busy} type="button">Выйти из аккаунта</button>
     </> : <>
       <h2 id="auth-title">{signup ? 'Создать аккаунт' : 'Вход в Т-Будущее'}</h2>
-      <p className="muted">Сохрани план и возвращайся к выполненным шагам.</p>
+      <p className="muted">Сохрани план, чтобы вернуться к нему позже.</p>
       <form onSubmit={submit}>
         <label>Электронная почта<input type="email" name="email" autoComplete="email" maxLength={254} placeholder="name@example.ru" required /></label>
         <label>Пароль<input type="password" name="password" autoComplete={signup ? 'new-password' : 'current-password'} minLength={signup ? 10 : undefined} maxLength={128} placeholder={signup ? 'Не меньше 10 символов' : undefined} required /></label>
@@ -121,6 +122,8 @@ function AccountDialog({ dialogRef, account, onLogin, onLogout }) {
 
 function App() {
   const [account, setAccount] = useState(null);
+  const [signup, setSignup] = useState(false);
+  const [savedDraftId, setSavedDraftId] = useState(null);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
   const [quizKey, setQuizKey] = useState(0);
@@ -150,7 +153,8 @@ function App() {
     try {
       const session = await api('/profile', 'PUT', profile);
       setAccount(session.account);
-      setStatus('План и прогресс сохранены в твоём аккаунте.');
+      if (profile.onboarding_id) setSavedDraftId(profile.onboarding_id);
+      setStatus('План сохранён в твоём аккаунте.');
     } catch (failure) {
       if (failure.status === 401) setAccount(null);
       setStatus(failure.message);
@@ -159,19 +163,20 @@ function App() {
     }
   }
 
-  function login(session) {
+  function login(session, onboarding) {
     accountChanged.current = true;
     setAccount(session.account);
-    if (pendingProfile.current) {
-      const profile = pendingProfile.current;
-      pendingProfile.current = null;
-      save(profile);
+    pendingProfile.current = null;
+    if (onboarding) {
+      setSavedDraftId(onboarding.onboarding_id);
+      setStatus('План сохранён в твоём аккаунте.');
     }
   }
 
   function logout() {
     accountChanged.current = true;
     setAccount(null);
+    setSavedDraftId(null);
     setStatus('');
     setQuizKey(value => value + 1);
   }
@@ -180,15 +185,16 @@ function App() {
     <header className="site-header">
       <div className="shell header-inner">
         <Brand />
-        <button className="button button-outline" type="button" disabled={busy} onClick={() => { pendingProfile.current = null; dialog.current.showModal(); }}>
+        <button className="button button-outline" type="button" disabled={busy} onClick={() => { pendingProfile.current = null; setSignup(false); dialog.current.showModal(); }}>
           {account ? 'Аккаунт' : 'Войти'}
         </button>
       </div>
     </header>
-    {quizPage ? <Quiz key={quizKey} account={account} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
+    {quizPage ? <Quiz key={quizKey} account={account} savedDraftId={savedDraftId} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
       if (account) save(profile);
       else {
         pendingProfile.current = profile;
+        setSignup(true);
         dialog.current.showModal();
       }
     }} /> : assistantPage ? <main className="shell quiz-page">
@@ -205,7 +211,7 @@ function App() {
         </nav>
       </div>
     </footer>
-    <AccountDialog dialogRef={dialog} account={account} onLogin={login} onLogout={logout} />
+    <AccountDialog dialogRef={dialog} account={account} onLogin={login} onLogout={logout} signup={signup} setSignup={setSignup} pendingProfile={pendingProfile} />
   </>;
 }
 

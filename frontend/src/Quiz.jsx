@@ -8,7 +8,7 @@ const steps = [
   ['Что ты можешь выделить на подготовку?', 'Укажи реальный темп и условия, которые тебе подходят.'],
   ['Какие варианты хочешь сравнить?', 'Отметь до четырёх вариантов. Если пока не определился, начни с подбора по интересам.'],
   null,
-  ['Согласия', 'Ответы нужны для подбора маршрутов. Если сохранишь план, ответы и прогресс будут доступны в твоём аккаунте.'],
+  ['Согласия', 'Ответы, маршруты и отметки хранятся 24 часа после анкеты. Чтобы сохранить их дольше, перенеси результаты в аккаунт.'],
 ];
 
 function OptionGroup({ label, name, options, value, onChange, cards = false }) {
@@ -109,7 +109,7 @@ function QuizFields({ step, form, update }) {
     </div>
     <label className="answer consent-check">
       <input type="checkbox" checked={form.processing ?? false} required onChange={event => update({ processing: event.target.checked })} />
-      <span>Соглашаюсь на обработку ответов для подбора маршрутов и их сохранения по моему запросу.</span>
+      <span>Соглашаюсь на обработку ответов для подбора маршрутов, хранение результата на 24 часа и перенос в аккаунт по моему запросу.</span>
     </label>
     {form.age === 'minor' && <label className="answer consent-check">
       <input type="checkbox" checked={form.parent ?? false} required onChange={event => update({ parent: event.target.checked })} />
@@ -154,113 +154,184 @@ function fromQuestionnaire(answers) {
   };
 }
 
-function RouteResults({ result, heading, onChange, onEdit, onSave, onInteract, status, busy }) {
-  const selectedRoutes = result.routes.filter(route => result.selected.includes(route.id));
+function onboardingSelection(result) {
+  return {
+    onboarding_id: result.onboardingId ?? null,
+    progress_by_route: result.selected ? { [result.selected]: result.progress[result.selected] ?? [] } : {},
+  };
+}
 
-  function changeResult(changes) {
-    onInteract();
-    onChange({ ...result, ...changes });
-  }
+function restorePlan(answers, plan, onboardingId = null) {
+  const { routes, progress_by_route, selected_route_id, completed_steps } = plan;
+  const progress = progress_by_route ?? (selected_route_id ? { [selected_route_id]: completed_steps } : {});
+  const selected = routes.find(route => Object.hasOwn(progress, route.id))?.id ?? null;
+  return { answers, routes, selected, progress, onboardingId };
+}
 
+function RouteTimeline({ route }) {
+  const [openStep, setOpenStep] = useState(null);
+  const [dismissedStep, setDismissedStep] = useState(null);
+  return <ol className="route-timeline" role="list">
+    {route.steps.map((item, index) => {
+      const noteId = `route-${route.id}-step-${index}-note`;
+      return <li className="route-milestone" key={index} data-open={openStep === index}
+        data-dismissed={dismissedStep === index}
+        onPointerLeave={() => { if (dismissedStep === index) setDismissedStep(null); }}>
+        <button type="button" className="route-step-trigger" aria-describedby={noteId}
+          onClick={() => {
+            setDismissedStep(null);
+            setOpenStep(openStep === index ? null : index);
+          }}
+          onBlur={() => { if (dismissedStep === index) setDismissedStep(null); }}
+          onKeyDown={event => {
+            if (event.key === 'Escape') {
+              setOpenStep(null);
+              setDismissedStep(index);
+            }
+          }}>
+          <span className="route-node" aria-hidden="true">{index + 1}</span>
+          <strong>{item.title}</strong>
+        </button>
+        <span className="route-step-note" id={noteId} role="tooltip">{item.description}</span>
+        <span className="route-row-turn" aria-hidden="true"><span /></span>
+      </li>;
+    })}
+  </ol>;
+}
+
+function RouteDetails({ route }) {
+  const facts = [
+    ['Формат поиска', route.format],
+    ['Нагрузка', route.workload],
+    ['Твой бюджет', route.cost],
+    ['Что учесть', route.tradeoff],
+  ].filter(([, value]) => value);
+  if (!facts.length && !route.sources?.length) return null;
+
+  return <div className="route-details">
+    <h3>Условия и источники</h3>
+    {facts.length > 0 && <dl className="strategy-details">
+      {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>}
+    {route.sources?.length > 0 && <ul className="source-list">
+      {route.sources.map(source => <li key={source.url}>
+        <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
+      </li>)}
+    </ul>}
+  </div>;
+}
+
+function StrategyCard({ route, recommended, selected, onSelect }) {
+  const [expanded, setExpanded] = useState(false);
+  const contentId = `route-${route.id}-content`;
+
+  return <article className="strategy-card" data-recommended={recommended} data-selected={selected}>
+    <div className="strategy-header">
+      <button className="strategy-toggle" type="button" aria-expanded={expanded} aria-controls={contentId}
+        onClick={() => setExpanded(!expanded)}>
+        <span className="strategy-title">
+          <span className="strategy-name">{route.title}</span>
+          {recommended && <span className="strategy-recommendation">Рекомендуем</span>}
+        </span>
+        <span className="strategy-summary muted">{route.summary}</span>
+      </button>
+      <label className="strategy-selection">
+        <input type="radio" name="route-strategy" checked={selected} onChange={onSelect}
+          aria-label={`Выбрать стратегию: ${route.title}`} />
+        <span>{selected ? 'Стратегия выбрана' : 'Выбрать стратегию'}</span>
+      </label>
+    </div>
+    <div className="strategy-content" id={contentId} hidden={!expanded}>
+      <RouteTimeline route={route} />
+      <RouteDetails route={route} />
+    </div>
+  </article>;
+}
+
+function RouteResults({ result, heading, onChange, onEdit, onSave, onInteract, status, busy, guest }) {
   return <section className="quiz-panel" aria-labelledby="result-title">
     <h1 id="result-title" ref={heading} tabIndex={-1}>Сравни маршруты</h1>
-    <p className="muted">Сравни условия и нагрузку. Можно добавить несколько маршрутов в свой план и выполнять шаги параллельно.</p>
+    <p className="muted">Открой стратегии, чтобы сравнить шаги и выбрать подходящий маршрут.</p>
+    {guest && <p className="save-status muted">Временный план доступен 24 часа после анкеты. Сохрани результаты в аккаунте, чтобы вернуться к ним позже.</p>}
     <fieldset className="quiz-fieldset route-fieldset" disabled={busy}>
-      <legend className="visually-hidden">Добавить маршруты в план</legend>
-      <div className="comparison-grid route-grid">
-        {result.routes.map(route => <article key={route.id} className="strategy-card">
-          <h2>{route.title}</h2>
-          <p className="muted">{route.summary}</p>
-          {(route.format || route.workload || route.cost || route.tradeoff) && <dl className="strategy-details">
-            {route.format && <div><dt>Формат поиска</dt><dd>{route.format}</dd></div>}
-            {route.workload && <div><dt>Нагрузка</dt><dd>{route.workload}</dd></div>}
-            {route.cost && <div><dt>Твой бюджет</dt><dd>{route.cost}</dd></div>}
-            {route.tradeoff && <div><dt>Что учесть</dt><dd>{route.tradeoff}</dd></div>}
-          </dl>}
-          {route.sources?.length > 0 && <ul className="source-list">
-            {route.sources.map(source => <li key={source.url}>
-              <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
-            </li>)}
-          </ul>}
-          <label className="answer strategy-selection">
-            <input type="checkbox" checked={result.selected.includes(route.id)} onChange={event => {
-              const selected = event.target.checked
-                ? [...result.selected, route.id] : result.selected.filter(id => id !== route.id);
-              changeResult({ selected });
-            }} aria-label={`Добавить в план: ${route.title}`} />
-            <span>{result.selected.includes(route.id) ? 'В моём плане' : 'Добавить в план'}</span>
-          </label>
-        </article>)}
-      </div>
+      <legend className="visually-hidden">Маршруты и шаги</legend>
+      {result.routes.map((route, index) => <StrategyCard key={route.id} route={route}
+        recommended={index === 0} selected={result.selected === route.id} onSelect={() => {
+          onInteract();
+          onChange({ ...result, selected: route.id });
+        }} />)}
     </fieldset>
-    {selectedRoutes.length > 0 && <section className="route-plan" aria-labelledby="plan-title">
-      <h2 id="plan-title">Мой план</h2>
-      {selectedRoutes.map(route => {
-        const completed = result.progress[route.id] ?? [];
-        return <section className="planned-route" key={route.id} aria-labelledby={`route-${route.id}`}>
-          <h3 id={`route-${route.id}`}>{route.title}</h3>
-          <p className="muted" role="status">Выполнено {completed.length} из {route.steps.length}</p>
-          <ol className="route-steps">
-            {route.steps.map((item, index) => <li key={index}>
-              <label className="answer route-task">
-                <input type="checkbox" checked={completed.includes(index)} disabled={busy} onChange={event => {
-                  const next = event.target.checked ? [...completed, index].sort((a, b) => a - b) : completed.filter(value => value !== index);
-                  changeResult({ progress: { ...result.progress, [route.id]: next } });
-                }} />
-                <span><strong>{item.title}</strong><small>{item.description}</small></span>
-              </label>
-            </li>)}
-          </ol>
-        </section>;
-      })}
-    </section>}
     <div className="quiz-actions result-actions">
       <button className="button button-outline" type="button" disabled={busy} onClick={onEdit}>Изменить ответы</button>
-      {selectedRoutes.length > 0 && <button className="button button-primary" type="button" disabled={busy} onClick={() => onSave({
-        answers: result.answers,
-        plan: {
-          routes: result.routes,
-          progress_by_route: Object.fromEntries(selectedRoutes.map(route => [route.id, result.progress[route.id] ?? []])),
-        },
-      })}>{busy ? 'Сохраняем…' : 'Сохранить план'}</button>}
+      <button className="button button-primary" type="button" disabled={busy || !result.selected} onClick={() => onSave(onboardingSelection(result))}>
+        {busy ? 'Сохраняем…' : 'Сохранить результаты'}
+      </button>
     </div>
     {status && <p className="save-status" role="status">{status}</p>}
     <CareerAssistant />
   </section>;
 }
 
-function updatePlan(answers, routes, previous) {
-  const selected = (previous?.selected ?? []).filter(id => routes.some(route => route.id === id));
-  const progress = Object.fromEntries(selected.map(id => {
-    const previousSteps = previous.routes.find(route => route.id === id).steps;
-    const steps = routes.find(route => route.id === id).steps;
-    const completed = (previous.progress[id] ?? []).flatMap(index => {
-      const match = steps.findIndex(step => step.title === previousSteps[index].title && step.description === previousSteps[index].description);
+function updatePlan(answers, routes, previous, onboardingId) {
+  const route = routes.find(item => item.id === previous?.selected);
+  const selected = route?.id ?? null;
+  const progress = {};
+  if (route) {
+    const previousSteps = previous.routes.find(item => item.id === selected).steps;
+    progress[selected] = (previous.progress[selected] ?? []).flatMap(index => {
+      const match = route.steps.findIndex(step => step.title === previousSteps[index].title && step.description === previousSteps[index].description);
       return match === -1 ? [] : [match];
     });
-    return [id, completed];
-  }));
-  return { answers, routes, selected, progress };
+  }
+  return { answers, routes, selected, progress, onboardingId };
 }
 
-export default function Quiz({ account, onSave, onInteract, status, busy }) {
+export default function Quiz({ account, savedDraftId, onSave, onInteract, status, busy }) {
   const [form, setForm] = useState({});
   const [step, setStep] = useState(0);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [restoring, setRestoring] = useState(true);
+  const [draftError, setDraftError] = useState('');
   const [error, setError] = useState('');
   const heading = useRef(null);
   const touched = useRef(false);
   const shouldFocus = useRef(false);
   const previousResult = useRef(null);
 
+  const progressWrites = useRef(Promise.resolve());
+
   useEffect(() => {
-    if (!account?.plan || touched.current) return;
-    const { routes, progress_by_route, selected_route_id, completed_steps } = account.plan;
-    const progress = progress_by_route ?? (selected_route_id ? { [selected_route_id]: completed_steps } : {});
+    let active = true;
+    api('/onboarding').then(({ onboarding }) => {
+      if (!active || touched.current || !onboarding) return;
+      setForm(fromQuestionnaire(onboarding.answers));
+      setResult(restorePlan(onboarding.answers, onboarding.plan, onboarding.id));
+    }).catch(failure => {
+      if (active && !touched.current) setError(failure.message);
+    }).finally(() => {
+      if (active) setRestoring(false);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (restoring || !account?.plan || touched.current || result?.onboardingId) return;
     setForm(fromQuestionnaire(account.answers));
-    setResult({ answers: account.answers, routes, selected: Object.keys(progress), progress });
-  }, [account]);
+    setResult(restorePlan(account.answers, account.plan));
+  }, [account, restoring, result?.onboardingId]);
+
+  function changeResult(next) {
+    touched.current = true;
+    setResult(next);
+    setDraftError('');
+    if (!next.onboardingId) return;
+    const selection = onboardingSelection(next);
+    const queued = progressWrites.current.then(() => api('/onboarding', 'PATCH', selection));
+    progressWrites.current = queued.catch(failure => {
+      if (failure.status !== 410) setDraftError('Не удалось сохранить выбор стратегии во временном плане.');
+    });
+  }
 
   useEffect(() => {
     if (!shouldFocus.current) return;
@@ -294,9 +365,11 @@ export default function Quiz({ account, onSave, onInteract, status, busy }) {
     setError('');
     try {
       const answers = toQuestionnaire(form);
-      const { routes } = await api('/routes', 'POST', answers);
+      const { routes, onboarding_id } = await api('/routes', 'POST', answers);
       shouldFocus.current = true;
-      setResult(updatePlan(answers, routes, previousResult.current));
+      const next = updatePlan(answers, routes, previousResult.current, onboarding_id);
+      if (next.selected) changeResult(next);
+      else setResult(next);
     } catch (failure) {
       setError(failure.message);
     } finally {
@@ -308,12 +381,17 @@ export default function Quiz({ account, onSave, onInteract, status, busy }) {
     ? ['С чего ты начинаешь?', 'Укажи опыт и дату, если уже есть дедлайн.']
     : ['Что тебе было бы интересно попробовать?', 'Расскажи о своём опыте и выбери одну карточку в каждой паре.']);
 
+  const activeResult = result?.onboardingId === savedDraftId ? { ...result, onboardingId: null } : result;
+
   return <main className={result ? 'shell quiz-page results-page' : `shell quiz-page step-${step + 1}`}>
     <a className="back-link" href="/">На главную</a>
-    {result ? <RouteResults result={result} heading={heading} onChange={setResult} onSave={onSave} status={status} busy={busy} onInteract={onInteract} onEdit={() => {
+    {restoring ? <p className="muted save-status" role="status">Загружаем анкету…</p> : activeResult ? <RouteResults
+      result={activeResult} heading={heading} onChange={changeResult} onSave={onSave} status={status || draftError}
+      busy={busy} guest={!account} onInteract={onInteract} onEdit={() => {
       touched.current = true;
       shouldFocus.current = true;
       onInteract();
+      setDraftError('');
       previousResult.current = result;
       setStep(0);
       setResult(null);
