@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Quiz from './Quiz.jsx';
 import { api } from './api.js';
@@ -7,6 +7,15 @@ import { policyLinks } from './policy-links.js';
 import './style.css';
 
 const PolicyDocument = lazy(() => import('./PolicyDocument.jsx'));
+const Admin = lazy(() => import('./Admin.jsx'));
+const adminRoutes = new Set(['/admin', '/admin/catalog', '/admin/users', '/admin/metrics']);
+
+function NotFound() {
+  return <main className="shell not-found">
+    <h1>404 — Страница не найдена</h1>
+    <a className="button button-primary" href="/">На главную</a>
+  </main>;
+}
 
 function Brand() {
   return <a className="brand" href="/" aria-label="Т-Будущее — главная"><img className="brand-icon" src={logo} width="34" height="34" alt="" />Т-Будущее</a>;
@@ -100,10 +109,12 @@ function AccountDialog({ dialogRef, account, onLogin, onLogout, signup, setSignu
       <h2 id="auth-title">Твой аккаунт</h2>
       <p className="muted account-email">{account.email}</p>
       <a className="button button-primary full-width" href="/anketa">Открыть анкету</a>
+      {account.role === 'admin' && <a className="button button-outline full-width auth-admin-link"
+        href="/#/admin" onClick={() => dialogRef.current.close()}>Открыть админку</a>}
       <button className="text-button auth-switch" onClick={logout} disabled={busy} type="button">Выйти из аккаунта</button>
     </> : <>
       <h2 id="auth-title">{signup ? 'Создать аккаунт' : 'Вход в Т-Будущее'}</h2>
-      <p className="muted">Сохрани план, чтобы вернуться к нему позже.</p>
+      {pendingProfile.current && <p className="muted">Войди или зарегистрируйся, чтобы сохранить план.</p>}
       <form onSubmit={submit}>
         <label>Электронная почта<input type="email" name="email" autoComplete="email" maxLength={254} placeholder="name@example.ru" required /></label>
         <label>Пароль<input type="password" name="password" autoComplete={signup ? 'new-password' : 'current-password'} minLength={signup ? 10 : undefined} maxLength={128} placeholder={signup ? 'Не меньше 10 символов' : undefined} required /></label>
@@ -121,6 +132,8 @@ function AccountDialog({ dialogRef, account, onLogin, onLogout, signup, setSignu
 
 function App() {
   const [account, setAccount] = useState(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const [hash, setHash] = useState(location.hash);
   const [signup, setSignup] = useState(false);
   const [savedDraftId, setSavedDraftId] = useState(null);
   const [status, setStatus] = useState('');
@@ -131,18 +144,59 @@ function App() {
   const accountChanged = useRef(false);
   const path = location.pathname.replace(/\/$/, '') || '/';
   const quizPage = path === '/anketa';
+  const adminPath = hash.slice(1).replace(/\/$/, '');
+  const adminPage = path === '/' && (adminPath === '/admin' || adminPath.startsWith('/admin/'));
   const policyTitle = Object.hasOwn(policyLinks, path) ? policyLinks[path] : null;
+  const unknownHashRoute = path === '/' && hash.startsWith('#/') && adminPath !== '' && !adminPage;
+  const notFound = unknownHashRoute || (path !== '/' && !quizPage && !policyTitle) ||
+    (adminPage && (!adminRoutes.has(adminPath) || (!sessionLoading && account?.role !== 'admin')));
 
   useEffect(() => {
-    api('/session').then(session => {
-      if (!accountChanged.current) setAccount(session.account);
-    }).catch(() => {});
+    let active = true;
+    function refresh() {
+      api('/session').then(session => {
+        if (active && !accountChanged.current) setAccount(session.account);
+      }).catch(() => {}).finally(() => {
+        if (active) setSessionLoading(false);
+      });
+    }
+    refresh();
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (policyTitle) document.title = policyTitle + ' — Т-Будущее';
-    if (quizPage) document.title = 'Подобрать маршрут — Т-Будущее';
-  }, [policyTitle, quizPage]);
+    function updateHash() { setHash(location.hash); }
+    window.addEventListener('hashchange', updateHash);
+    return () => window.removeEventListener('hashchange', updateHash);
+  }, []);
+
+  useEffect(() => {
+    if (!account?.email) return;
+    let active = true;
+    function refreshRole() {
+      api('/session').then(({ account: current }) => {
+        if (active) setAccount(previous => {
+          if (previous?.email !== account.email) return previous;
+          if (!current) return null;
+          return previous.role === current.role ? previous : { ...previous, role: current.role };
+        });
+      }).catch(() => {});
+    }
+    const timer = setInterval(refreshRole, 30000);
+    window.addEventListener('focus', refreshRole);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener('focus', refreshRole);
+    };
+  }, [account?.email]);
+
+  useEffect(() => {
+    document.title = notFound ? 'Страница не найдена — Т-Будущее'
+      : adminPage ? 'Админка — Т-Будущее'
+      : policyTitle ? policyTitle + ' — Т-Будущее'
+      : quizPage ? 'Подобрать маршрут — Т-Будущее' : 'Т-Будущее — навигатор в ИТ';
+  }, [notFound, adminPage, policyTitle, quizPage]);
 
   async function save(profile) {
     setBusy(true);
@@ -170,6 +224,16 @@ function App() {
     }
   }
 
+  const disableAdmin = useCallback(status => {
+    setAccount(current => status === 401 ? null : current && { ...current, role: 'user' });
+  }, []);
+
+  function openLogin() {
+    pendingProfile.current = null;
+    setSignup(false);
+    dialog.current.showModal();
+  }
+
   function logout() {
     accountChanged.current = true;
     setAccount(null);
@@ -182,12 +246,18 @@ function App() {
     <header className="site-header">
       <div className="shell header-inner">
         <Brand />
-        <button className="button button-outline" type="button" disabled={busy} onClick={() => { pendingProfile.current = null; setSignup(false); dialog.current.showModal(); }}>
-          {account ? 'Аккаунт' : 'Войти'}
-        </button>
+        <div className="header-actions">
+          {account?.role === 'admin' && <a className="button button-outline" href="/#/admin" aria-current={adminPage ? 'page' : undefined}>Админка</a>}
+          <button className="button button-outline" type="button" disabled={busy} onClick={() => openLogin()}>
+            {account ? 'Аккаунт' : 'Войти'}
+          </button>
+        </div>
       </div>
     </header>
-    {quizPage ? <Quiz key={quizKey} account={account} savedDraftId={savedDraftId} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
+    {notFound ? <NotFound /> : adminPage && sessionLoading ? <main className="shell admin-page" role="status">Проверяем сессию…</main>
+      : adminPage ? <Suspense fallback={<main className="shell admin-page" aria-busy="true">Загружаем админку…</main>}>
+      <Admin path={adminPath} account={account} onDenied={disableAdmin} />
+    </Suspense> : quizPage ? <Quiz key={quizKey} account={account} savedDraftId={savedDraftId} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
       if (account) save(profile);
       else {
         pendingProfile.current = profile;

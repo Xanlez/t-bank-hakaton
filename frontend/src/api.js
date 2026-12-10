@@ -1,8 +1,9 @@
-export async function api(path, method = 'GET', body) {
+export async function api(path, method = 'GET', body, { signal } = {}) {
   let response;
   try {
     response = await fetch('/api' + path, {
       method,
+      signal,
       headers: { 'Content-Type': 'application/json', 'X-Marshrut-Request': '1' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });

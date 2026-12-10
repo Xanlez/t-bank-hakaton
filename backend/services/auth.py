@@ -75,9 +75,10 @@ def auth_limit_exceeded(db: Session, host: str, email: str) -> bool:
     return exceeded
 
 
-def account_response(email: str, profile: UserOnboarding | None):
+def account_response(account: Account, profile: UserOnboarding | None):
     return {"account": {
-        "email": email,
+        "email": account.email,
+        "role": account.role,
         "answers": profile.answers if profile else None,
         "plan": profile.route_plan if profile else None,
     }}
