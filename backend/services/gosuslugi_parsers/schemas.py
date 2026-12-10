@@ -2,15 +2,11 @@
 
 from __future__ import annotations
 
-from .config import DB_SCHEMA, SPO_DB_SCHEMA
+from sqlalchemy import Engine, func, inspect, select
+from sqlalchemy.schema import CreateSchema
 
-VUZ_VIEW_NAMES = (
-    "v_organizations",
-    "v_count_by_region",
-    "v_programs",
-    "v_organization_specialties",
-    "v_specialty_prices",
-)
+from ...db.models.gosuslugi import spo, vuz
+from .config import ADVISORY_LOCK_KEY, DB_SCHEMA, SPO_ADVISORY_LOCK_KEY, SPO_DB_SCHEMA
 
 VUZ_VIEWS = (
     f"""
@@ -223,3 +219,44 @@ GROUP BY level
 ORDER BY places DESC
 """,
 )
+
+
+def _rename_legacy_program_columns(conn) -> None:
+    """Переименовывает рабочие имена флагов в прежних выгрузках схемы."""
+    legacy = {
+        "in_demand": "data_science",
+        "top_in_demand": "top_data_science",
+        "top_in_demand_star": "top_data_science_star",
+    }
+    schema = inspect(conn)
+    existing = {column["name"] for column in schema.get_columns("programs", schema=DB_SCHEMA)}
+    view_columns = (
+        {column["name"] for column in schema.get_columns("v_programs", schema=DB_SCHEMA)}
+        if "v_programs" in schema.get_view_names(schema=DB_SCHEMA) else set()
+    )
+    for old, new in legacy.items():
+        if old in existing and new not in existing:
+            conn.exec_driver_sql(
+                f"ALTER TABLE {DB_SCHEMA}.programs RENAME COLUMN {old} TO {new}"
+            )
+        if old in view_columns and new not in view_columns:
+            conn.exec_driver_sql(f"ALTER VIEW {DB_SCHEMA}.v_programs RENAME COLUMN {old} TO {new}")
+
+
+def prepare_vuz_schema(engine: Engine) -> None:
+    with engine.begin() as conn:
+        conn.execute(select(func.pg_advisory_xact_lock(ADVISORY_LOCK_KEY)))
+        conn.execute(CreateSchema(DB_SCHEMA, if_not_exists=True))
+        vuz.Base.metadata.create_all(conn)
+        _rename_legacy_program_columns(conn)
+        for view in VUZ_VIEWS:
+            conn.exec_driver_sql(view)
+
+
+def prepare_spo_schema(engine: Engine) -> None:
+    with engine.begin() as conn:
+        conn.execute(select(func.pg_advisory_xact_lock(SPO_ADVISORY_LOCK_KEY)))
+        conn.execute(CreateSchema(SPO_DB_SCHEMA, if_not_exists=True))
+        spo.Base.metadata.create_all(conn)
+        for view in SPO_VIEWS:
+            conn.exec_driver_sql(view)

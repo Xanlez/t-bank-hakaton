@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Quiz from './Quiz.jsx';
+import AccountDialog from './AccountDialog.jsx';
 import { api } from './api.js';
 import logo from './tbank-shield.svg';
 import { policyLinks } from './policy-links.js';
@@ -61,75 +62,6 @@ function Landing() {
   </main>;
 }
 
-function AccountDialog({ dialogRef, account, onLogin, onLogout, signup, setSignup, pendingProfile }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  async function submit(event) {
-    event.preventDefault();
-    const credentials = Object.fromEntries(new FormData(event.currentTarget));
-    setBusy(true);
-    setError('');
-    try {
-      const onboarding = pendingProfile.current;
-      if (onboarding) credentials.onboarding = onboarding;
-      const session = await api(signup ? '/register' : '/login', 'POST', credentials);
-      dialogRef.current.close();
-      onLogin(session, onboarding);
-    } catch (failure) {
-      setError(failure.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function logout() {
-    setBusy(true);
-    setError('');
-    try {
-      await api('/logout', 'POST');
-      dialogRef.current.close();
-      onLogout();
-    } catch (failure) {
-      setError(failure.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return <dialog className="auth-dialog" ref={dialogRef} aria-labelledby="auth-title" onCancel={event => {
-    if (busy) event.preventDefault();
-  }} onClose={() => {
-    setSignup(false);
-    setError('');
-    dialogRef.current.querySelector('form')?.reset();
-  }}>
-    <button className="close-button" onClick={() => dialogRef.current.close()} type="button" disabled={busy} aria-label="Закрыть">×</button>
-    {account ? <>
-      <h2 id="auth-title">Твой аккаунт</h2>
-      <p className="muted account-email">{account.email}</p>
-      <a className="button button-primary full-width" href="/anketa">Открыть анкету</a>
-      {account.role === 'admin' && <a className="button button-outline full-width auth-admin-link"
-        href="/#/admin" onClick={() => dialogRef.current.close()}>Открыть админку</a>}
-      <button className="text-button auth-switch" onClick={logout} disabled={busy} type="button">Выйти из аккаунта</button>
-    </> : <>
-      <h2 id="auth-title">{signup ? 'Создать аккаунт' : 'Вход в Т-Будущее'}</h2>
-      {pendingProfile.current && <p className="muted">Войди или зарегистрируйся, чтобы сохранить план.</p>}
-      <form onSubmit={submit}>
-        <label>Электронная почта<input type="email" name="email" autoComplete="email" maxLength={254} placeholder="name@example.ru" required /></label>
-        <label>Пароль<input type="password" name="password" autoComplete={signup ? 'new-password' : 'current-password'} minLength={signup ? 10 : undefined} maxLength={128} placeholder={signup ? 'Не меньше 10 символов' : undefined} required /></label>
-        {signup && <p className="form-policy-links">
-          <a href="/privacy" target="_blank" rel="noopener">Политика обработки персональных данных</a>
-        </p>}
-        {error && <p className="field-error" role="alert">{error}</p>}
-        <button className="button button-primary full-width" type="submit" disabled={busy}>{signup ? 'Зарегистрироваться' : 'Войти'}</button>
-      </form>
-      <button className="text-button auth-switch" type="button" disabled={busy} onClick={() => { setSignup(!signup); setError(''); }}>{signup ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт'}</button>
-    </>}
-    {account && error && <p className="field-error" role="alert">{error}</p>}
-  </dialog>;
-}
-
 function App() {
   const [account, setAccount] = useState(null);
   const [sessionLoading, setSessionLoading] = useState(true);
@@ -138,10 +70,17 @@ function App() {
   const [savedDraftId, setSavedDraftId] = useState(null);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
-  const [quizKey, setQuizKey] = useState(0);
+  const [quizScope, setQuizScope] = useState({ email: null, version: 0 });
   const dialog = useRef(null);
   const pendingProfile = useRef(null);
   const accountChanged = useRef(false);
+  const accountEmail = account?.email ?? null;
+  if (quizScope.email !== accountEmail) {
+    setQuizScope({
+      email: accountEmail,
+      version: quizScope.version + (quizScope.email ? 1 : 0),
+    });
+  }
   const path = location.pathname.replace(/\/$/, '') || '/';
   const quizPage = path === '/anketa';
   const adminPath = hash.slice(1).replace(/\/$/, '');
@@ -177,7 +116,7 @@ function App() {
       api('/session').then(({ account: current }) => {
         if (active) setAccount(previous => {
           if (previous?.email !== account.email) return previous;
-          if (!current) return null;
+          if (!current || current.email !== previous.email) return current;
           return previous.role === current.role ? previous : { ...previous, role: current.role };
         });
       }).catch(() => {});
@@ -239,7 +178,6 @@ function App() {
     setAccount(null);
     setSavedDraftId(null);
     setStatus('');
-    setQuizKey(value => value + 1);
   }
 
   return <>
@@ -257,7 +195,7 @@ function App() {
     {notFound ? <NotFound /> : adminPage && sessionLoading ? <main className="shell admin-page" role="status">Проверяем сессию…</main>
       : adminPage ? <Suspense fallback={<main className="shell admin-page" aria-busy="true">Загружаем админку…</main>}>
       <Admin path={adminPath} account={account} onDenied={disableAdmin} />
-    </Suspense> : quizPage ? <Quiz key={quizKey} account={account} savedDraftId={savedDraftId} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
+    </Suspense> : quizPage ? <Quiz key={quizScope.version} account={account} savedDraftId={savedDraftId} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
       if (account) save(profile);
       else {
         pendingProfile.current = profile;

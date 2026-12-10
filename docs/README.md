@@ -4,6 +4,7 @@
 
 | Документ | О чём |
 | --- | --- |
+| [architecture.md](architecture.md) | Границы модулей, результаты аудита и следующие шаги |
 | [frontend.md](frontend.md) | Главная, анкета, экран сравнения, вход |
 | [backend-api.md](backend-api.md) | HTTP-эндпоинты, схемы запросов и ответов, примеры |
 | [auth-and-db.md](auth-and-db.md) | Аккаунты, сессии, лимит попыток, таблицы PostgreSQL |
@@ -20,8 +21,12 @@ flowchart LR
     user(["Пользователь"]) --> fe[Фронтенд<br/>React + Vite]
     fe -- "/api/*" --> api[FastAPI<br/>backend/api]
     api --> gen[Подбор маршрутов<br/>route_generation.py]
-    api --> auth["Авторизация и профили<br/>services/auth.py, profiles.py"]
+    api --> auth["Авторизация и анкеты<br/>services/auth.py, onboarding.py"]
     auth --> db[(PostgreSQL<br/>схема public)]
+    api --> jobs["Каталог и задания импорта"]
+    jobs --> db
+    worker["navigator_worker"] --> jobs
+    worker --> catalog[(PostgreSQL<br/>vuznavigator, sponavigator)]
     shared[shared/questions.json] --> fe
     shared --> api
 
@@ -34,7 +39,7 @@ flowchart LR
     end
 ```
 
-Сайт и парсер сейчас не связаны: `POST /api/routes` не читает схему `admissions` и не вызывает Hades.
+Админка запускает импорт Госуслуг через `navigator_worker`. Сборщики МГУ и СПбГУ и консультант Hades работают отдельно. Подбор маршрутов пока использует шаблоны.
 
 ## Статус модулей
 
@@ -45,4 +50,4 @@ flowchart LR
 | Подбор маршрутов | Заглушка на пяти шаблонах |
 | Парсер МГУ и СПбГУ | Работает отдельно от сайта |
 | Консультант Hades | Только CLI, модель в репозиторий не входит |
-| Деплой | Работает |
+| Деплой | Локальный и серверный Compose. Серверному приложению нужен доступ к PostgreSQL хоста. |

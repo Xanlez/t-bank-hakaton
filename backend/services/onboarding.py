@@ -5,12 +5,12 @@ from uuid import UUID
 
 from fastapi import HTTPException, Response
 from pydantic import ValidationError
-from sqlalchemy import delete, func, select
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..config import CONSENT_VERSION, ONBOARDING_COOKIE_NAME, ONBOARDING_SECONDS, SECURE_COOKIE
-from ..db.models import TemporaryOnboarding, UserOnboarding
+from ..db.crud import onboarding as records
+from ..db.models.onboarding import TemporaryOnboarding, UserOnboarding
 from ..schemas.routes import GenerationResult, OnboardingSelection, Questionnaire, SavedPlan
 
 
@@ -57,17 +57,14 @@ def create_draft(db: Session, previous_token: str | None, answers: Questionnaire
 def revoke_draft(db: Session, token: str | None) -> None:
     digest = token_digest(token)
     if digest:
-        db.execute(delete(TemporaryOnboarding).where(TemporaryOnboarding.token_hash == digest))
+        records.remove_draft(db, digest)
 
 
 def find_draft(db: Session, token: str | None, *, lock: bool = False) -> TemporaryOnboarding | None:
     digest = token_digest(token)
     if not digest:
         return None
-    query = select(TemporaryOnboarding).where(
-        TemporaryOnboarding.token_hash == digest, TemporaryOnboarding.expires_at > func.clock_timestamp(),
-    )
-    return db.scalar(query.with_for_update() if lock else query)
+    return records.active_draft(db, digest, lock=lock)
 
 
 def require_draft(draft: TemporaryOnboarding | None, expected_id: UUID | None) -> TemporaryOnboarding:
@@ -85,29 +82,13 @@ def plan_with_progress(plan: dict, selection: OnboardingSelection) -> dict:
 
 def claim_onboarding(db: Session, account_id: int, token: str | None, selection: OnboardingSelection) -> UserOnboarding:
     draft = require_draft(find_draft(db, token, lock=True), selection.onboarding_id)
-    statement = insert(UserOnboarding).values(
-        account_id=account_id,
-        answers=draft.answers,
-        route_plan=plan_with_progress(draft.route_plan, selection),
-        consent_version=draft.consent_version,
-        consent_recorded_at=draft.consent_recorded_at,
-    )
-    saved = db.scalars(statement.on_conflict_do_update(
-        index_elements=[UserOnboarding.account_id],
-        set_={
-            "answers": statement.excluded.answers,
-            "route_plan": statement.excluded.route_plan,
-            "consent_version": statement.excluded.consent_version,
-            "consent_recorded_at": statement.excluded.consent_recorded_at,
-            "updated_at": func.now(),
-        },
-    ).returning(UserOnboarding), execution_options={"populate_existing": True}).one()
+    saved = records.save_from_draft(db, account_id, draft, plan_with_progress(draft.route_plan, selection))
     db.delete(draft)
     return saved
 
 
 def save_account_progress(db: Session, account_id: int, selection: OnboardingSelection) -> UserOnboarding:
-    onboarding = db.scalar(select(UserOnboarding).where(UserOnboarding.account_id == account_id).with_for_update())
+    onboarding = records.saved_onboarding(db, account_id, lock=True)
     if onboarding is None or onboarding.route_plan is None:
         raise HTTPException(404, "Сначала пройди анкету.")
     onboarding.route_plan = plan_with_progress(onboarding.route_plan, selection)

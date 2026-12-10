@@ -1,54 +1,10 @@
 from __future__ import annotations
 
-from sqlalchemy import (
-    BigInteger,
-    Boolean,
-    Column,
-    Float,
-    ForeignKey,
-    Identity,
-    Index,
-    Integer,
-    MetaData,
-    Table,
-    Text,
-    UniqueConstraint,
-)
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy import BigInteger, Boolean, Column, Float, ForeignKey, Identity, Index, Integer, Table, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .config import SPO_DB_SCHEMA
-
-
-class Base(DeclarativeBase):
-    metadata = MetaData(schema=SPO_DB_SCHEMA)
-
-
-class Meta(Base):
-    __tablename__ = "meta"
-
-    key: Mapped[str] = mapped_column(Text, primary_key=True)
-    value: Mapped[str] = mapped_column(Text)
-
-
-class Region(Base):
-    __tablename__ = "regions"
-
-    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
-    name: Mapped[str] = mapped_column(Text, unique=True)
-
-
-class City(Base):
-    __tablename__ = "cities"
-    __table_args__ = (
-        UniqueConstraint("name", "region_id", name="spo_cities_name_region_key"),
-        Index("idx_spo_cities_region", "region_id"),
-    )
-
-    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
-    name: Mapped[str] = mapped_column(Text)
-    region_id: Mapped[int] = mapped_column(BigInteger, ForeignKey(f"{SPO_DB_SCHEMA}.regions.id"))
-
-    region: Mapped[Region] = relationship()
+from .. import SPO_SCHEMA
+from .base import Base
 
 
 class EducationLevel(Base):
@@ -98,38 +54,6 @@ class Specialty(Base):
     okso_id: Mapped[int | None] = mapped_column(Integer)
 
 
-class Organization(Base):
-    __tablename__ = "organizations"
-    __table_args__ = (
-        Index("idx_spo_org_city", "city_id"),
-        Index("idx_spo_org_region", "region_id"),
-    )
-
-    okpo: Mapped[str] = mapped_column(Text, primary_key=True)
-    gos_id: Mapped[int | None] = mapped_column(BigInteger, unique=True)
-    oktmo: Mapped[str | None] = mapped_column(Text)
-    ogrn: Mapped[str | None] = mapped_column(Text)
-    short_title: Mapped[str] = mapped_column(Text)
-    full_title: Mapped[str | None] = mapped_column(Text)
-    city_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey(f"{SPO_DB_SCHEMA}.cities.id"))
-    region_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey(f"{SPO_DB_SCHEMA}.regions.id"))
-    phone: Mapped[str | None] = mapped_column(Text)
-    address: Mapped[str | None] = mapped_column(Text)
-    address_normalized: Mapped[str | None] = mapped_column(Text)
-    hostel_provided: Mapped[bool | None] = mapped_column(Boolean)
-    hostel_capacity: Mapped[int | None] = mapped_column(Integer)
-    has_budget_places: Mapped[bool | None] = mapped_column(Boolean)
-    filial: Mapped[bool | None] = mapped_column(Boolean)
-    visually_impaired: Mapped[bool | None] = mapped_column(Boolean)
-    blind_accessible: Mapped[bool | None] = mapped_column(Boolean)
-    hearing_accessible: Mapped[bool | None] = mapped_column(Boolean)
-    speech_accessible: Mapped[bool | None] = mapped_column(Boolean)
-    mobility_accessible: Mapped[bool | None] = mapped_column(Boolean)
-
-    city: Mapped[City | None] = relationship()
-    region: Mapped[Region | None] = relationship()
-
-
 class Program(Base):
     __tablename__ = "programs"
     __table_args__ = (
@@ -143,23 +67,23 @@ class Program(Base):
 
     id: Mapped[str] = mapped_column(Text, primary_key=True)
     organization_id: Mapped[str] = mapped_column(
-        Text, ForeignKey(f"{SPO_DB_SCHEMA}.organizations.okpo", ondelete="CASCADE")
+        Text, ForeignKey(f"{SPO_SCHEMA}.organizations.okpo", ondelete="CASCADE")
     )
-    specialty_id: Mapped[int] = mapped_column(BigInteger, ForeignKey(f"{SPO_DB_SCHEMA}.specialties.id"))
+    specialty_id: Mapped[int] = mapped_column(BigInteger, ForeignKey(f"{SPO_SCHEMA}.specialties.id"))
     level_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey(f"{SPO_DB_SCHEMA}.education_levels.id")
+        Integer, ForeignKey(f"{SPO_SCHEMA}.education_levels.id")
     )
     admission_base_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey(f"{SPO_DB_SCHEMA}.admission_bases.id")
+        Integer, ForeignKey(f"{SPO_SCHEMA}.admission_bases.id")
     )
     form_education_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey(f"{SPO_DB_SCHEMA}.form_education.id")
+        Integer, ForeignKey(f"{SPO_SCHEMA}.form_education.id")
     )
     form_payment_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey(f"{SPO_DB_SCHEMA}.form_payment.id")
+        Integer, ForeignKey(f"{SPO_SCHEMA}.form_payment.id")
     )
     budget_level_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey(f"{SPO_DB_SCHEMA}.budget_levels.id")
+        Integer, ForeignKey(f"{SPO_SCHEMA}.budget_levels.id")
     )
     number_places: Mapped[int | None] = mapped_column(Integer)
     term_study: Mapped[str | None] = mapped_column(Text)
@@ -195,11 +119,12 @@ program_subjects = Table(
     Column(
         "program_id",
         Text,
-        ForeignKey(f"{SPO_DB_SCHEMA}.programs.id", ondelete="CASCADE"),
+        ForeignKey(f"{SPO_SCHEMA}.programs.id", ondelete="CASCADE"),
         primary_key=True,
     ),
-    Column("subject_id", BigInteger, ForeignKey(f"{SPO_DB_SCHEMA}.subjects.id"), primary_key=True),
+    Column("subject_id", BigInteger, ForeignKey(f"{SPO_SCHEMA}.subjects.id"), primary_key=True),
 )
+
 
 program_qualifications = Table(
     "program_qualifications",
@@ -207,13 +132,13 @@ program_qualifications = Table(
     Column(
         "program_id",
         Text,
-        ForeignKey(f"{SPO_DB_SCHEMA}.programs.id", ondelete="CASCADE"),
+        ForeignKey(f"{SPO_SCHEMA}.programs.id", ondelete="CASCADE"),
         primary_key=True,
     ),
     Column(
         "qualification_id",
         BigInteger,
-        ForeignKey(f"{SPO_DB_SCHEMA}.qualifications.id"),
+        ForeignKey(f"{SPO_SCHEMA}.qualifications.id"),
         primary_key=True,
     ),
 )

@@ -6,16 +6,22 @@ FastAPI-приложение. Сборка в `backend/main.py`, маршрут�
 
 | Метод и путь | Назначение | Сессия | Код |
 | --- | --- | --- | --- |
-| `POST /api/routes` | Четыре маршрута по анкете | Не нужна | `api/routes.py:14-17` |
-| `PUT /api/profile` | Сохранить ответы, выбранные маршруты и прогресс | Нужна | `api/routes.py:20-25` |
+| `POST /api/routes` | Четыре маршрута и ID временного онбординга | Не нужна | `api/routes.py` |
+| `GET /api/onboarding`, `PATCH /api/onboarding` | Восстановить временный снимок или сохранить выбранную стратегию | Гостевая cookie | `api/routes.py` |
+| `PUT /api/profile` | Перенести временный снимок в аккаунт или изменить выбор | Нужна | `api/routes.py` |
 | `POST /api/register` | Создать аккаунт и открыть сессию | — | `api/auth.py:34-43` |
 | `POST /api/login` | Открыть сессию | — | `api/auth.py:46-53` |
 | `POST /api/logout` | Закрыть сессию | — | `api/auth.py:56-61` |
 | `GET /api/session` | Текущий аккаунт и сохранённый план | Необязательна | `api/auth.py:27-31` |
-| `GET /health` | Проверка соединения с PostgreSQL | — | `main.py:43-46` |
+| `GET /api/admin/catalog/{kind}`, `POST /api/admin/catalog/{kind}` | Каталог с фильтрами и добавление ручной записи | Администратор | `api/admin.py` |
+| `GET /api/admin/imports/{kind}`, `POST /api/admin/imports/{kind}` | История и постановка импорта в очередь. Тип `vuz` принимает `campaign_year` в теле запроса. Для `spo` год не указывается. | Администратор | `api/admin.py` |
+| `GET /api/admin/users`, `PUT /api/admin/users/role` | Поиск пользователей и назначение ролей | Администратор | `api/admin.py` |
+| `GET /health` | Проверка соединения с PostgreSQL | — | `main.py` |
 | `GET /`, `/anketa`, `/privacy`, `/consent`, `/cookies` | Отдают собранный фронтенд | — | `api/pages.py` |
 
-Все `POST` и `PUT` требуют заголовок `X-Marshrut-Request: 1`, иначе ответ `403`. Ответы `/api/*` идут с `Cache-Control: no-store`.
+Записывающие запросы API требуют заголовок `X-Marshrut-Request: 1`, иначе сервер возвращает `403`. Ответы `/api/*` идут с `Cache-Control: no-store`.
+
+Если год запуска вузов опущен, применяется текущий год сервера. Повторный запуск за тот же год возвращает активное задание. Запрос за другой год во время активного импорта возвращает `409`. Ответ каталога содержит `campaign_year` опубликованного снимка, если год известен.
 
 ## Путь запроса на подбор
 
@@ -30,7 +36,7 @@ sequenceDiagram
     S-->>A: 422, если ответы не из справочника
     A->>G: RoutePreferences, анкета без согласий
     G-->>A: GenerationResult, ровно 4 маршрута
-    A-->>B: 200, четыре маршрута
+    A-->>B: 200, четыре маршрута, onboarding_id и гостевая cookie
 ```
 
 ## Схемы
@@ -44,7 +50,7 @@ sequenceDiagram
 | `Questionnaire` | Вся анкета | `schemas/routes.py:64-81` |
 | `Route`, `RouteStep`, `RouteSource` | Маршрут: до 12 шагов, до 5 источников | `schemas/routes.py:87-106` |
 | `GenerationResult` | Ровно четыре маршрута с разными `id` | `schemas/routes.py:109-116` |
-| `SavedPlan`, `QuizProfile` | План с прогрессом по маршрутам и тело `PUT /api/profile` | `schemas/routes.py:119-147` |
+| `SavedPlan`, `OnboardingSelection` | Сохранённый снимок маршрутов и выбор для `PUT /api/profile` | `schemas/routes.py` |
 
 ## Пример: `POST /api/routes`
 
@@ -87,22 +93,19 @@ sequenceDiagram
 
 ```json
 {
-  "answers": { "...": "та же анкета, что в POST /api/routes" },
-  "plan": {
-    "routes": [ "... четыре маршрута из ответа POST /api/routes ..." ],
-    "progress_by_route": {"admission": [0], "competition": []}
-  }
+    "onboarding_id": "1e4644cb-a624-44cb-b92f-1d3349550404",
+    "progress_by_route": {"admission": []}
 }
 ```
 
-Ключи `progress_by_route` означают выбранные маршруты, значения — индексы выполненных шагов.
+При переносе временного снимка передай `onboarding_id` из ответа подбора и его гостевую cookie. Для изменения выбора в сохранённом снимке передай `onboarding_id: null`. Запрос содержит одну выбранную стратегию. Массив индексов поддерживает сохранённый прогресс.
 
 ## Ответ с аккаунтом
 
 `/api/session`, `/api/register`, `/api/login` и `/api/profile` возвращают одну форму:
 
 ```json
-{"account": {"email": "name@example.ru", "answers": null, "plan": null}}
+{"account": {"email": "name@example.ru", "role": "user", "answers": null, "plan": null}}
 ```
 
 Без сессии `GET /api/session` возвращает `{"account": null}`.

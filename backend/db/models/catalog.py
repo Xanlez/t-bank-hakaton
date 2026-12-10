@@ -4,7 +4,10 @@ from uuid import UUID, uuid4
 from sqlalchemy import CheckConstraint, DateTime, Index, SmallInteger, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from .models import Base
+from .base import Base
+
+
+ACTIVE_IMPORT_PREDICATE = text("status IN ('queued', 'running')")
 
 
 class ManualOrganization(Base):
@@ -26,13 +29,14 @@ class CatalogImport(Base):
         CheckConstraint("kind IN ('vuz', 'spo')"),
         CheckConstraint("status IN ('queued', 'running', 'succeeded', 'warning', 'failed', 'interrupted')"),
         Index("one_active_catalog_import_per_kind", "kind", unique=True,
-              postgresql_where=text("status IN ('queued', 'running')")),
+              postgresql_where=ACTIVE_IMPORT_PREDICATE),
         Index("catalog_import_history", "kind", "created_at"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     kind: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, server_default="queued")
+    campaign_year: Mapped[int | None] = mapped_column(SmallInteger)
     requested_by: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

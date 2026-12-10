@@ -6,11 +6,13 @@ import os
 
 from fastapi import HTTPException
 from pydantic import ValidationError
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..db.models import Account, LoginSession
-from ..db.session import create_database_engine, prepare_database
+from ..db.crud.accounts import account_by_email, remove_account_sessions
+from ..db.models.accounts import Account
+from ..db.schema import prepare_database
+from ..db.session import create_database_engine
 from ..schemas.auth import Credentials
 from .auth import PASSWORDS, create_account
 
@@ -36,15 +38,12 @@ def bootstrap_admin(db: Session) -> None:
     sync_existing = os.getenv("ADMIN_BOOTSTRAP_SYNC_EXISTING", "").lower() == "true"
     if sync_existing:
         db.execute(select(func.pg_advisory_xact_lock(40351972)))
-    query = select(Account).where(Account.email == email)
-    if sync_existing:
-        query = query.with_for_update()
-    account = db.scalar(query)
+    account = account_by_email(db, email, lock=sync_existing)
     if account is not None:
         if sync_existing:
             if not PASSWORDS.verify(password, account.password_hash):
                 account.password_hash = PASSWORDS.hash(password)
-                db.execute(delete(LoginSession).where(LoginSession.account_id == account.id))
+                remove_account_sessions(db, account.id)
             account.role = "admin"
         elif account.role != "admin":
             logger.warning("Аккаунт с ADMIN_EMAIL уже существует. Назначь роль через admin_roles grant.")
@@ -61,7 +60,7 @@ def change_role(db: Session, email: str, role: str, *, actor_id: int | None = No
         actor_role = db.scalar(select(Account.role).where(Account.id == actor_id))
         if actor_role != "admin":
             raise HTTPException(403, "Требуются права администратора.")
-    account = db.scalar(select(Account).where(Account.email == email.strip().casefold()).execution_options(populate_existing=True))
+    account = account_by_email(db, email.strip().casefold())
     if account is None:
         raise HTTPException(404, "Аккаунт с такой почтой не найден.")
     if account.role == "admin" and role == "user":

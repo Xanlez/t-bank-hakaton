@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from ..config import COOKIE_NAME, ONBOARDING_COOKIE_NAME, SECURE_COOKIE, SESSION_SECONDS
-from ..db.models import Account
+from ..db.models.accounts import Account
 from ..db.session import DatabaseSession
 from ..schemas.auth import Credentials
 from ..schemas.routes import OnboardingSelection

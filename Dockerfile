@@ -36,7 +36,7 @@ FROM python:3.12-slim AS app
 WORKDIR /app
 ENV PATH="/opt/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY --from=dependencies /opt/venv /opt/venv
-COPY backend/__init__.py backend/config.py backend/main.py ./backend/
+COPY backend/*.py ./backend/
 COPY backend/api ./backend/api
 COPY backend/db ./backend/db
 COPY backend/schemas ./backend/schemas
@@ -53,7 +53,8 @@ ENV PATH="/opt/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY --from=dependencies /opt/venv /opt/venv
 COPY backend/__init__.py backend/config.py ./backend/
 COPY backend/db ./backend/db
-COPY backend/services/__init__.py backend/services/catalog_worker.py ./backend/services/
+COPY backend/schemas ./backend/schemas
+COPY backend/services/__init__.py backend/services/catalog_*.py ./backend/services/
 COPY backend/services/gosuslugi_parsers ./backend/services/gosuslugi_parsers
 USER 10001:10001
 CMD ["python", "-m", "backend.services.catalog_worker"]

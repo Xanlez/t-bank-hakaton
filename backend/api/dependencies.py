@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends, Header, HTTPException, Request
 
 from ..config import COOKIE_NAME
-from ..db.models import Account
+from ..db.models.accounts import Account
 from ..db.session import DatabaseSession
 from ..services.auth import account_for_token
 

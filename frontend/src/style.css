@@ -426,3 +426,5 @@ progress::-moz-progress-bar { background: var(--yellow); border-radius: 10px; }
   .header-inner .header-actions .button { padding-inline: 8px; font-size: 13px; }
 }
 .admin-progress { width: min(100%, 320px); accent-color: var(--yellow); }
+.admin-campaign-year { display: flex; align-items: center; gap: 8px; }
+.admin-campaign-year input { width: 88px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
