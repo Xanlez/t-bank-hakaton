@@ -9,6 +9,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from ..config import AUTH_WINDOW_SECONDS
+from .admin_models import CatalogImport
 from .models import AuthAttempt, Base, LoginSession, TemporaryOnboarding, UserOnboarding
 
 
@@ -30,6 +31,13 @@ def prepare_database(engine: Engine) -> None:
         if tables.has_table("profiles") and not tables.has_table(UserOnboarding.__tablename__):
             connection.exec_driver_sql("ALTER TABLE profiles RENAME TO user_onboardings")
         Base.metadata.create_all(connection)
+        connection.exec_driver_sql(
+            """ALTER TABLE accounts ADD COLUMN IF NOT EXISTS role text NOT NULL DEFAULT 'user'
+               CHECK (role IN ('user', 'admin'))"""
+        )
+        connection.exec_driver_sql(
+            f"ALTER TABLE {CatalogImport.__tablename__} ADD COLUMN IF NOT EXISTS progress_percent smallint"
+        )
 
         # The earliest schema did not store route snapshots or consent metadata.
         columns = {column["name"] for column in inspect(connection).get_columns(UserOnboarding.__tablename__)}

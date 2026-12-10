@@ -58,4 +58,4 @@ def save_profile(selection: OnboardingSelection, request: Request, response: Res
     else:
         saved = save_account_progress(db, account.id, selection)
     db.commit()
-    return account_response(account.email, saved)
+    return account_response(account, saved)

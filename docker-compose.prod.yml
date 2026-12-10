@@ -29,10 +29,28 @@ services:
       context: .
       target: parser
     env_file: .env
+    environment:
+      ADMIN_EMAIL: ""
+      ADMIN_PASSWORD: ""
     volumes:
       - parser_data:/var/lib/tfuture-parser
     networks:
       - app_net
+
+  navigator_worker:
+    build:
+      context: .
+      target: navigator-worker
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+    depends_on:
+      db_proxy:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - app_net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   caddy:
     image: caddy:2-alpine

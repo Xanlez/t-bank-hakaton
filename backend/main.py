@@ -11,9 +11,10 @@ from sqlalchemy.exc import OperationalError, SQLAlchemyError, TimeoutError as Po
 from sqlalchemy.orm import sessionmaker
 from starlette.concurrency import run_in_threadpool
 
-from .api import auth, pages, routes
+from .api import admin, auth, pages, routes
 from .config import DIST
 from .db.session import DatabaseSession, create_database_engine, expired_onboardings, prepare_database
+from .services.admin_roles import bootstrap_admin
 
 
 logger = logging.getLogger(__name__)
@@ -39,6 +40,8 @@ async def lifespan(app: FastAPI):
     try:
         prepare_database(engine)
         app.state.session_factory = sessionmaker(bind=engine, expire_on_commit=False)
+        with app.state.session_factory.begin() as db:
+            bootstrap_admin(db)
         cleanup = asyncio.create_task(onboarding_cleanup(engine))
         try:
             yield
@@ -51,6 +54,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Т-Будущее", lifespan=lifespan)
+app.add_exception_handler(404, pages.not_found)
 
 
 @app.exception_handler(OperationalError)
@@ -88,6 +92,7 @@ def health(db: DatabaseSession):
 
 
 app.include_router(auth.router)
+app.include_router(admin.router)
 app.include_router(routes.router)
 app.include_router(pages.router)
 

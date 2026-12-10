@@ -864,7 +864,9 @@ def build_database(
         "orgs_with_programs": 0,
     }
 
-    for chunk in chunked(org_ids, org_chunk):
+    for offset, chunk in enumerate(chunked(org_ids, org_chunk)):
+        if offset:
+            print(f"Обработано вузов: {offset * org_chunk}/{len(org_ids)}", flush=True)
         programs_by_org: dict[int, list[dict]] = {}
         if with_programs:
             programs_by_org = fetch_programs_many(year, chunk, workers, program_page_size)  # type: ignore[assignment]
@@ -911,6 +913,7 @@ def build_database(
         counters["useful_links"] += useful_written
         counters["orgs_with_programs"] += sum(1 for value in programs_by_org.values() if value)
 
+    print(f"Обработано вузов: {len(org_ids)}/{len(org_ids)}", flush=True)
     with Session(engine) as session, session.begin():
         write_meta(session, meta)
         stats = {

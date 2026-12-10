@@ -8,6 +8,9 @@ services:
     environment:
       DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
       SESSION_COOKIE_SECURE: "false"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_BOOTSTRAP_SYNC_EXISTING: ${ADMIN_BOOTSTRAP_SYNC_EXISTING:-false}
     ports:
       - "127.0.0.1:${MARSHRUT_PORT:-8080}:80"
     depends_on:
@@ -20,6 +23,17 @@ services:
       retries: 10
       start_period: 10s
 
+  navigator_worker:
+    build:
+      context: .
+      target: navigator-worker
+    environment:
+      DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
   parser:
     profiles: [parser]
     build:
@@ -30,6 +44,8 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
+      ADMIN_EMAIL: ""
+      ADMIN_PASSWORD: ""
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
