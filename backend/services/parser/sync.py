@@ -44,7 +44,7 @@ def collect_sources(staging_dir: Path, skip_scrape: bool, errors: list[str]) -> 
     return sources
 
 
-def run_sync(skip_scrape: bool = False, force_kb: bool = False) -> str:
+def run_sync(skip_scrape: bool = False, force_kb: bool = False, with_crawler: bool = False) -> str:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     with pg_db.sync_lock():
         with pg_db.get_conn() as conn:
@@ -63,6 +63,9 @@ def run_sync(skip_scrape: bool = False, force_kb: bool = False) -> str:
                     if not skip_scrape:
                         for slug, path in sources.items():
                             copytree(path, DATA_DIR / slug, dirs_exist_ok=True)
+                    if with_crawler:
+                        from . import recursive_crawler
+                        recursive_crawler.run_for_universities(save_to_db=True)
                     if counts["has_changes"] or force_kb or not (KB_DIR / "universities_kb.json").is_file():
                         build_kb.build_kb()
         except Exception as error:
@@ -97,15 +100,16 @@ def main() -> None:
     parser.add_argument("--interval-hours", type=float, default=3, help="Интервал в часах, по умолчанию 3.")
     parser.add_argument("--skip-scrape", action="store_true", help="Импортировать готовые снимки без запросов к сайтам.")
     parser.add_argument("--force-kb", action="store_true", help="Пересобрать базу знаний даже без изменений в БД.")
+    parser.add_argument("--with-crawler", action="store_true", help="Дополнить разделы детерминированным рекурсивным краулером.")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     if not args.daemon:
-        raise SystemExit(0 if run_sync(args.skip_scrape, args.force_kb) == "success" else 1)
+        raise SystemExit(0 if run_sync(args.skip_scrape, args.force_kb, args.with_crawler) == "success" else 1)
 
     interval = max(60, int(args.interval_hours * 3600))
     while True:
-        run_sync(args.skip_scrape, args.force_kb)
+        run_sync(args.skip_scrape, args.force_kb, args.with_crawler)
         time.sleep(interval)
 
 
