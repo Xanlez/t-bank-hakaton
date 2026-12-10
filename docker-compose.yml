@@ -39,6 +39,9 @@ services:
       DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
       INTERNSHIPS_DATABASE_URL: postgresql://marshrut:marshrut-local@internships-db:5432/internships
       SESSION_COOKIE_SECURE: "false"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_BOOTSTRAP_SYNC_EXISTING: ${ADMIN_BOOTSTRAP_SYNC_EXISTING:-false}
     env_file:
       - path: .env
         required: false
@@ -61,9 +64,25 @@ services:
     profiles: [parser]
     command: ["-m", "backend.services.parser.bootstrap"]
 
+  navigator_worker:
+    build:
+      context: .
+      target: navigator-worker
+    environment:
+      DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
   parser:
     <<: *catalog-parser
     profiles: [parser]
+    environment:
+      DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
+      INTERNSHIPS_DATABASE_URL: postgresql://marshrut:marshrut-local@internships-db:5432/internships
+      ADMIN_EMAIL: ""
+      ADMIN_PASSWORD: ""
     extra_hosts:
       - "host.docker.internal:host-gateway"
 

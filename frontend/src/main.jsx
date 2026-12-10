@@ -1,6 +1,7 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Quiz from './Quiz.jsx';
+import AccountDialog from './AccountDialog.jsx';
 import CareerAssistant from './CareerAssistant.jsx';
 import { api } from './api.js';
 import logo from './tbank-shield.svg';
@@ -8,6 +9,15 @@ import { policyLinks } from './policy-links.js';
 import './style.css';
 
 const PolicyDocument = lazy(() => import('./PolicyDocument.jsx'));
+const Admin = lazy(() => import('./Admin.jsx'));
+const adminRoutes = new Set(['/admin', '/admin/catalog', '/admin/users', '/admin/metrics']);
+
+function NotFound() {
+  return <main className="shell not-found">
+    <h1>404 — Страница не найдена</h1>
+    <a className="button button-primary" href="/">На главную</a>
+  </main>;
+}
 
 function Brand() {
   return <a className="brand" href="/" aria-label="Т-Будущее — главная"><img className="brand-icon" src={logo} width="34" height="34" alt="" />Т-Будущее</a>;
@@ -53,99 +63,83 @@ function Landing() {
   </main>;
 }
 
-function AccountDialog({ dialogRef, account, onLogin, onLogout, signup, setSignup, pendingProfile }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  async function submit(event) {
-    event.preventDefault();
-    const credentials = Object.fromEntries(new FormData(event.currentTarget));
-    setBusy(true);
-    setError('');
-    try {
-      const onboarding = pendingProfile.current;
-      if (onboarding) credentials.onboarding = onboarding;
-      const session = await api(signup ? '/register' : '/login', 'POST', credentials);
-      dialogRef.current.close();
-      onLogin(session, onboarding);
-    } catch (failure) {
-      setError(failure.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function logout() {
-    setBusy(true);
-    setError('');
-    try {
-      await api('/logout', 'POST');
-      dialogRef.current.close();
-      onLogout();
-    } catch (failure) {
-      setError(failure.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return <dialog className="auth-dialog" ref={dialogRef} aria-labelledby="auth-title" onCancel={event => {
-    if (busy) event.preventDefault();
-  }} onClose={() => {
-    setSignup(false);
-    setError('');
-    dialogRef.current.querySelector('form')?.reset();
-  }}>
-    <button className="close-button" onClick={() => dialogRef.current.close()} type="button" disabled={busy} aria-label="Закрыть">×</button>
-    {account ? <>
-      <h2 id="auth-title">Твой аккаунт</h2>
-      <p className="muted account-email">{account.email}</p>
-      <a className="button button-primary full-width" href="/anketa">Открыть анкету</a>
-      <button className="text-button auth-switch" onClick={logout} disabled={busy} type="button">Выйти из аккаунта</button>
-    </> : <>
-      <h2 id="auth-title">{signup ? 'Создать аккаунт' : 'Вход в Т-Будущее'}</h2>
-      <p className="muted">Сохрани план, чтобы вернуться к нему позже.</p>
-      <form onSubmit={submit}>
-        <label>Электронная почта<input type="email" name="email" autoComplete="email" maxLength={254} placeholder="name@example.ru" required /></label>
-        <label>Пароль<input type="password" name="password" autoComplete={signup ? 'new-password' : 'current-password'} minLength={signup ? 10 : undefined} maxLength={128} placeholder={signup ? 'Не меньше 10 символов' : undefined} required /></label>
-        {signup && <p className="form-policy-links">
-          <a href="/privacy" target="_blank" rel="noopener">Политика обработки персональных данных</a>
-        </p>}
-        {error && <p className="field-error" role="alert">{error}</p>}
-        <button className="button button-primary full-width" type="submit" disabled={busy}>{signup ? 'Зарегистрироваться' : 'Войти'}</button>
-      </form>
-      <button className="text-button auth-switch" type="button" disabled={busy} onClick={() => { setSignup(!signup); setError(''); }}>{signup ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт'}</button>
-    </>}
-    {account && error && <p className="field-error" role="alert">{error}</p>}
-  </dialog>;
-}
-
 function App() {
   const [account, setAccount] = useState(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const [hash, setHash] = useState(location.hash);
   const [signup, setSignup] = useState(false);
   const [savedDraftId, setSavedDraftId] = useState(null);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
-  const [quizKey, setQuizKey] = useState(0);
+  const [quizScope, setQuizScope] = useState({ email: null, version: 0 });
   const dialog = useRef(null);
   const pendingProfile = useRef(null);
   const accountChanged = useRef(false);
+  const accountEmail = account?.email ?? null;
+  if (quizScope.email !== accountEmail) {
+    setQuizScope({
+      email: accountEmail,
+      version: quizScope.version + (quizScope.email ? 1 : 0),
+    });
+  }
   const path = location.pathname.replace(/\/$/, '') || '/';
   const quizPage = path === '/anketa';
   const assistantPage = path === '/assistant';
+  const adminPath = hash.slice(1).replace(/\/$/, '');
+  const adminPage = path === '/' && (adminPath === '/admin' || adminPath.startsWith('/admin/'));
   const policyTitle = Object.hasOwn(policyLinks, path) ? policyLinks[path] : null;
+  const unknownHashRoute = path === '/' && hash.startsWith('#/') && adminPath !== '' && !adminPage;
+  const notFound = unknownHashRoute || (path !== '/' && !quizPage && !assistantPage && !policyTitle) ||
+    (adminPage && (!adminRoutes.has(adminPath) || (!sessionLoading && account?.role !== 'admin')));
 
   useEffect(() => {
-    api('/session').then(session => {
-      if (!accountChanged.current) setAccount(session.account);
-    }).catch(() => {});
+    let active = true;
+    function refresh() {
+      api('/session').then(session => {
+        if (active && !accountChanged.current) setAccount(session.account);
+      }).catch(() => {}).finally(() => {
+        if (active) setSessionLoading(false);
+      });
+    }
+    refresh();
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (policyTitle) document.title = policyTitle + ' — Т-Будущее';
-    if (quizPage) document.title = 'Подобрать маршрут — Т-Будущее';
-    if (assistantPage) document.title = 'Вузы и стажировки — Т-Будущее';
-  }, [policyTitle, quizPage, assistantPage]);
+    function updateHash() { setHash(location.hash); }
+    window.addEventListener('hashchange', updateHash);
+    return () => window.removeEventListener('hashchange', updateHash);
+  }, []);
+
+  useEffect(() => {
+    if (!account?.email) return;
+    let active = true;
+    function refreshRole() {
+      api('/session').then(({ account: current }) => {
+        if (active) setAccount(previous => {
+          if (previous?.email !== account.email) return previous;
+          if (!current || current.email !== previous.email) return current;
+          return previous.role === current.role ? previous : { ...previous, role: current.role };
+        });
+      }).catch(() => {});
+    }
+    const timer = setInterval(refreshRole, 30000);
+    window.addEventListener('focus', refreshRole);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener('focus', refreshRole);
+    };
+  }, [account?.email]);
+
+  useEffect(() => {
+    document.title = notFound ? 'Страница не найдена — Т-Будущее'
+      : adminPage ? 'Админка — Т-Будущее'
+      : policyTitle ? policyTitle + ' — Т-Будущее'
+      : quizPage ? 'Подобрать маршрут — Т-Будущее'
+      : assistantPage ? 'Вузы и стажировки — Т-Будущее'
+      : 'Т-Будущее — навигатор в ИТ';
+  }, [notFound, adminPage, policyTitle, quizPage, assistantPage]);
 
   async function save(profile) {
     setBusy(true);
@@ -173,24 +167,39 @@ function App() {
     }
   }
 
+  const disableAdmin = useCallback(status => {
+    setAccount(current => status === 401 ? null : current && { ...current, role: 'user' });
+  }, []);
+
+  function openLogin() {
+    pendingProfile.current = null;
+    setSignup(false);
+    dialog.current.showModal();
+  }
+
   function logout() {
     accountChanged.current = true;
     setAccount(null);
     setSavedDraftId(null);
     setStatus('');
-    setQuizKey(value => value + 1);
   }
 
   return <>
     <header className="site-header">
       <div className="shell header-inner">
         <Brand />
-        <button className="button button-outline" type="button" disabled={busy} onClick={() => { pendingProfile.current = null; setSignup(false); dialog.current.showModal(); }}>
-          {account ? 'Аккаунт' : 'Войти'}
-        </button>
+        <div className="header-actions">
+          {account?.role === 'admin' && <a className="button button-outline" href="/#/admin" aria-current={adminPage ? 'page' : undefined}>Админка</a>}
+          <button className="button button-outline" type="button" disabled={busy} onClick={() => openLogin()}>
+            {account ? 'Аккаунт' : 'Войти'}
+          </button>
+        </div>
       </div>
     </header>
-    {quizPage ? <Quiz key={quizKey} account={account} savedDraftId={savedDraftId} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
+    {notFound ? <NotFound /> : adminPage && sessionLoading ? <main className="shell admin-page" role="status">Проверяем сессию…</main>
+      : adminPage ? <Suspense fallback={<main className="shell admin-page" aria-busy="true">Загружаем админку…</main>}>
+      <Admin path={adminPath} account={account} onDenied={disableAdmin} />
+    </Suspense> : quizPage ? <Quiz key={quizScope.version} account={account} savedDraftId={savedDraftId} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
       if (account) save(profile);
       else {
         pendingProfile.current = profile;

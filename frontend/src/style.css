@@ -346,6 +346,7 @@ progress::-moz-progress-bar { background: var(--yellow); border-radius: 10px; }
 }
 .text-button { border: 0; background: none; color: var(--accent); font-weight: 700; }
 .auth-switch { display: block; margin: 15px auto 0; padding: 6px; }
+.auth-admin-link, .auth-dialog h2 + form { margin-top: 12px; }
 .account-email { overflow-wrap: anywhere; }
 
 @media (max-width: 1000px) {
@@ -399,3 +400,48 @@ progress::-moz-progress-bar { background: var(--yellow); border-radius: 10px; }
 .recommendation-list a { text-decoration: underline; text-underline-offset: 3px; }
 .interview-panel .quiz-field + .quiz-field { margin-top: 16px; }
 .results-page .interview-panel h1 { margin-top: 18px; }
+
+.header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.admin-page { max-width: 1050px; min-height: 55vh; padding-block: 36px 64px; }
+.admin-page h1 { font-size: clamp(29px, 5vw, 46px); line-height: 1.12; }
+.admin-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.admin-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+.admin-card { padding: clamp(16px, 3vw, 26px); border: 1px solid var(--line); border-radius: 20px; }
+.admin-links a { font-size: 20px; font-weight: 700; }
+.admin-links a:hover { background: #fff9db; }
+.not-found { display: grid; align-content: center; justify-items: start; gap: 20px; padding-block: 48px; }
+.not-found h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.1; }
+.admin-form { display: grid; gap: 14px; margin-top: 20px; }
+.admin-form label, .admin-filters label { display: grid; gap: 5px; font-size: 14px; font-weight: 700; min-width: 0; }
+.admin-form input, .admin-filters input, .admin-filters select {
+  width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 9px; background: #fff; color: var(--text); font: inherit; font-size: 16px; font-weight: 400;
+}
+.admin-actions, .admin-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-tabs { margin-block: 18px 12px; }
+.admin-tabs button[aria-pressed="true"] { border-color: #b89822; background: #fff3b7; }
+.admin-status, .admin-dialog > form { margin-top: 12px; }
+.admin-filters {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); align-items: end;
+  gap: 12px; padding-block: 16px; margin: 12px 0 8px; border-block: 1px solid var(--line);
+}
+.admin-organizations, .admin-import-list { list-style: none; margin: 0; padding: 0; }
+.admin-organizations li, .admin-import-list li { padding-block: 12px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.admin-organizations li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.admin-organizations li p { margin-top: 4px; font-size: 14px; }
+.admin-source { flex: 0 0 auto; border-radius: 8px; padding: 5px 8px; background: #f0eff3; font-size: 12px; }
+.admin-website { font-size: 14px; text-decoration: underline; }
+.admin-pagination { margin-top: 16px; }
+.admin-dialog { width: min(620px, calc(100% - 32px)); }
+.admin-log { margin-top: 6px; white-space: pre-wrap; font-size: 14px; }
+@media (max-width: 540px) {
+  .admin-organizations li { flex-direction: column; gap: 6px; }
+}
+@media (max-width: 420px) {
+  .header-inner:has(.header-actions a) .brand { font-size: 15px; gap: 5px; }
+  .header-inner:has(.header-actions a) .brand-icon { width: 22px; height: auto; }
+  .header-inner .header-actions .button { padding-inline: 8px; font-size: 13px; }
+}
+.admin-progress { width: min(100%, 320px); accent-color: var(--yellow); }
+.admin-campaign-year { display: flex; align-items: center; gap: 8px; }
+.admin-campaign-year input { width: 88px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }

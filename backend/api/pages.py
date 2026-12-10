@@ -1,10 +1,24 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import FileResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ..config import DIST
 
 
 router = APIRouter(include_in_schema=False)
+
+
+async def not_found(request: Request, error: StarletteHTTPException):
+    accept = request.headers.get("accept", "*/*")
+    accepts_document = accept == "*/*" or "text/html" in accept
+    namespace = request.url.path.strip("/").split("/", 1)[0]
+    index = DIST / "index.html"
+    if (request.method in {"GET", "HEAD"} and accepts_document
+            and namespace not in {"api", "assets"}
+            and request.scope.get("endpoint") is None and index.is_file()):
+        return FileResponse(index, status_code=404, headers={"Cache-Control": "no-cache", "X-Robots-Tag": "noindex"})
+    return await http_exception_handler(request, error)
 
 
 @router.get("/route.webp")

@@ -1,56 +1,18 @@
-import asyncio
-import logging
-from contextlib import asynccontextmanager, suppress
-
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
-from sqlalchemy.exc import OperationalError, SQLAlchemyError, TimeoutError as PoolTimeout
-from sqlalchemy.orm import sessionmaker
-from starlette.concurrency import run_in_threadpool
+from sqlalchemy.exc import OperationalError, TimeoutError as PoolTimeout
 
-from .api import assistant, auth, internships, interview, pages, routes
+from .api import admin, assistant, auth, internships, interview, pages, routes
 from .config import DIST
-from .db.session import DatabaseSession, create_database_engine, expired_onboardings, prepare_database
-
-
-logger = logging.getLogger(__name__)
-
-
-def purge_expired_onboardings(engine):
-    with engine.begin() as connection:
-        connection.execute(expired_onboardings())
-
-
-async def onboarding_cleanup(engine):
-    while True:
-        await asyncio.sleep(60)
-        try:
-            await run_in_threadpool(purge_expired_onboardings, engine)
-        except SQLAlchemyError:
-            logger.warning("Не удалось удалить просроченные онбординги. Повторим через минуту.")
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    engine = create_database_engine()
-    try:
-        prepare_database(engine)
-        app.state.session_factory = sessionmaker(bind=engine, expire_on_commit=False)
-        cleanup = asyncio.create_task(onboarding_cleanup(engine))
-        try:
-            yield
-        finally:
-            cleanup.cancel()
-            with suppress(asyncio.CancelledError):
-                await cleanup
-    finally:
-        engine.dispose()
+from .db.session import DatabaseSession
+from .lifecycle import lifespan
 
 
 app = FastAPI(title="Т-Будущее", lifespan=lifespan)
+app.add_exception_handler(404, pages.not_found)
 
 
 @app.exception_handler(OperationalError)
@@ -88,6 +50,7 @@ def health(db: DatabaseSession):
 
 
 app.include_router(auth.router)
+app.include_router(admin.router)
 app.include_router(assistant.router)
 app.include_router(internships.router)
 app.include_router(interview.router)

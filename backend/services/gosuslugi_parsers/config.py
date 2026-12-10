@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 
 from ...config import ROOT
+from ...db.models.gosuslugi import SPO_SCHEMA as SPO_DB_SCHEMA
+from ...db.models.gosuslugi import VUZ_SCHEMA as DB_SCHEMA
 
 try:
     from dotenv import load_dotenv
@@ -30,10 +32,8 @@ else:
     load_dotenv(ROOT / ".env")
 
 
-DB_SCHEMA = "vuznavigator"
 ADVISORY_LOCK_KEY = 84730222
 
-SPO_DB_SCHEMA = "sponavigator"
 SPO_ADVISORY_LOCK_KEY = 84730223
 
 DATA_DIR = Path(os.environ.get("PARSER_DATA_DIR", ROOT / ".parser-data")) / "vuznavigator"

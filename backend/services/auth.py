@@ -4,12 +4,12 @@ from secrets import token_urlsafe
 from time import time
 
 from pwdlib import PasswordHash
-from sqlalchemy import delete, func, select
-from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session
 
 from ..config import AUTH_WINDOW_SECONDS, SESSION_SECONDS
-from ..db.models import Account, AuthAttempt, LoginSession, UserOnboarding
+from ..db.crud import accounts
+from ..db.models.accounts import Account
+from ..db.models.onboarding import UserOnboarding
 
 
 PASSWORDS = PasswordHash.recommended()
@@ -17,13 +17,11 @@ DUMMY_HASH = PASSWORDS.hash(token_urlsafe(32))
 
 
 def create_account(db: Session, email: str, password: str) -> Account | None:
-    statement = insert(Account).values(email=email, password_hash=PASSWORDS.hash(password))
-    statement = statement.on_conflict_do_nothing(index_elements=[Account.email]).returning(Account)
-    return db.scalars(statement).one_or_none()
+    return accounts.create_account(db, email, PASSWORDS.hash(password))
 
 
 def authenticate(db: Session, email: str, password: str) -> Account | None:
-    account = db.scalar(select(Account).options(joinedload(Account.onboarding)).where(Account.email == email))
+    account = accounts.account_by_email(db, email, with_onboarding=True)
     if PASSWORDS.verify(password, account.password_hash if account else DUMMY_HASH):
         return account
     return None
@@ -32,27 +30,21 @@ def authenticate(db: Session, email: str, password: str) -> Account | None:
 def account_for_token(db: Session, token: str | None) -> Account | None:
     if not token or len(token) != 43:
         return None
-    return db.scalar(
-        select(Account)
-        .join(LoginSession)
-        .options(joinedload(Account.onboarding))
-        .where(LoginSession.token_hash == sha256(token.encode()).digest(), LoginSession.expires_at > func.now())
-    )
+    return accounts.account_by_session(db, sha256(token.encode()).digest())
 
 
 def revoke_session(db: Session, token: str | None) -> None:
     if token:
-        db.execute(delete(LoginSession).where(LoginSession.token_hash == sha256(token.encode()).digest()))
+        accounts.remove_session(db, sha256(token.encode()).digest())
 
 
 def issue_session(db: Session, account: Account, previous_token: str | None) -> str:
     token = token_urlsafe(32)
     revoke_session(db, previous_token)
-    db.add(LoginSession(
-        token_hash=sha256(token.encode()).digest(),
-        account_id=account.id,
-        expires_at=datetime.now(timezone.utc) + timedelta(seconds=SESSION_SECONDS),
-    ))
+    accounts.add_session(
+        db, account.id, sha256(token.encode()).digest(),
+        datetime.now(timezone.utc) + timedelta(seconds=SESSION_SECONDS),
+    )
     return token
 
 
@@ -62,22 +54,18 @@ def auth_limit_exceeded(db: Session, host: str, email: str) -> bool:
 
     # Commit failed attempts as well, independently of the authentication result.
     with db.begin():
-        db.execute(delete(AuthAttempt).where(AuthAttempt.window_start < window - 1))
+        accounts.prune_login_attempts(db, window - 1)
         exceeded = False
         for key, maximum in limits:
-            statement = insert(AuthAttempt).values(bucket=sha256(key.encode()).digest(), window_start=window, attempts=1)
-            statement = statement.on_conflict_do_update(
-                index_elements=[AuthAttempt.bucket, AuthAttempt.window_start],
-                set_={"attempts": AuthAttempt.attempts + 1},
-            ).returning(AuthAttempt.attempts)
-            attempts = db.execute(statement).scalar_one()
+            attempts = accounts.record_login_attempt(db, sha256(key.encode()).digest(), window)
             exceeded = exceeded or attempts > maximum
     return exceeded
 
 
-def account_response(email: str, profile: UserOnboarding | None):
+def account_response(account: Account, profile: UserOnboarding | None):
     return {"account": {
-        "email": email,
+        "email": account.email,
+        "role": account.role,
         "answers": profile.answers if profile else None,
         "plan": profile.route_plan if profile else None,
     }}
