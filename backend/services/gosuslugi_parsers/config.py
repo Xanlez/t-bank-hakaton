@@ -1,0 +1,140 @@
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from ...config import ROOT
+
+
+try:
+    from dotenv import load_dotenv
+except ModuleNotFoundError:
+    pass
+else:
+    load_dotenv(ROOT / ".env")
+
+
+DB_SCHEMA = "vuznavigator"
+ADVISORY_LOCK_KEY = 84730222
+
+SPO_DB_SCHEMA = "sponavigator"
+SPO_ADVISORY_LOCK_KEY = 84730223
+
+DATA_DIR = Path(os.environ.get("PARSER_DATA_DIR", ROOT / ".parser-data")) / "vuznavigator"
+DEFAULT_JSON = DATA_DIR / "universities.json"
+
+API_HOST = "https://www.gosuslugi.ru"
+LIST_PATH = "/api/vuz-navigator/public/v1/{year}/find-organizations"
+CARD_PATH = "/api/vuz-navigator/public/v1/{year}/organization/{org_id}"
+CARD_URL = "https://www.gosuslugi.ru/vuznavigator/universities/{org_id}"
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Content-Type": "application/json",
+    "Referer": "https://www.gosuslugi.ru/vuznavigator/universities",
+    "Accept-Language": "ru",
+}
+
+FILTERS = {
+    "educationLevels": [],
+    "cityNames": [],
+    "oksoCodes": [],
+    "withoutAEE": False,
+    "withoutPortfolio": False,
+    "withoutMedicalExamination": False,
+    "onlyForSpo": False,
+    "onlyForVo": False,
+    "forForeigners": False,
+    "onlyCitizensRf": False,
+    "withoutPreviewTours": False,
+}
+
+FLAGS = [
+    "hostel",
+    "militaryDepartment",
+    "internship",
+    "scientificLaboratory",
+    "specialScholarships",
+    "partnerProjects",
+    "haveNecessaryEquipment",
+    "havePracticEmpliyers",
+    "haveAdditionalQualifications",
+    "haveFinancialSocialSupport",
+    "haveClubAssociation",
+]
+
+LEVEL_ORDER = [
+    "Среднее профессиональное",
+    "Базовое высшее образование",
+    "Специализированное высшее образование",
+    "Бакалавриат",
+    "Специалитет",
+    "Магистратура",
+    "Аспирантура",
+    "Ординатура",
+    "Ассистентура-стажировка",
+]
+
+SPO_ORGS_PATH = "/api/spo-navigator/public/v1/spoOrganizations"
+SPO_SPECS_PATH = "/api/spo-navigator/public/v2/spoSpecialties"
+
+SPO_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Content-Type": "application/json",
+    "Referer": "https://www.gosuslugi.ru/sponavigator/organizations",
+    "Accept-Language": "ru",
+}
+
+SPO_ORG_FIELDS = [
+    "id", "oktmo", "okpo", "shortTitle", "fullTitle", "city", "address", "addressNormalized",
+    "phone", "hostelProvided", "hasBudgetPlaces", "regionTitle", "visuallyImpaired",
+    "blindAccessible", "hearingAccessible", "speechAccessible", "mobilityAccessible",
+]
+
+SPO_SPEC_FIELDS = [
+    "id", "okpo", "specialtyId", "specialtyCode", "specialtyName", "educationLevelCode",
+    "numberPlaces", "formEducationCode", "formPaymentCode", "termStudy", "entranceTest",
+    "medicalCertificate", "hasTargetEducation", "eduOrgOktmo", "eduOrgOgrn", "eduOrgShortTitle",
+    "eduOrgFullTitle", "eduOrgCity", "eduOrgHostelProvided", "eduOrgFilial", "hasMeasure",
+    "subjectNames", "eduRegionTitle", "levelId", "eduOrgPhone", "professionalitet",
+    "passingScore", "availabilityOfAccreditation", "inDemand", "levelBudgetCode",
+    "qualificationNames", "costOfStudy", "eduHostelCapacity", "oksoId",
+]
+
+SPO_FORMS_EDUCATION = {
+    1: "очная",
+    2: "заочная",
+    3: "очно-заочная",
+}
+
+SPO_FORMS_PAYMENT = {
+    1: "бюджет",
+    2: "платно",
+}
+
+SPO_ADMISSION_BASES = {
+    1: "после 9 класса",
+    2: "после 11 класса",
+    3: "после СПО",
+}
+
+SPO_EDUCATION_LEVELS = {
+    1: "профессия (ППКРС)",
+    2: "специальность (ППССЗ)",
+    3: "укрупнённая группа (код 3)",
+}
+
+SPO_BUDGET_LEVELS = {
+    0: "платно",
+    1: "федеральный бюджет",
+    2: "бюджет субъекта РФ",
+    3: "местный бюджет",
+}
