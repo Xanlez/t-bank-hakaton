@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import CareerAssistant from '../CareerAssistant.jsx';
 import { onboardingSelection } from './questionnaire.js';
 
 function RouteTimeline({ route }) {
@@ -102,5 +103,6 @@ export default function RouteResults({ result, heading, onChange, onEdit, onSave
     </div>
     {status && <p className="save-status" role="status">{status}</p>}
     {onInterview && <button className="button button-outline" type="button" onClick={onInterview}>Пройти интервью для подбора вузов и стажировок</button>}
+    <CareerAssistant />
   </section>;
 }

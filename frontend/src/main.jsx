@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import Quiz from './Quiz.jsx';
 import AccountDialog from './AccountDialog.jsx';
 import CareerAssistant from './CareerAssistant.jsx';
+import Profile from './Profile.jsx';
 import { api } from './api.js';
 import logo from './tbank-shield.svg';
 import { policyLinks } from './policy-links.js';
@@ -84,12 +85,13 @@ function App() {
   }
   const path = location.pathname.replace(/\/$/, '') || '/';
   const quizPage = path === '/anketa';
+  const profilePage = path === '/profile';
   const assistantPage = path === '/assistant';
   const adminPath = hash.slice(1).replace(/\/$/, '');
   const adminPage = path === '/' && (adminPath === '/admin' || adminPath.startsWith('/admin/'));
   const policyTitle = Object.hasOwn(policyLinks, path) ? policyLinks[path] : null;
   const unknownHashRoute = path === '/' && hash.startsWith('#/') && adminPath !== '' && !adminPage;
-  const notFound = unknownHashRoute || (path !== '/' && !quizPage && !assistantPage && !policyTitle) ||
+  const notFound = unknownHashRoute || (path !== '/' && !quizPage && !profilePage && !assistantPage && !policyTitle) ||
     (adminPage && (!adminRoutes.has(adminPath) || (!sessionLoading && account?.role !== 'admin')));
 
   useEffect(() => {
@@ -137,9 +139,10 @@ function App() {
       : adminPage ? 'Админка — Т-Будущее'
       : policyTitle ? policyTitle + ' — Т-Будущее'
       : quizPage ? 'Подобрать маршрут — Т-Будущее'
+      : profilePage ? 'Профиль — Т-Будущее'
       : assistantPage ? 'Вузы и стажировки — Т-Будущее'
       : 'Т-Будущее — навигатор в ИТ';
-  }, [notFound, adminPage, policyTitle, quizPage, assistantPage]);
+  }, [notFound, adminPage, policyTitle, quizPage, profilePage, assistantPage]);
 
   async function save(profile) {
     setBusy(true);
@@ -190,6 +193,7 @@ function App() {
         <Brand />
         <div className="header-actions">
           {account?.role === 'admin' && <a className="button button-outline" href="/#/admin" aria-current={adminPage ? 'page' : undefined}>Админка</a>}
+          {account && !profilePage && <a className="button button-outline" href="/profile">Профиль</a>}
           <button className="button button-outline" type="button" disabled={busy} onClick={() => openLogin()}>
             {account ? 'Аккаунт' : 'Войти'}
           </button>
@@ -206,7 +210,7 @@ function App() {
         setSignup(true);
         dialog.current.showModal();
       }
-    }} /> : assistantPage ? <main className="shell quiz-page">
+    }} /> : profilePage ? <Profile account={account} onRequestLogin={() => openLogin()} /> : assistantPage ? <main className="shell quiz-page">
       <a className="back-link" href="/">На главную</a>
       <CareerAssistant standalone />
     </main> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>

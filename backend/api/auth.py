@@ -29,14 +29,14 @@ def open_session(db: Session, request: Request, response: Response, account: Acc
     if selection is not None:
         clear_onboarding_cookie(response)
     response.set_cookie(COOKIE_NAME, token, max_age=SESSION_SECONDS, httponly=True, secure=SECURE_COOKIE, samesite="lax")
-    return account_response(account, saved)
+    return account_response(db, account, saved)
 
 
 @router.get("/session")
-def session(account: SessionAccount):
+def session(account: SessionAccount, db: DatabaseSession):
     if account is None:
         return {"account": None}
-    return account_response(account, account.onboarding)
+    return account_response(db, account, account.onboarding)
 
 
 @router.post("/register", status_code=201, dependencies=write_dependencies)

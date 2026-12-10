@@ -39,10 +39,11 @@ def seed_users():
                 continue
             minor = index == 1
             answers = Questionnaire(
-                education="school_11", city="Москва",
-                restrictions=dict(online=True, relocation=False, budget=0, weekly_time="3-5"),
-                preparation="basics", direction=dict(mode="known", text="Аналитика данных"),
-                consent=dict(age="minor" if minor else "adult", processing=True, parent=minor),
+                education="school_11", city_code="77-moskva",
+                format="any", relocation=False, paid_ok=False, weekly_time="3-5",
+                goals=["admission_university"], deadline="school_year", directions=["data_analytics"],
+                age_group="under_18" if minor else "adult",
+                consent_processing=True, consent_parent=minor,
             ).model_dump(mode="json")
             user = dict(account_id=account.id)
             consent = dict(consent_version="demo-v1", consent_recorded_at=now)

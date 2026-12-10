@@ -121,7 +121,6 @@ p { line-height: 1.5; }
 .back-link { color: var(--muted); font-size: 15px; }
 .quiz-panel { padding: clamp(24px, 5.5vw, 42px); margin-top: 20px; border: 1px solid var(--line); border-radius: 26px; box-shadow: 0 14px 40px #2723410a; }
 .quiz-panel h1 { margin-block: 22px 10px; font-size: clamp(30px, 5vw, 47px); letter-spacing: -.06em; line-height: 1.06; }
-.progress-label { color: var(--text); font-size: 14px; font-weight: 700; margin-bottom: 8px; }
 progress { display: block; width: 100%; height: 8px; border: 0; border-radius: 10px; overflow: hidden; background: #eeeef2; color: var(--yellow); }
 progress::-webkit-progress-bar { background: #eeeef2; }
 progress::-webkit-progress-value { background: var(--yellow); border-radius: 10px; }
@@ -159,18 +158,11 @@ progress::-moz-progress-bar { background: var(--yellow); border-radius: 10px; }
 }
 .answer-list { display: grid; gap: 8px; }
 .comparison-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.paired-questions { align-items: start; }
-@media (min-width: 521px) {
-  .paired-questions legend { min-block-size: 2lh; }
-}
 .answer { display: flex; align-items: center; gap: 11px; padding: 12px 14px; min-height: 48px; border: 1px solid var(--line); border-radius: 13px; cursor: pointer; }
 .answer:hover { background: #faf9fc; }
 .answer:has(input:checked) { background: #fff9db; border-color: #b98f0c; }
 .answer:has(input:disabled) { cursor: default; }
 .answer input { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; accent-color: #ffdd2d; }
-.step-2 .answer { border-color: #e8e9ed; background: #f5f6f7; }
-.step-2 .answer:hover { background: #edeef1; }
-.step-2 .answer:has(input:checked) { background: #fff7cf; border-color: #d3a600; }
 .answer strong, .answer small { display: block; overflow-wrap: anywhere; }
 .answer small { margin-top: 5px; font-size: 14px; line-height: 1.4; color: var(--muted); }
 .consent-check { align-items: flex-start; line-height: 1.4; }
@@ -349,6 +341,27 @@ progress::-moz-progress-bar { background: var(--yellow); border-radius: 10px; }
 .auth-admin-link, .auth-dialog h2 + form { margin-top: 12px; }
 .account-email { overflow-wrap: anywhere; }
 
+.header-actions { display: flex; gap: 8px; }
+.account-link { margin-top: 10px; }
+.quiz-page.profile-page { width: min(940px, calc(100% - 40px)); }
+.profile-page .quiz-panel > h1 { margin-top: 0; }
+.profile-page .account-email { margin-bottom: 10px; }
+.profile-fields { display: block; min-width: 0; margin: 0; padding: 0; border: 0; }
+.profile-section { display: grid; gap: 16px; min-width: 0; border-top: 1px solid var(--line); margin-top: 25px; padding-top: 21px; }
+.profile-section h2 { font-size: clamp(22px, 3.4vw, 28px); }
+.option-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: start; }
+.wide-field { grid-column: 1 / -1; }
+.level-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 290px); align-items: center; gap: 10px; }
+.level-row select {
+  width: 100%; min-height: 46px; border: 1px solid #dcd9e5; border-radius: 12px;
+  background: #fff; padding: 9px 13px; color: var(--text); font-size: 16px;
+}
+.item-card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
+.item-add, .item-remove { justify-self: start; }
+.item-remove { padding: 4px 0; }
+.inline-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+
 @media (max-width: 1000px) {
   .shell { width: calc(100% - 56px); }
   .quiz-page { width: min(690px, calc(100% - 40px)); }
@@ -373,6 +386,7 @@ progress::-moz-progress-bar { background: var(--yellow); border-radius: 10px; }
   .quiz-page { padding-top: 22px; }
 }
 @media (max-width: 520px) {
+  .level-row { grid-template-columns: minmax(0, 1fr); gap: 5px; }
   .comparison-grid { grid-template-columns: minmax(0, 1fr); }
   .strategy-card { padding: 14px; }
   .results-page .quiz-panel { padding: 18px; }

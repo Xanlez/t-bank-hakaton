@@ -1,5 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import questions from '../../shared/questions.json';
 import { api } from './api.js';
+
+const directionTitles = Object.fromEntries(
+  questions.directions.flatMap(group => group.options.map(option => [option.id, option.title]))
+);
 
 function sourceUrl(value) {
   try {
@@ -11,12 +16,15 @@ function sourceUrl(value) {
 }
 
 export default function Interview({ result, onBack }) {
-  const targets = result.answers.direction.targets ?? [];
-  const wantsPractice = targets.some(target => target === 'practice' || target === 'job');
-  const [kind, setKind] = useState(wantsPractice && !targets.includes('admission') ? 'internship' : 'university');
+  const answers = result.answers ?? {};
+  const goals = answers.goals ?? answers.direction?.targets ?? [];
+  const wantsPractice = goals.some(target => target === 'practice' || target === 'job');
+  const wantsAdmission = goals.some(target => target === 'admission' || target === 'admission_university' || target === 'admission_college');
+  const initialFocus = answers.direction?.text ?? (answers.directions ?? []).map(id => directionTitles[id] ?? id).join(', ');
+  const [kind, setKind] = useState(wantsPractice && !wantsAdmission ? 'internship' : 'university');
   const university = kind === 'university';
   const [stage, setStage] = useState('focus');
-  const [focus, setFocus] = useState(result.answers.direction.text ?? '');
+  const [focus, setFocus] = useState(initialFocus);
   const [question, setQuestion] = useState('');
   const [detail, setDetail] = useState('');
   const [preference, setPreference] = useState('any');
@@ -82,7 +90,7 @@ export default function Interview({ result, onBack }) {
             <option value="university">Обучение в вузе</option><option value="internship">Стажировку</option>
           </select>
         </label>
-        <label className="quiz-field">{result.answers.direction.text
+        <label className="quiz-field">{initialFocus
           ? 'Тема из твоей анкеты. При желании уточни специализацию.'
           : 'Какая тема тебе особенно интересна?'}
           <input required maxLength={400} value={focus} disabled={busy} onChange={event => { setFocus(event.target.value); setDetail(''); }}

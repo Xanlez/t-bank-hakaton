@@ -48,7 +48,8 @@ export default function AccountDialog({ dialogRef, account, onLogin, onLogout, s
     {account ? <>
       <h2 id="auth-title">Твой аккаунт</h2>
       <p className="muted account-email">{account.email}</p>
-      <a className="button button-primary full-width" href="/anketa">Открыть анкету</a>
+      <a className="button button-primary full-width" href="/profile">Открыть профиль</a>
+      <a className="button button-outline full-width account-link" href="/anketa">Открыть анкету</a>
       {account.role === 'admin' && <a className="button button-outline full-width auth-admin-link"
         href="/#/admin" onClick={() => dialogRef.current.close()}>Открыть админку</a>}
       <button className="text-button auth-switch" onClick={logout} disabled={busy} type="button">Выйти из аккаунта</button>

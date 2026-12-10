@@ -10,6 +10,7 @@ from ..config import AUTH_WINDOW_SECONDS, SESSION_SECONDS
 from ..db.crud import accounts
 from ..db.models.accounts import Account
 from ..db.models.onboarding import UserOnboarding
+from .onboarding import saved_answers
 
 
 PASSWORDS = PasswordHash.recommended()
@@ -62,10 +63,10 @@ def auth_limit_exceeded(db: Session, host: str, email: str) -> bool:
     return exceeded
 
 
-def account_response(account: Account, profile: UserOnboarding | None):
+def account_response(db: Session, account: Account, saved: UserOnboarding | None):
     return {"account": {
         "email": account.email,
         "role": account.role,
-        "answers": profile.answers if profile else None,
-        "plan": profile.route_plan if profile else None,
+        "answers": saved_answers(db, account.id) or (saved.answers if saved else None),
+        "plan": saved.route_plan if saved else None,
     }}

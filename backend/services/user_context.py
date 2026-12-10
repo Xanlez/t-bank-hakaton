@@ -61,22 +61,31 @@ def _format_answers_lines(answers: dict[str, Any]) -> list[str]:
     lines: list[str] = []
     edu = answers.get("education")
     if edu:
-        lines.append(f"- Образование: {_EDUCATION_LABELS.get(edu, edu)}")
+        edu_label = _EDUCATION_LABELS.get(edu, edu)
+        if answers.get("spo_specialty_code"):
+            edu_label = f"{edu_label} ({answers['spo_specialty_code']})"
+        lines.append(f"- Образование: {edu_label}")
 
-    city = answers.get("city")
+    city = answers.get("city_name") or answers.get("city")
     restrictions = answers.get("restrictions") if isinstance(answers.get("restrictions"), dict) else {}
+    reloc = answers["relocation"] if isinstance(answers.get("relocation"), bool) else restrictions.get("relocation")
     if city:
-        reloc = restrictions.get("relocation")
         reloc_text = ", готов к переезду" if reloc is True else (", без переезда" if reloc is False else "")
         lines.append(f"- Город: {city}{reloc_text}")
 
     rest_parts: list[str] = []
-    if isinstance(restrictions.get("online"), bool):
+    if answers.get("format"):
+        rest_parts.append(_FORMAT_LABELS.get(answers["format"], answers["format"]))
+    elif isinstance(restrictions.get("online"), bool):
         rest_parts.append("онлайн подходит" if restrictions["online"] else "только очно")
-    if isinstance(restrictions.get("budget"), int):
+
+    if isinstance(answers.get("paid_ok"), bool):
+        rest_parts.append("платное рассматривает" if answers["paid_ok"] else "только бюджет")
+    elif isinstance(restrictions.get("budget"), int):
         budget = restrictions["budget"]
         rest_parts.append("только бюджет" if budget == 0 else f"бюджет до {budget:,} ₽/год".replace(",", " "))
-    weekly = restrictions.get("weekly_time")
+
+    weekly = answers.get("weekly_time") or restrictions.get("weekly_time")
     if weekly:
         rest_parts.append(f"время: {_WEEKLY_TIME_LABELS.get(weekly, weekly)}")
     if rest_parts:
@@ -85,6 +94,13 @@ def _format_answers_lines(answers: dict[str, Any]) -> list[str]:
     prep = answers.get("preparation")
     if prep:
         lines.append(f"- Подготовка: {_PREPARATION_LABELS.get(prep, prep)}")
+
+    if answers.get("goals"):
+        lines.append(f"- Цели: {', '.join(_GOAL_LABELS.get(g, g) for g in answers['goals'])}")
+    if answers.get("deadline"):
+        lines.append(f"- Срок: {_DEADLINE_LABELS.get(answers['deadline'], answers['deadline'])}")
+    if answers.get("directions"):
+        lines.append(f"- Выбранные направления: {', '.join(_DIRECTION_LABELS.get(d, d) for d in answers['directions'])}")
 
     direction = answers.get("direction") if isinstance(answers.get("direction"), dict) else {}
     if direction.get("mode") == "known":

@@ -35,7 +35,7 @@ def db(engine):
     with engine.connect() as connection:
         transaction = connection.begin()
         account_id = connection.execute(
-            insert(Account).values(email="student@example.ru", password_hash="x").returning(Account.id)
+            insert(Account).values(email="tables@example.ru", password_hash="x").returning(Account.id)
         ).scalar_one()
         yield connection, account_id
         transaction.rollback()
@@ -58,9 +58,11 @@ def test_onboarding_accepts_valid_answers(db):
     undecided = {**ANSWERS, "goals": [], "deadline": None, "directions": []}
     spo = {**ANSWERS, "education": "spo_2", "spo_specialty_code": "09.02.07", "goals": ["job"], "age_group": "adult",
            "consent_parent": False}
-    for answers in (undecided, spo):
+    # Skills and exams are filled later in the profile.
+    short = {name: value for name, value in ANSWERS.items() if not name.startswith("skill_") and name != "exams_passed"}
+    for answers in (undecided, spo, short):
         with connection.begin_nested() as savepoint:
-            connection.execute(Onboarding.__table__.delete())
+            connection.execute(Onboarding.__table__.delete().where(Onboarding.account_id == account_id))
             connection.execute(insert(Onboarding).values(account_id=account_id, **answers))
             savepoint.rollback()
 
@@ -96,9 +98,9 @@ def test_onboarding_rejects(db, changes):
 def test_profile_details(db):
     connection, account_id = db
     connection.execute(insert(ProfileDetails).values(account_id=account_id))
-    row = connection.execute(ProfileDetails.__table__.select()).one()
+    row = connection.execute(ProfileDetails.__table__.select().where(ProfileDetails.account_id == account_id)).one()
     assert (row.target_institutions, row.programming_languages, row.direction_skills) == ([], [], {})
-    connection.execute(ProfileDetails.__table__.delete())
+    connection.execute(ProfileDetails.__table__.delete().where(ProfileDetails.account_id == account_id))
     rejected(connection, ProfileDetails, account_id=account_id, display_name="")
     rejected(connection, ProfileDetails, account_id=account_id, display_name="я" * 41)
     rejected(connection, ProfileDetails, account_id=account_id, target_institutions=["вуз"] * 6)
@@ -149,5 +151,5 @@ def test_rows_are_removed_with_the_account(db):
     connection.execute(insert(Onboarding).values(account_id=account_id, **ANSWERS))
     connection.execute(insert(Exam).values(account_id=account_id, exam_type="oge", subject="math", score=20))
     connection.execute(Account.__table__.delete().where(Account.id == account_id))
-    assert connection.execute(Onboarding.__table__.select()).first() is None
-    assert connection.execute(Exam.__table__.select()).first() is None
+    for model in (Onboarding, Exam):
+        assert connection.execute(model.__table__.select().where(model.account_id == account_id)).first() is None

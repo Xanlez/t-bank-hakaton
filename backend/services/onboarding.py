@@ -5,13 +5,15 @@ from uuid import UUID
 
 from fastapi import HTTPException, Response
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from ..config import CONSENT_VERSION, ONBOARDING_COOKIE_NAME, ONBOARDING_SECONDS, SECURE_COOKIE
 from ..db.crud import onboarding as records
-from ..db.models.onboarding import TemporaryOnboarding, UserOnboarding
+from ..db.models import Exam, Onboarding, TemporaryOnboarding, UserOnboarding
 from ..schemas.routes import GenerationResult, OnboardingSelection, Questionnaire, SavedPlan
+from .skill_graph import rebuild_skill_nodes
 
 
 def token_digest(token: str | None) -> bytes | None:
@@ -80,9 +82,67 @@ def plan_with_progress(plan: dict, selection: OnboardingSelection) -> dict:
         raise HTTPException(422, "Проверь выбранные маршруты и выполненные шаги.") from None
 
 
+ANSWER_FIELDS = list(Questionnaire.model_fields)
+
+
+def replace_exams(db: Session, account_id: int, exams: list[dict]) -> None:
+    db.execute(delete(Exam).where(Exam.account_id == account_id))
+    if exams:
+        db.execute(insert(Exam), [{"account_id": account_id, **exam} for exam in exams])
+
+
+def store_answers(db: Session, account_id: int, draft: TemporaryOnboarding) -> None:
+    try:
+        answers = Questionnaire.model_validate(draft.answers).model_dump(mode="json")
+    except ValidationError:
+        # The draft was created before the questionnaire changed.
+        raise HTTPException(410, "Анкета обновилась. Пройди её заново, чтобы сохранить план.") from None
+    statement = insert(Onboarding).values(
+        account_id=account_id, **answers,
+        consent_version=draft.consent_version, consent_recorded_at=draft.consent_recorded_at,
+    )
+    db.execute(statement.on_conflict_do_update(
+        index_elements=[Onboarding.account_id],
+        set_={
+            **{name: statement.excluded[name] for name in [*ANSWER_FIELDS, "consent_version", "consent_recorded_at"]},
+            "updated_at": func.now(),
+        },
+    ))
+
+
+def exam_list(db: Session, account_id: int) -> list[dict]:
+    exams = db.scalars(select(Exam).where(Exam.account_id == account_id).order_by(Exam.id))
+    return [{"exam_type": exam.exam_type, "subject": exam.subject, "score": exam.score} for exam in exams]
+
+
+def saved_answers(db: Session, account_id: int) -> dict | None:
+    """Answers in the shape the questionnaire submits, so the form can be filled again."""
+    # Answers are written with bulk statements, so a row loaded earlier in this session may be stale.
+    onboarding = db.get(Onboarding, account_id, populate_existing=True)
+    if onboarding is None:
+        return None
+    return {name: getattr(onboarding, name) for name in ANSWER_FIELDS}
+
+
 def claim_onboarding(db: Session, account_id: int, token: str | None, selection: OnboardingSelection) -> UserOnboarding:
     draft = require_draft(find_draft(db, token, lock=True), selection.onboarding_id)
-    saved = records.save_from_draft(db, account_id, draft, plan_with_progress(draft.route_plan, selection))
+    store_answers(db, account_id, draft)
+    rebuild_skill_nodes(db, account_id)
+    statement = insert(UserOnboarding).values(
+        account_id=account_id,
+        route_plan=plan_with_progress(draft.route_plan, selection),
+        consent_version=draft.consent_version,
+        consent_recorded_at=draft.consent_recorded_at,
+    )
+    saved = db.scalars(statement.on_conflict_do_update(
+        index_elements=[UserOnboarding.account_id],
+        set_={
+            "route_plan": statement.excluded.route_plan,
+            "consent_version": statement.excluded.consent_version,
+            "consent_recorded_at": statement.excluded.consent_recorded_at,
+            "updated_at": func.now(),
+        },
+    ).returning(UserOnboarding), execution_options={"populate_existing": True}).one()
     db.delete(draft)
     return saved
 
