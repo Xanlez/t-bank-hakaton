@@ -68,10 +68,17 @@ def normalize_url(base_url: str, href: str) -> str | None:
     return urlunparse((p.scheme.lower(), p.netloc.lower(), path, "", sorted_q, ""))
 
 
-def same_domain(url_a: str, url_b: str) -> bool:
+def same_domain(url_a: str, url_b: str, allowed_domains: list[str] | None = None) -> bool:
     ha = urlparse(url_a).netloc.lower().removeprefix("www.")
     hb = urlparse(url_b).netloc.lower().removeprefix("www.")
-    return bool(ha) and ha == hb
+    if not hb:
+        return False
+    if ha and ha == hb:
+        return True
+    if allowed_domains:
+        allowed = {d.lower().removeprefix("www.") for d in allowed_domains if d}
+        return hb in allowed
+    return False
 
 
 def link_priority(url: str) -> tuple[int, str]:
@@ -116,14 +123,14 @@ def extract_entities(text: str) -> dict:
     }
 
 
-def parse_html_node(url: str, html: str) -> tuple[str, str, list[str]]:
+def parse_html_node(url: str, html: str, allowed_domains: list[str] | None = None) -> tuple[str, str, list[str]]:
     soup = BeautifulSoup(html, "lxml")
     title = re.sub(r"\s+", " ", soup.title.get_text(" ", strip=True)) if soup.title else url
 
     child_urls_set = set()
     for a in soup.find_all("a", href=True):
         norm = normalize_url(url, a["href"])
-        if norm and norm != url and same_domain(url, norm):
+        if norm and norm != url and same_domain(url, norm, allowed_domains):
             child_urls_set.add(norm)
     child_urls = sorted(child_urls_set, key=link_priority)
 
@@ -166,6 +173,7 @@ def crawl_recursive(
     max_depth: int = 3,
     max_pages: int = 30,
     timeout_sec: int = 25,
+    allowed_domains: list[str] | None = None,
 ) -> dict:
     """Deterministically crawl start_url using priority-ordered recursive BFS."""
     start = normalize_url(start_url, start_url) or start_url
@@ -205,7 +213,7 @@ def crawl_recursive(
         if url.lower().endswith(".pdf") or "application/pdf" in ctype:
             title, text, children = parse_pdf_node(url, resp.content)
         else:
-            title, text, children = parse_html_node(url, resp.text)
+            title, text, children = parse_html_node(url, resp.text, allowed_domains)
 
         entities = extract_entities(text)
         page_hash = compute_sha256(f"{title}\n{text}")
@@ -286,17 +294,35 @@ def summarize_with_hades(crawl_result: dict) -> str | None:
 
 
 def run_for_universities(
-    max_depth: int = 3,
-    max_pages: int = 30,
+    max_depth: int | None = None,
+    max_pages: int | None = None,
     save_to_db: bool = True,
     summarize: bool = False,
+    slugs: list[str] | None = None,
 ) -> dict[str, dict]:
     out_dir = DATA_DIR / "crawler"
     out_dir.mkdir(parents=True, exist_ok=True)
     results = {}
 
-    for slug, url in DEFAULT_TARGETS.items():
-        res = crawl_recursive(url, max_depth=max_depth, max_pages=max_pages)
+    with pg_db.get_conn() as conn:
+        sources = pg_db.list_crawl_sources(conn, enabled_only=True)
+    if slugs:
+        wanted = {s.lower() for s in slugs}
+        sources = [s for s in sources if s["slug"] in wanted]
+    if not sources:
+        sources = [
+            {"slug": k, "name": k.upper(), "city": None, "start_url": v, "allowed_domains": [], "max_depth": 3, "max_pages": 30}
+            for k, v in DEFAULT_TARGETS.items()
+        ]
+
+    for src in sources:
+        slug = src["slug"]
+        url = src["start_url"]
+        eff_depth = max_depth if max_depth is not None else int(src.get("max_depth", 3))
+        eff_pages = max_pages if max_pages is not None else int(src.get("max_pages", 30))
+        allowed = src.get("allowed_domains") or []
+
+        res = crawl_recursive(url, max_depth=eff_depth, max_pages=eff_pages, allowed_domains=allowed)
         if summarize:
             try:
                 res["hades_summary"] = summarize_with_hades(res)
@@ -309,8 +335,12 @@ def run_for_universities(
         results[slug] = res
 
         if save_to_db:
+            with pg_db.get_conn() as conn:
+                pg_db.ensure_university_stub(conn, slug, src["name"], url, src.get("city"))
+                pg_db.update_crawl_source_status(conn, slug, res["run_hash"], res["pages_count"], "ok")
+
             content_lines = [
-                f"Рекурсивный обход {url} (run_hash={res['run_hash']}, страниц={res['pages_count']}):",
+                f"Рекурсивный обход {src['name']} ({url}, run_hash={res['run_hash']}, страниц={res['pages_count']}):",
                 f"Emails: {', '.join(res['entities']['emails']) or '—'}",
                 f"Телефоны: {', '.join(res['entities']['phones']) or '—'}",
                 f"Коды направлений: {', '.join(res['entities']['codes']) or '—'}",
@@ -323,7 +353,7 @@ def run_for_universities(
             section = {
                 "university_slug": slug,
                 "section_key": f"crawler_{slug}_recursive",
-                "title": f"Рекурсивный обход сайта ({slug.upper()})",
+                "title": f"Рекурсивный обход сайта ({src['name']})",
                 "content": "\n".join(content_lines),
                 "source_url": url,
             }
@@ -376,14 +406,19 @@ def upsert_crawler_section(sec: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Детерминированный рекурсивный краулер МГУ и СПбГУ.")
     parser.add_argument("--url", help="Конкретный стартовый URL (иначе — МГУ и СПбГУ)")
-    parser.add_argument("--max-depth", type=int, default=3, help="Глубина рекурсии (по умолчанию 3)")
-    parser.add_argument("--max-pages", type=int, default=30, help="Максимум страниц на сайт (по умолчанию 30)")
+    parser.add_argument("--slug", action="append", help="Обойти только указанный slug из БД crawl_sources")
+    parser.add_argument("--max-depth", type=int, default=None, help="Переопределить глубину рекурсии")
+    parser.add_argument("--max-pages", type=int, default=None, help="Переопределить максимум страниц на сайт")
     parser.add_argument("--no-db", action="store_true", help="Не сохранять результат в PostgreSQL")
     parser.add_argument("--summarize", action="store_true", help="Добавить детерминированную сводку Hades-5.1.0 (seed=42)")
     args = parser.parse_args()
 
     if args.url:
-        res = crawl_recursive(args.url, max_depth=args.max_depth, max_pages=args.max_pages)
+        res = crawl_recursive(
+            args.url,
+            max_depth=args.max_depth if args.max_depth is not None else 3,
+            max_pages=args.max_pages if args.max_pages is not None else 30,
+        )
         print(json.dumps({"start_url": res["start_url"], "pages_count": res["pages_count"], "run_hash": res["run_hash"], "entities": res["entities"]}, ensure_ascii=False, indent=2))
         return
 
@@ -392,6 +427,7 @@ def main() -> None:
         max_pages=args.max_pages,
         save_to_db=not args.no_db,
         summarize=args.summarize,
+        slugs=args.slug,
     )
     for slug, res in results.items():
         print(f"{slug.upper()}: pages={res['pages_count']}, run_hash={res['run_hash']}, phones={res['entities']['phones']}, emails={res['entities']['emails']}")

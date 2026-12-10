@@ -66,16 +66,46 @@ SYNONYMS = {
 }
 
 
+def _known_universities_from_db() -> list[dict]:
+    try:
+        with pg_db.get_conn() as conn:
+            rows = conn.exec_driver_sql("SELECT slug, short_name, full_name, city FROM universities ORDER BY slug").mappings().all()
+            return [dict(r) for r in rows]
+    except Exception:
+        return [
+            {"slug": "msu", "short_name": "МГУ", "full_name": "МГУ имени М.В. Ломоносова", "city": "Москва"},
+            {"slug": "spbu", "short_name": "СПбГУ", "full_name": "СПбГУ", "city": "Санкт-Петербург"},
+        ]
+
+
+def _uni_names_map(conn=None) -> dict[str, str]:
+    try:
+        if conn is not None:
+            rows = conn.exec_driver_sql("SELECT slug, short_name FROM universities").mappings().all()
+            return {r["slug"]: r["short_name"] for r in rows}
+        return {u["slug"]: u["short_name"] for u in _known_universities_from_db()}
+    except Exception:
+        return {"msu": "МГУ", "spbu": "СПбГУ"}
+
+
 def detect_filters(question: str) -> dict:
     q = question.lower().replace("ё", "е")
 
+    known = _known_universities_from_db()
     unis: list[str] = []
     if "мгу" in q or "ломоносов" in q:
         unis.append("msu")
     if "спбгу" in q or "санкт-петербург" in q or "питер" in q:
         unis.append("spbu")
+    for u in known:
+        slug = u["slug"]
+        if slug in unis:
+            continue
+        short = (u.get("short_name") or "").lower().replace("ё", "е")
+        if re.search(rf"\b{re.escape(slug)}\b", q) or (short and len(short) >= 2 and short in q):
+            unis.append(slug)
     if not unis:
-        unis = ["msu", "spbu"]
+        unis = [u["slug"] for u in known] or ["msu", "spbu"]
 
     level = None
     if "магистр" in q:
@@ -264,19 +294,21 @@ def try_factual_answer(question: str, f: dict, conn) -> str | None:
 
     wants_score = any(w in q for w in ("проходн", "балл")) and not any(w in q for w in ("минимальн", "мин."))
 
+    uni_map = _uni_names_map(conn)
+
     # 1. Explicit code lookup (e.g. 01.03.02 or 99.99.99), optionally combined with passing score
     if f["code"]:
         progs = search_programs(conn, f)
         if not progs:
             return (
                 f"Программа с кодом `{f['code']}` не найдена в базе данных "
-                f"({', '.join('МГУ' if u == 'msu' else 'СПбГУ' for u in f['unis'])})."
+                f"({', '.join(uni_map.get(u, u.upper()) for u in f['unis'])})."
             )
         lines = [f"Данные из базы по коду `{f['code']}`:"]
         prog_names = []
         prog_faculties = []
         for p in progs:
-            uni_name = "МГУ" if p["university_slug"] == "msu" else "СПбГУ"
+            uni_name = uni_map.get(p["university_slug"], p["university_slug"].upper())
             lvl = "Магистратура" if p["level"] == "master" else "Бакалавриат/Специалитет"
             tuition = f" | Стоимость (РФ): {p['tuition_rf_rub']} руб/год" if p.get("tuition_rf_rub") else ""
             lines.append(
@@ -305,34 +337,32 @@ def try_factual_answer(question: str, f: dict, conn) -> str | None:
             )
             if missing_year:
                 lines.append(
-                    f"\nПроходные баллы за {f['year']} год: в базе данных нет записей за {f['year']} год по этому запросу "
-                    "(в базе МГУ доступны проходные баллы за 2024–2026 годы; по СПбГУ проходные баллы прошлых лет на сайте публикуются отдельно)."
+                    f"\nПроходные баллы за {f['year']} год: в базе данных нет записей за {f['year']} год по этому запросу."
                 )
             elif scores:
                 yr_note = f" за {f['year']} год" if f["year"] else ""
-                lines.append(f"\nПроходные баллы на бюджет (МГУ){yr_note}:")
+                lines.append(f"\nПроходные баллы на бюджет{yr_note}:")
                 for s in scores:
+                    u_lbl = uni_map.get(s["university_slug"], s["university_slug"].upper())
                     lines.append(
-                        f"- [{s['year']}] {s.get('faculty') or '—'} | {s.get('program_name')} — **{s.get('passing_score')}**"
+                        f"- [{s['year']} | {u_lbl}] {s.get('faculty') or '—'} | {s.get('program_name')} — **{s.get('passing_score')}**"
                     )
             else:
-                lines.append("\nПроходные баллы: в базе данных нет записей о проходных баллах по этому коду (для СПбГУ и магистратуры проходные баллы в таблице МГУ не публикуются).")
+                lines.append("\nПроходные баллы: в базе данных нет записей о проходных баллах по этому коду.")
         return "\n".join(lines)
 
     # 2. Passing score query (especially with a specific year like 2025)
     if wants_score:
         scores, missing_year = search_passing_scores(conn, f, limit=10)
         if missing_year:
-            return (
-                f"В базе данных нет записей о проходных баллах за {f['year']} год по этому запросу "
-                "(в базе МГУ доступны проходные баллы за 2024–2026 годы; по СПбГУ проходные баллы прошлых лет на сайте публикуются отдельно)."
-            )
+            return f"В базе данных нет записей о проходных баллах за {f['year']} год по этому запросу."
         if scores:
             yr_note = f" за {f['year']} год" if f["year"] else ""
-            lines = [f"Проходные баллы на бюджет (МГУ){yr_note}:"]
+            lines = [f"Проходные баллы на бюджет{yr_note}:"]
             for s in scores:
+                u_lbl = uni_map.get(s["university_slug"], s["university_slug"].upper())
                 lines.append(
-                    f"- [{s['year']}] {s.get('faculty') or '—'} | {s.get('program_name')} — **{s.get('passing_score')}**"
+                    f"- [{s['year']} | {u_lbl}] {s.get('faculty') or '—'} | {s.get('program_name')} — **{s.get('passing_score')}**"
                 )
             return "\n".join(lines)
 
@@ -358,7 +388,7 @@ def try_factual_answer(question: str, f: dict, conn) -> str | None:
         if progs:
             lines = ["Точные данные по программам из базы:"]
             for p in progs:
-                uni_name = "МГУ" if p["university_slug"] == "msu" else "СПбГУ"
+                uni_name = uni_map.get(p["university_slug"], p["university_slug"].upper())
                 lvl = "Магистратура" if p["level"] == "master" else "Бакалавриат/Специалитет"
                 tuition = f" | Стоимость (РФ): {p['tuition_rf_rub']} руб/год" if p.get("tuition_rf_rub") else ""
                 lines.append(
@@ -374,6 +404,7 @@ def try_factual_answer(question: str, f: dict, conn) -> str | None:
 def build_rag_context(question: str) -> str:
     f = detect_filters(question)
     with pg_db.get_conn() as conn:
+        uni_map = _uni_names_map(conn)
         parts = []
 
         if f["code"]:
@@ -383,7 +414,7 @@ def build_rag_context(question: str) -> str:
             else:
                 lines = ["Программы из базы данных:"]
                 for p in programs:
-                    uni_name = "МГУ" if p["university_slug"] == "msu" else "СПбГУ"
+                    uni_name = uni_map.get(p["university_slug"], p["university_slug"].upper())
                     tuition = f", стоимость РФ {p['tuition_rf_rub']} руб/год" if p.get("tuition_rf_rub") else ""
                     lines.append(
                         f"- {uni_name}: {p.get('code')} {p.get('program_name')} [{p.get('faculty') or ''}] — "
@@ -402,7 +433,7 @@ def build_rag_context(question: str) -> str:
                         for e in (p.get("exams") or [])[:4]
                     )
                     tuition = f", стоимость РФ {p['tuition_rf_rub']} руб/год" if p.get("tuition_rf_rub") else ""
-                    uni_name = "МГУ" if p["university_slug"] == "msu" else "СПбГУ"
+                    uni_name = uni_map.get(p["university_slug"], p["university_slug"].upper())
                     lvl_name = "Магистратура" if p["level"] == "master" else "Бакалавриат/Специалитет"
                     prog_lines.append(
                         f"- {uni_name} ({lvl_name}): {p.get('code') or ''} {p.get('program_name')} "
@@ -415,10 +446,11 @@ def build_rag_context(question: str) -> str:
         if missing_year:
             parts.append(f"Проходные баллы за {f['year']} год: в базе данных записей за этот год не найдено.")
         elif scores:
-            score_lines = ["Проходные баллы МГУ:"]
+            score_lines = ["Проходные баллы:"]
             for s in scores:
+                u_lbl = uni_map.get(s["university_slug"], s["university_slug"].upper())
                 score_lines.append(
-                    f"- {s['year']} г.: {s.get('program_name')} ({s.get('faculty') or ''}) — {s.get('passing_score')}"
+                    f"- {s['year']} г. ({u_lbl}): {s.get('program_name')} ({s.get('faculty') or ''}) — {s.get('passing_score')}"
                 )
             parts.append("\n".join(score_lines))
 
@@ -485,8 +517,9 @@ def require_url(url: str | None, variable: str) -> str:
 def call_hades_backend(question: str, context: str, model: str) -> str:
     """Direct call to llama-server backend (8082/8083)."""
     backend_url = require_url(MODEL_BACKENDS[model], MODEL_ENDPOINT_NAMES[model])
+    uni_list = ", ".join(_uni_names_map().values()) or "вузов из базы"
     system_prompt = (
-        f"Ты — {model}, офлайн-консультант приёмной комиссии МГУ и СПбГУ. "
+        f"Ты — {model}, офлайн-консультант приёмных комиссий вузов ({uni_list}). "
         "Используй ИСКЛЮЧИТЕЛЬНО факты из блока «Факты из базы данных» ниже. "
         "Запрещено использовать сторонние знания, интернет или выдумывать программы, цифры, коды и ссылки."
     )
@@ -520,7 +553,7 @@ def call_hades_proxy(question: str, context: str, model: str) -> str:
     """Call Hades Multi-Model RAG Proxy (8080) with model routing (5.0.0 / 5.1.0)."""
     proxy_url = require_url(HADES_PROXY_URL, "HADES_PROXY_URL")
     augmented_user = (
-        f"Факты из базы данных МГУ и СПбГУ:\n{context}\n\n"
+        f"Факты из базы данных вузов:\n{context}\n\n"
         f"Запрос абитуриента: «{question}».\n"
         f"Дай краткий и законченный ответ (5–8 пунктов, 1 строка на программу, без повторов) строго по фактам выше:"
     )
@@ -546,7 +579,7 @@ def call_hades_webchat(question: str, context: str) -> str:
     """Call web_chat_hades.py API (7860/api/chat)."""
     webchat_url = require_url(HADES_WEB_CHAT_URL, "HADES_WEB_CHAT_URL")
     augmented_msg = (
-        f"Факты из базы данных МГУ и СПбГУ:\n{context}\n\n"
+        f"Факты из базы данных вузов:\n{context}\n\n"
         f"Вопрос абитуриента: {question}"
     )
     resp = requests.post(

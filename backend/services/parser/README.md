@@ -32,7 +32,29 @@ python3 -m venv .venv
 
 При первом импорте используются снимки из `data/`. После успешного сбора с сайтов импорт берёт сохранённые локальные снимки, если они доступны. Роль PostgreSQL должна иметь доступ к схеме `admissions` и право создать её, если её ещё нет.
 
-Чтобы обновить данные с официальных страниц и PDF, запустите `.venv/bin/python -m backend.services.parser.sync`. При сбое источника его предыдущие записи сохраняются. Для пересборки файлов базы знаний при неизменных данных используется `--force-kb`.
+Чтобы обновить данные с официальных страниц и PDF, запустите `.venv/bin/python -m backend.services.parser.sync`. При сбое источника его предыдущие записи сохраняются. Для пересборки файлов базы знаний при неизменных данных используется `--force-kb`. Для дополнительного детерминированного обхода всех включённых сайтов из `admissions.crawl_sources` добавьте `--with-crawler`.
+
+## База ссылок для краулера (`admissions.crawl_sources`)
+
+Список сайтов, которые обходит `recursive_crawler.py`, хранится в PostgreSQL (`admissions.crawl_sources`). По умолчанию добавлены `msu` (`https://cpk.msu.ru/`) и `spbu` (`https://abiturient.spbu.ru/`).
+
+```sh
+# Посмотреть все сайты
+.venv/bin/python -m backend.services.parser.sources list
+
+# Добавить новый вуз/сайт
+.venv/bin/python -m backend.services.parser.sources add \
+  --slug hse --name "НИУ ВШЭ" --url "https://ba.hse.ru/" --city "Москва"
+
+# Включить / отключить / удалить источник
+.venv/bin/python -m backend.services.parser.sources disable hse
+.venv/bin/python -m backend.services.parser.sources enable hse
+.venv/bin/python -m backend.services.parser.sources remove hse
+
+# Обойти все включённые источники из БД (или конкретный --slug)
+.venv/bin/python -m backend.services.parser.recursive_crawler
+.venv/bin/python -m backend.services.parser.recursive_crawler --slug itmo
+```
 
 ## Данные и консультант
 

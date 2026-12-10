@@ -6,16 +6,16 @@
 
 ## Быстрый запуск
 
-В корне проекта выполните команды. Для локального запуска достаточно Docker с Compose, отдельный файл `.env` не требуется.
+Достаточно Docker с Compose, файл `.env` не требуется.
 
 ```sh
 docker compose up --build -d --wait
 curl -fsS http://localhost:8080/health
 ```
 
-Откройте [главную](http://localhost:8080/) или сразу [анкету](http://localhost:8080/anketa). Документация API доступна по адресу [localhost:8080/docs](http://localhost:8080/docs). Если порт занят, задайте другой, например `MARSHRUT_PORT=8081 docker compose up --build -d --wait`.
+Откройте [главную](http://localhost:8080/) или сразу [анкету](http://localhost:8080/anketa). Документация API доступна по адресу [localhost:8080/docs](http://localhost:8080/docs). `docker compose down` останавливает сервисы, данные остаются в томах.
 
-Compose запускает PostgreSQL и приложение. Dockerfile собирает React через Vite, а FastAPI отдаёт готовый фронтенд и обрабатывает запросы к API. При старте backend создаёт таблицы приложения и дополняет старую схему профилей. `/health` проверяет соединение с базой.
+## Документация
 
 `docker compose down` останавливает сервисы. Профили, сессии и импортированные данные PostgreSQL сохраняются в томе `postgres_data`, а файлы парсера — в `parser_data`.
 
@@ -47,74 +47,26 @@ Compose запускает PostgreSQL и приложение. Dockerfile соб
 
 | Компонент | Что делает |
 | --- | --- |
-| `scrape_msu.py`, `scrape_spbu.py` | Собирают сведения с официальных страниц и из PDF вузов. |
-| `sync.py`, `db.py` | Загружают снимки в PostgreSQL и отслеживают изменения записей по хэшу. |
-| `build_kb.py` | Выгружает `universities_kb.json` и Markdown-карточки вузов. |
-| `consult_agent.py` | Ищет программы и правила в PostgreSQL, формирует контекст для Hades и при заданной конфигурации может вызвать модель. |
-
-Связь направлена от сборщиков к модели. МГУ и СПбГУ обрабатываются существующими Python-скриптами, а Hades получает подготовленный контекст для ответов на вопросы о поступлении. Генерации исходного кода парсеров в составе проекта нет.
-
-Парсер запускается отдельной задачей Compose `parser`. Для первого импорта по готовым снимкам запустите её из корня проекта.
-
-```sh
-docker compose run --rm --build parser
-```
-
-Команда поднимает локальный PostgreSQL при необходимости, импортирует снимки и завершает работу. Результаты остаются в схеме `admissions` и в томе `parser_data`. Обычный запуск сайта поднимает только `app` и `db`.
-
-Парсер использует `DATABASE_URL` или отдельное подключение `PARSER_DATABASE_URL`. Для консультанта скопируйте `.env.example` в `.env`, укажите `HADES_MODEL`, `HADES_MODE` и адрес для выбранного режима. Настройка модели нужна для ответов через Hades. Импорт и просмотр контекста работают с PostgreSQL.
-
-```sh
-docker compose run --rm parser -m backend.services.parser.consult_agent \
-  --dry-run -q "Какие экзамены нужны для 01.03.02 в МГУ?"
-```
-
-Параметры Hades, запуск парсера из Python и обновление с сайтов описаны в [инструкции парсера](backend/services/parser/README.md).
+| [docs/README.md](docs/README.md) | Схема проекта и статус модулей |
+| [docs/frontend.md](docs/frontend.md) | Главная, анкета, экран сравнения, вход |
+| [docs/backend-api.md](docs/backend-api.md) | Эндпоинты, схемы, примеры запросов и ответов |
+| [docs/auth-and-db.md](docs/auth-and-db.md) | Аккаунты, сессии, таблицы PostgreSQL |
+| [docs/route-generation.md](docs/route-generation.md) | Как собираются маршруты сейчас и что должно быть |
+| [docs/parser.md](docs/parser.md) | Сборщики МГУ и СПбГУ, схема `admissions`, консультант Hades |
+| [docs/deploy.md](docs/deploy.md) | Docker, локальный запуск, сервер |
+| [security.md](security.md) | Защита данных и 152-ФЗ |
+| [IDEAS.md](IDEAS.md) | Идеи развития и сценарии для жюри |
 
 ## Структура репозитория
 
 | Путь | Содержимое |
 | --- | --- |
-| `frontend/` | React, Vite, главная, анкета и экран сравнения маршрутов. |
-| `backend/main.py` | Сборка приложения FastAPI и подготовка БД при старте. |
-| `backend/api/`, `backend/schemas/` | Маршруты HTTP и правила валидации. |
-| `backend/db/` | SQLAlchemy, подключение и таблицы приложения. |
-| `backend/services/` | Авторизация, сохранение планов, демонстрационная генерация и пакет парсера. |
-| `shared/questions.json` | Справочник классов, курсов, направлений и карточек интересов для фронтенда и backend. |
-| `policy_docs/` | Markdown-исходники страниц с документами. |
-| `Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml` | Сборка образа, локальный запуск и серверный деплой. |
-
-## Разработка без Docker
-
-Нужны Node.js 22.12+, Python 3.12+ и PostgreSQL, доступный с хоста. Создайте базу и подставьте свои параметры подключения.
-
-```sh
-python3 -m venv .venv
-.venv/bin/pip install -r backend/requirements.txt
-DATABASE_URL=postgresql://user:password@127.0.0.1:5432/marshrut \
-  SESSION_COOKIE_SECURE=false .venv/bin/uvicorn backend.main:app --reload
-```
-
-В другом терминале запустите Vite. Его dev-сервер проксирует запросы к `/api` в FastAPI на порту 8000.
-
-```sh
-cd frontend
-npm ci
-npm run dev
-```
-
-Для запуска самого парсера в той же виртуальной среде дополнительно установите `.venv/bin/pip install -r backend/services/parser/requirements.txt` из корня проекта.
-
-## Серверный деплой
-
-Скопируйте `.env.example` в `.env` и заполните `DATABASE_URL` и `PROJECT_CONTAINER_NAME`. На сервере используются внешний PostgreSQL, сеть `proxy_net` и Caddy, который направляет трафик на порт 80 контейнера по его имени. Оставьте `SESSION_COOKIE_SECURE=true` для HTTPS. [Требования к деплою](instruction_for_deploy)
-
-```sh
-docker compose -f docker-compose.prod.yml up --build -d --wait
-```
-
-Для ручного импорта из снимков на сервере запустите отдельную задачу `parser`.
-
-```sh
-docker compose -f docker-compose.prod.yml run --rm --build parser
-```
+| `frontend/` | React, Vite, главная, анкета и экран сравнения маршрутов |
+| `backend/main.py` | Сборка приложения FastAPI и подготовка БД при старте |
+| `backend/api/`, `backend/schemas/` | Маршруты HTTP и правила валидации |
+| `backend/db/` | SQLAlchemy, подключение и таблицы приложения |
+| `backend/services/` | Авторизация, сохранение планов, демонстрационная генерация и пакет парсера |
+| `shared/questions.json` | Справочник классов, курсов, направлений и карточек интересов |
+| `policy_docs/` | Markdown-исходники страниц с документами |
+| `docs/` | Документация по модулям |
+| `Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml` | Сборка образа, локальный запуск и серверный деплой |
