@@ -1,5 +1,4 @@
 import json
-from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -9,77 +8,112 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, StrictBool, StrictIn
 from ..config import ROOT
 
 
-questions = json.loads((ROOT / "shared/questions.json").read_text(encoding="utf-8"))
+def shared(name: str):
+    return json.loads((ROOT / "shared" / name).read_text(encoding="utf-8"))
+
+
+questions = shared("questions.json")
 education_options = {key for group in questions["education"].values() for key in group}
-interest_options = {pair["id"]: {option["id"] for option in pair["options"]} for pair in questions["interests"]}
-target_ids = {option["id"] for option in questions["targets"]}
+city_names = {city["code"]: city["name"] for city in shared("cities.json")["cities"]}
+specialty_codes = {specialty["code"] for specialty in shared("spo_specialties.json")["specialties"]}
+goal_groups = {goal["id"]: goal["group"] for goal in questions["goals"]}
+direction_ids = {option["id"] for group in questions["directions"] for option in group["options"]}
+skills = {skill["id"]: skill for skill in questions["skills"]}
+# The exam decides which mathematics papers exist.
+exam_subjects = {
+    "oge": set(questions["exam_subjects"]) - {"math_profile", "math_base"},
+    "ege": set(questions["exam_subjects"]) - {"math"},
+}
 
 
-class Restrictions(BaseModel):
-    online: StrictBool
-    relocation: StrictBool
-    budget: Annotated[StrictInt, Field(ge=0, le=10_000_000)]
-    weekly_time: Literal["1-2", "3-5", "6+"] | None = None
+def unique(values: list) -> bool:
+    return len(set(values)) == len(values)
 
 
-class Goal(BaseModel):
-    mode: Literal["known"]
-    targets: Annotated[list[str], Field(max_length=4)] = Field(default_factory=list)
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)] | None = None
-    deadline: date | None = None
-
-    @model_validator(mode="after")
-    def check_targets(self):
-        if (not self.targets and not self.text) or len(set(self.targets)) != len(self.targets) or set(self.targets) - target_ids:
-            raise ValueError("Укажи направления, которые хочешь сравнить.")
-        return self
-
-
-class Exploration(BaseModel):
-    mode: Literal["explore"]
-    interests: dict[str, str]
-
-    @model_validator(mode="after")
-    def check_choices(self):
-        if self.interests.keys() != interest_options.keys() or any(
-            answer not in interest_options[key] for key, answer in self.interests.items()
-        ):
-            raise ValueError("Выбери по одной карточке в каждой паре.")
-        return self
-
-
-class Consent(BaseModel):
-    age: Literal["minor", "adult"]
-    processing: Literal[True]
-    parent: StrictBool = False
-
-    @model_validator(mode="after")
-    def check_parent(self):
-        if self.age == "minor" and not self.parent:
-            raise ValueError("Нужно согласие родителя или законного представителя.")
-        if self.age == "adult" and self.parent:
-            raise ValueError("Подтверждение родителя предусмотрено для несовершеннолетних.")
-        return self
-
-
-class RoutePreferences(BaseModel):
+class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    education: str
-    city: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)]
-    restrictions: Restrictions
-    preparation: Literal["start", "basics", "experience"] | None = None
-    direction: Annotated[Goal | Exploration, Field(discriminator="mode")]
+
+class ExamResult(StrictModel):
+    """A passed exam. Mock exams and plans are not stored."""
+
+    exam_type: Literal["oge", "ege"]
+    subject: str
+    score: Annotated[StrictInt, Field(ge=0, le=100)]
 
     @model_validator(mode="after")
-    def check_education(self):
+    def check_subject(self):
+        if self.subject not in exam_subjects[self.exam_type]:
+            raise ValueError("Выбери предмет экзамена из списка.")
+        return self
+
+
+def check_exams(exams: list[ExamResult]) -> None:
+    if not unique([(exam.exam_type, exam.subject) for exam in exams]):
+        raise ValueError("Один и тот же экзамен указан дважды.")
+
+
+SelfAssessment = Annotated[StrictInt, Field(ge=0, le=2)]
+
+
+class RoutePreferences(StrictModel):
+    """The short questionnaire. Skills and exams are filled later in the profile."""
+
+    education: str
+    spo_specialty_code: str | None = None
+    city_code: str
+    city_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)] | None = None
+    format: Literal["online", "offline", "any"]
+    relocation: StrictBool
+    paid_ok: StrictBool
+    weekly_time: Literal["0-2", "3-5", "6-10", "10+"]
+    # An empty list of goals or directions means "not decided yet".
+    goals: Annotated[list[str], Field(max_length=2)]
+    deadline: Literal["summer", "school_year", "1-2_years", "none"] | None = None
+    directions: Annotated[list[str], Field(max_length=5)]
+
+    @model_validator(mode="after")
+    def check_answers(self):
         if self.education not in education_options:
             raise ValueError("Выбери класс или курс СПО.")
+        student = self.education.startswith("spo_")
+        if student and self.spo_specialty_code not in specialty_codes:
+            raise ValueError("Выбери специальность в колледже.")
+        if not student and self.spo_specialty_code is not None:
+            raise ValueError("Специальность указывается только для студентов СПО.")
+
+        if self.city_code not in city_names:
+            raise ValueError("Выбери город из списка.")
+        if self.city_code != "other":
+            self.city_name = city_names[self.city_code]
+        elif self.city_name is None:
+            raise ValueError("Укажи название города.")
+
+        groups = [goal_groups.get(goal) for goal in self.goals]
+        if None in groups or not unique(groups):
+            raise ValueError("Выбери не больше одной цели про учёбу и одной про работу.")
+        if student and "admission_college" in self.goals:
+            raise ValueError("Поступление в колледж доступно только школьникам.")
+        if bool(self.goals) != (self.deadline is not None):
+            raise ValueError("Укажи срок, если выбрал цель." if self.goals else "Срок указывается только вместе с целью.")
+
+        if not unique(self.directions) or set(self.directions) - direction_ids:
+            raise ValueError("Выбери до пяти направлений из списка.")
         return self
 
 
 class Questionnaire(RoutePreferences):
-    consent: Consent
+    age_group: Literal["under_18", "adult"]
+    consent_processing: Literal[True]
+    consent_parent: StrictBool = False
+
+    @model_validator(mode="after")
+    def check_parent(self):
+        if self.age_group == "under_18" and not self.consent_parent:
+            raise ValueError("Нужно согласие родителя или законного представителя.")
+        if self.age_group == "adult" and self.consent_parent:
+            raise ValueError("Подтверждение родителя предусмотрено для несовершеннолетних.")
+        return self
 
 
 RouteId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")]

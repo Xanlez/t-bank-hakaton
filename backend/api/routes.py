@@ -28,7 +28,7 @@ class OnboardingResult(GenerationResult):
 
 @router.post("/routes", response_model=OnboardingResult, dependencies=write_dependencies)
 def propose_routes(answers: Questionnaire, request: Request, response: Response, db: DatabaseSession):
-    preferences = RoutePreferences.model_validate(answers.model_dump(exclude={"consent"}))
+    preferences = RoutePreferences.model_validate(answers.model_dump(exclude={"age_group", "consent_processing", "consent_parent"}))
     result = generate_routes(preferences)
     draft, token = create_draft(db, request.cookies.get(ONBOARDING_COOKIE_NAME), answers, result)
     set_onboarding_cookie(response, token)
@@ -58,4 +58,4 @@ def save_profile(selection: OnboardingSelection, request: Request, response: Res
     else:
         saved = save_account_progress(db, account.id, selection)
     db.commit()
-    return account_response(account.email, saved)
+    return account_response(db, account, saved)

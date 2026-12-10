@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from ..config import AUTH_WINDOW_SECONDS, SESSION_SECONDS
 from ..db.models import Account, AuthAttempt, LoginSession, UserOnboarding
+from .onboarding import saved_answers
 
 
 PASSWORDS = PasswordHash.recommended()
@@ -75,9 +76,9 @@ def auth_limit_exceeded(db: Session, host: str, email: str) -> bool:
     return exceeded
 
 
-def account_response(email: str, profile: UserOnboarding | None):
+def account_response(db: Session, account: Account, saved: UserOnboarding | None):
     return {"account": {
-        "email": email,
-        "answers": profile.answers if profile else None,
-        "plan": profile.route_plan if profile else None,
+        "email": account.email,
+        "answers": saved_answers(db, account.id),
+        "plan": saved.route_plan if saved else None,
     }}

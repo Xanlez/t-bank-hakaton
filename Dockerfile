@@ -27,6 +27,8 @@ COPY backend/__init__.py backend/config.py ./backend/
 COPY backend/db ./backend/db
 COPY backend/services/__init__.py ./backend/services/
 COPY backend/services/parser ./backend/services/parser
+# Source files can arrive readable only by their owner; the service runs as another user.
+RUN chmod -R a+rX /app
 RUN install -d -o 10001 -g 10001 /var/lib/tfuture-parser
 USER 10001:10001
 ENTRYPOINT ["python"]
@@ -43,6 +45,8 @@ COPY backend/schemas ./backend/schemas
 COPY backend/services/*.py ./backend/services/
 COPY shared ./shared
 COPY --from=frontend /app/frontend/dist ./frontend/dist
+# Source files can arrive readable only by their owner; the service runs as another user.
+RUN chmod -R a+rX /app
 USER 10001:10001
 EXPOSE 80
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "80"]

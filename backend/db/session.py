@@ -9,7 +9,10 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from ..config import AUTH_WINDOW_SECONDS
-from .models import AuthAttempt, Base, LoginSession, TemporaryOnboarding, UserOnboarding
+from .models import AuthAttempt, Base, LoginSession, Onboarding, TemporaryOnboarding, UserOnboarding
+
+
+PROFILE_COLUMNS = {"skill_math", "skill_algorithms", "skill_programming", "skill_english", "exams_passed"}
 
 
 def expired_onboardings():
@@ -42,6 +45,16 @@ def prepare_database(engine: Engine) -> None:
                     ADD COLUMN IF NOT EXISTS consent_recorded_at timestamptz
                 """
             )
+
+        # Answers moved to the onboarding table, so this table keeps only the plan for new accounts.
+        answers = next(column for column in inspect(connection).get_columns(UserOnboarding.__tablename__) if column["name"] == "answers")
+        if not answers["nullable"]:
+            connection.exec_driver_sql("ALTER TABLE user_onboardings ALTER COLUMN answers DROP NOT NULL")
+
+        # Skills and exams moved from the questionnaire to the profile, so they can stay empty.
+        for column in inspect(connection).get_columns(Onboarding.__tablename__):
+            if column["name"] in PROFILE_COLUMNS and not column["nullable"]:
+                connection.exec_driver_sql(f'ALTER TABLE onboarding ALTER COLUMN {column["name"]} DROP NOT NULL')
 
         for model in (LoginSession, AuthAttempt):
             for index in model.__table__.indexes:

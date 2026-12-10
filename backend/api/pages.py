@@ -14,6 +14,7 @@ def hero():
 
 @router.get("/")
 @router.get("/anketa")
+@router.get("/profile")
 def frontend():
     if not (DIST / "index.html").is_file():
         raise HTTPException(404, "Собери фронтенд или запусти Vite.")

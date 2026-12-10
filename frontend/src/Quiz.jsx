@@ -1,157 +1,170 @@
 import React, { useEffect, useRef, useState } from 'react';
 import questions from '../../shared/questions.json';
+import { cities } from '../../shared/cities.json';
+import { specialties } from '../../shared/spo_specialties.json';
 import { api } from './api.js';
 
+const isStudent = form => Boolean(form.education?.startsWith('spo_'));
+
+// One question per step. Skills, exams and achievements are asked later in the profile, so the questionnaire stays short.
+// A step with a condition is asked only when an earlier answer calls for it.
 const steps = [
-  ['Где ты сейчас учишься?', 'Класс или курс определяет, какие варианты можно рассматривать. Город поможет учесть очное обучение.'],
-  ['Что ты можешь выделить на подготовку?', 'Укажи реальный темп и условия, которые тебе подходят.'],
-  ['Какие варианты хочешь сравнить?', 'Отметь до четырёх вариантов. Если пока не определился, начни с подбора по интересам.'],
-  null,
-  ['Согласия', 'Ответы, маршруты и отметки хранятся 24 часа после анкеты. Чтобы сохранить их дольше, перенеси результаты в аккаунт.'],
+  { id: 'education', title: 'В каком ты классе или на каком курсе?', description: 'От этого зависит, какие варианты можно рассматривать.' },
+  { id: 'specialty', title: 'На какой специальности учишься?', description: 'Специальность помогает подобрать продолжение учёбы и работу.', when: isStudent },
+  { id: 'city', title: 'В каком городе ты живёшь?', description: 'Город нужен, чтобы учесть очные варианты рядом с тобой.' },
+  { id: 'format', title: 'В каком формате удобно заниматься?', description: 'Покажем варианты, которые подходят по формату.' },
+  { id: 'relocation', title: 'Готов переехать ради учёбы или работы?', description: 'Если да, покажем варианты и в других городах.' },
+  { id: 'paid_ok', title: 'Готов платить за подготовку?', description: 'Если нет, оставим только бесплатные варианты.' },
+  { id: 'weekly_time', title: 'Сколько часов в неделю есть на подготовку?', description: 'Укажи реальный темп, который получится выдерживать.' },
+  { id: 'goals', title: 'К чему хочешь прийти?', description: 'Можно выбрать одну цель про учёбу и одну про работу. Если пока не знаешь, ничего не отмечай.' },
+  { id: 'deadline', title: 'К какому сроку хочешь подготовиться?', description: 'От срока зависит, как распределить шаги.', when: form => form.goals?.length > 0 },
+  { id: 'directions', title: 'Какие направления ИТ интересны?', description: 'Отметь до пяти. Если пока не знаешь, пропусти этот шаг: покажем варианты шире.' },
+  { id: 'age_group', title: 'Сколько тебе лет?', description: 'От возраста зависят правила согласия и доступные стажировки и работа.' },
+  { id: 'consent', title: 'Согласия', description: 'Ответы, маршруты и отметки хранятся 24 часа после анкеты. Чтобы сохранить их дольше, перенеси результаты в аккаунт.' },
 ];
 
-function OptionGroup({ label, name, options, value, onChange, cards = false }) {
-  return <fieldset className="quiz-fieldset">
-    <legend>{label}</legend>
-    <div className={cards ? 'answer-list comparison-grid' : 'answer-list'}>
-      {options.map(option => <label className="answer" key={option.id}>
-        <input type="radio" name={name} value={option.id} checked={value === option.id} onChange={() => onChange(option.id)} required />
-        <span>
-          {option.description ? <><strong>{option.title}</strong><small>{option.description}</small></> : option.title}
-        </span>
-      </label>)}
-    </div>
-  </fieldset>;
+function Options({ name, options, value, onChange }) {
+  return <div className="answer-list">
+    {options.map(option => <label className="answer" key={option.id}>
+      <input type="radio" name={name} value={option.id} checked={value === option.id} onChange={() => onChange(option.id)} required />
+      <span>{option.title}</span>
+    </label>)}
+  </div>;
 }
 
+const choices = values => Object.entries(values).map(([id, title]) => ({ id, title }));
 const yesNo = [{ id: 'yes', title: 'Да' }, { id: 'no', title: 'Нет' }];
-const ageOptions = [{ id: 'minor', title: 'До 18 лет' }, { id: 'adult', title: '18 лет и старше' }];
-const budgetOptions = [
-  { id: 'free', title: 'Ищу бесплатную подготовку' },
-  { id: 'limit', title: 'Готов платить за подготовку' },
-];
-const timeOptions = [
-  { id: '1-2', title: '1–2 часа' },
-  { id: '3-5', title: '3–5 часов' },
-  { id: '6+', title: '6 часов или больше' },
-];
-const preparationOptions = [
-  { id: 'start', title: 'Пока только начинаю' },
-  { id: 'basics', title: 'Пробовал решать задачи или проходил курсы' },
-  { id: 'experience', title: 'Уже есть проект, опыт работы или результат олимпиады' },
-];
+// Plain single-choice questions: the answer is stored under the step id.
+const singleChoice = {
+  format: choices(questions.formats),
+  relocation: yesNo,
+  paid_ok: yesNo,
+  weekly_time: choices(questions.weekly_time),
+  deadline: choices(questions.deadlines),
+};
 
-function QuizFields({ step, form, update }) {
-  if (step === 0) return <>
+// Cities that share a name are told apart by region.
+const repeatedCities = cities.map(city => city.name).filter((name, index, names) => names.indexOf(name) !== index);
+const cityLabel = city => repeatedCities.includes(city.name) ? `${city.name}, ${city.region}` : city.name;
+const cityCodes = Object.fromEntries(cities.map(city => [cityLabel(city).toLowerCase(), city.code]));
+const cityLabels = Object.fromEntries(cities.map(city => [city.code, cityLabel(city)]));
+const findCity = label => cityCodes[(label ?? '').trim().toLowerCase()];
+
+function QuizFields({ id, title, form, update }) {
+  if (id in singleChoice) return <Options name={id} options={singleChoice[id]} value={form[id]} onChange={value => update({ [id]: value })} />;
+
+  if (id === 'education') return <div className="quiz-field"><select className="education-select" aria-label={title} value={form.education ?? ''} required onChange={event => {
+    const education = event.target.value;
+    // Students of colleges do not choose between colleges again.
+    update({ education, goals: education.startsWith('spo_') ? (form.goals ?? []).filter(goal => goal !== 'admission_college') : form.goals });
+  }}>
+    <option value="" disabled hidden>Выбери класс или курс</option>
+    {Object.entries(questions.education).map(([group, values]) => <optgroup label={group} key={group}>
+      {Object.entries(values).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+    </optgroup>)}
+  </select></div>;
+
+  if (id === 'specialty') return <div className="quiz-field"><select aria-label={title} value={form.spo_specialty_code ?? ''} required onChange={event => update({ spo_specialty_code: event.target.value })}>
+    <option value="" disabled hidden>Выбери специальность</option>
+    {specialties.map(item => <option value={item.code} key={item.code}>{item.code === 'other' ? item.title : `${item.code} ${item.title}`}</option>)}
+  </select></div>;
+
+  if (id === 'city') return <>
     <div className="quiz-field">
-      <label htmlFor="education">Класс или курс СПО</label>
-      <select className="education-select" id="education" value={form.education ?? ''} required onChange={event => update({ education: event.target.value })}>
-        <option value="" disabled hidden>Выбери класс или курс</option>
-        {Object.entries(questions.education).map(([group, values]) => <optgroup label={group} key={group}>
-          {Object.entries(values).map(([id, label]) => <option value={id} key={id}>{label}</option>)}
-        </optgroup>)}
-      </select>
+      <input value={form.city ?? ''} list="cities" aria-label={title} required maxLength={120} placeholder="Начни вводить название" autoComplete="off" onChange={event => update({ city: event.target.value })} />
+      <datalist id="cities">{cities.map(city => <option value={cityLabel(city)} key={city.code} />)}</datalist>
+      <span className="field-note">Выбери город из списка. Если его нет, выбери «Другой город».</span>
     </div>
-    <label className="quiz-field">Город
-      <input value={form.city ?? ''} required minLength={2} maxLength={80} placeholder="Например, Казань" onChange={event => update({ city: event.target.value })} />
-    </label>
-  </>;
-
-  if (step === 1) return <>
-    <div className="comparison-grid paired-questions">
-      <OptionGroup label="Подходит онлайн-подготовка?" name="online" options={yesNo} value={form.online} onChange={online => update({ online })} />
-      <OptionGroup label="Готов переехать ради учёбы или работы?" name="relocation" options={yesNo} value={form.relocation} onChange={relocation => update({ relocation })} />
-    </div>
-    <OptionGroup label="Сколько часов в неделю есть на подготовку?" name="weekly-time" options={timeOptions} value={form.weeklyTime} onChange={weeklyTime => update({ weeklyTime })} />
-    <OptionGroup label="Сколько можешь тратить на подготовку в месяц?" name="budget" options={budgetOptions} value={form.budgetMode} onChange={budgetMode => update({ budgetMode })} />
-    {form.budgetMode === 'limit' && <label className="quiz-field">Лимит в месяц, ₽
-      <input type="number" inputMode="numeric" min="1" max="10000000" step="1" value={form.budget ?? ''} required onChange={event => update({ budget: event.target.value })} />
+    {findCity(form.city) === 'other' && <label className="quiz-field">Название города
+      <input value={form.city_name ?? ''} required minLength={2} maxLength={80} placeholder="Например, Кукмор" onChange={event => update({ city_name: event.target.value })} />
     </label>}
   </>;
 
-  if (step === 2) {
-    const targets = form.targets ?? [];
-    return <fieldset className="quiz-fieldset">
-      <legend>Учёба и карьера</legend>
-      <div className="answer-list">
-        {questions.targets.map(option => <label className="answer" key={option.id}>
-          <input type="checkbox" checked={targets.includes(option.id)} disabled={targets.length === 4 && !targets.includes(option.id)} onChange={event => {
-            const next = event.target.checked ? [...targets, option.id] : targets.filter(id => id !== option.id);
-            update({ targets: next, mode: next.length ? 'known' : undefined });
-          }} />
-          <span><strong>{option.title}</strong><small>{option.description}</small></span>
-        </label>)}
-        <label className="answer">
-          <input type="checkbox" checked={form.mode === 'explore'} onChange={event => update({
-            mode: event.target.checked ? 'explore' : undefined, targets: [],
-          })} />
-          <span><strong>Ещё выбираю, что мне подходит</strong><small>Подобрать варианты по моим интересам.</small></span>
-        </label>
-      </div>
-    </fieldset>;
+  if (id === 'goals') {
+    const goals = form.goals ?? [];
+    return <div className="answer-list">
+      {questions.goals.filter(goal => !(isStudent(form) && goal.id === 'admission_college')).map(goal => <label className="answer" key={goal.id}>
+        <input type="checkbox" checked={goals.includes(goal.id)} onChange={event => {
+          // A new goal replaces the other goal of its group: study or work.
+          const others = goals.filter(other => questions.goals.find(item => item.id === other).group !== goal.group);
+          const next = event.target.checked ? [...others, goal.id] : goals.filter(other => other !== goal.id);
+          update({ goals: next, deadline: next.length ? form.deadline : undefined });
+        }} />
+        <span><strong>{goal.title}</strong><small>{goal.description}</small></span>
+      </label>)}
+    </div>;
   }
 
-  if (step === 3) return <>
-    <OptionGroup label="Какой у тебя опыт в ИТ?" name="preparation" options={preparationOptions} value={form.preparation} onChange={preparation => update({ preparation })} />
-    {form.mode === 'known' ? <label className="quiz-field">Есть срок, к которому хочешь подготовиться?
-      <input type="date" value={form.deadline ?? ''} onChange={event => update({ deadline: event.target.value })} />
-      <span className="field-note">Можно пропустить, если даты пока нет.</span>
-    </label> : questions.interests.map(pair => <OptionGroup key={pair.id} label={pair.title} name={pair.id} options={pair.options}
-      value={form.interests?.[pair.id]} onChange={choice => update({ interests: { ...form.interests, [pair.id]: choice } })} cards />)}
+  if (id === 'directions') {
+    const directions = form.directions ?? [];
+    return questions.directions.map(group => <fieldset className="quiz-fieldset" key={group.title}>
+      <legend>{group.title}</legend>
+      <div className="answer-list comparison-grid">
+        {group.options.map(option => <label className="answer" key={option.id}>
+          <input type="checkbox" checked={directions.includes(option.id)} disabled={directions.length === 5 && !directions.includes(option.id)} onChange={event => update({
+            directions: event.target.checked ? [...directions, option.id] : directions.filter(other => other !== option.id),
+          })} />
+          <span><strong>{option.title}</strong><small>{option.description}</small></span>
+        </label>)}
+      </div>
+    </fieldset>);
+  }
+
+  if (id === 'age_group') return <>
+    <Options name="age" options={choices(questions.age_groups)} value={form.age_group} onChange={age_group => update({ age_group, consent_parent: false })} />
+    {form.age_group === 'under_18' && <p className="policy-notice">Для стажировок и работы могут действовать ограничения по возрасту. Мы подскажем, где это важно.</p>}
   </>;
 
   return <>
-    <OptionGroup label="Возраст" name="age" options={ageOptions} value={form.age} onChange={age => update({ age, parent: false })} />
     <div className="form-policy-links">
       <a href="/privacy" target="_blank" rel="noopener">Политика обработки персональных данных</a>
       <a href="/consent" target="_blank" rel="noopener">Проект согласия на обработку данных</a>
     </div>
     <label className="answer consent-check">
-      <input type="checkbox" checked={form.processing ?? false} required onChange={event => update({ processing: event.target.checked })} />
+      <input type="checkbox" checked={form.consent_processing ?? false} required onChange={event => update({ consent_processing: event.target.checked })} />
       <span>Соглашаюсь на обработку ответов для подбора маршрутов, хранение результата на 24 часа и перенос в аккаунт по моему запросу.</span>
     </label>
-    {form.age === 'minor' && <label className="answer consent-check">
-      <input type="checkbox" checked={form.parent ?? false} required onChange={event => update({ parent: event.target.checked })} />
+    {form.age_group === 'under_18' && <label className="answer consent-check">
+      <input type="checkbox" checked={form.consent_parent ?? false} required onChange={event => update({ consent_parent: event.target.checked })} />
       <span>Подтверждаю, что родитель или законный представитель согласен на обработку ответов.</span>
     </label>}
   </>;
 }
 
 function toQuestionnaire(form) {
+  const student = isStudent(form);
+  const city_code = findCity(form.city);
+  const goals = form.goals ?? [];
   return {
     education: form.education,
-    city: form.city.trim(),
-    restrictions: {
-      online: form.online === 'yes',
-      relocation: form.relocation === 'yes',
-      budget: form.budgetMode === 'free' ? 0 : Number(form.budget),
-      weekly_time: form.weeklyTime,
-    },
-    preparation: form.preparation,
-    direction: form.mode === 'known'
-      ? { mode: 'known', targets: form.targets, deadline: form.deadline || null }
-      : { mode: 'explore', interests: form.interests },
-    consent: { age: form.age, processing: form.processing, parent: form.age === 'minor' && form.parent === true },
+    spo_specialty_code: student ? form.spo_specialty_code : null,
+    city_code,
+    city_name: city_code === 'other' ? form.city_name.trim() : null,
+    format: form.format,
+    relocation: form.relocation === 'yes',
+    paid_ok: form.paid_ok === 'yes',
+    weekly_time: form.weekly_time,
+    goals,
+    deadline: goals.length ? form.deadline : null,
+    directions: form.directions ?? [],
+    age_group: form.age_group,
+    consent_processing: form.consent_processing,
+    consent_parent: form.age_group === 'under_18' && form.consent_parent === true,
   };
 }
 
 function fromQuestionnaire(answers) {
   return {
-    education: answers.education,
-    city: answers.city,
-    online: answers.restrictions.online ? 'yes' : 'no',
-    relocation: answers.restrictions.relocation ? 'yes' : 'no',
-    budgetMode: answers.restrictions.budget ? 'limit' : 'free',
-    budget: answers.restrictions.budget || '',
-    weeklyTime: answers.restrictions.weekly_time,
-    preparation: answers.preparation,
-    mode: answers.direction.mode,
-    targets: answers.direction.targets,
-    deadline: answers.direction.deadline,
-    interests: answers.direction.interests,
-    ...answers.consent,
+    ...answers,
+    city: cityLabels[answers.city_code],
+    relocation: answers.relocation ? 'yes' : 'no',
+    paid_ok: answers.paid_ok ? 'yes' : 'no',
+    deadline: answers.deadline ?? undefined,
   };
 }
+
+// Answers saved before the questionnaire changed have another shape and cannot fill the form.
+const currentAnswers = answers => Boolean(answers?.city_code) && !('exams_passed' in answers);
 
 function onboardingSelection(result) {
   return {
@@ -302,7 +315,7 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
   useEffect(() => {
     let active = true;
     api('/onboarding').then(({ onboarding }) => {
-      if (!active || touched.current || !onboarding) return;
+      if (!active || touched.current || !currentAnswers(onboarding?.answers)) return;
       setForm(fromQuestionnaire(onboarding.answers));
       setResult(restorePlan(onboarding.answers, onboarding.plan, onboarding.id));
     }).catch(failure => {
@@ -314,7 +327,7 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
   }, []);
 
   useEffect(() => {
-    if (restoring || !account?.plan || touched.current || result?.onboardingId) return;
+    if (restoring || !account?.plan || !currentAnswers(account.answers) || touched.current || result?.onboardingId) return;
     setForm(fromQuestionnaire(account.answers));
     setResult(restorePlan(account.answers, account.plan));
   }, [account, restoring, result?.onboardingId]);
@@ -343,18 +356,23 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
     setError('');
   }
 
+  // Earlier answers decide which questions are asked, so the list is rebuilt on every change.
+  const asked = steps.filter(item => !item.when || item.when(form));
+  const current = asked[Math.min(step, asked.length - 1)];
+  const { title, description } = current;
+
   async function advance(event) {
     event.preventDefault();
     touched.current = true;
-    if (step === 0 && form.city.trim().length < 2) {
+    if (current.id === 'city' && !findCity(form.city)) {
+      setError('Выбери город из списка или «Другой город».');
+      return;
+    }
+    if (current.id === 'city' && findCity(form.city) === 'other' && form.city_name.trim().length < 2) {
       setError('Укажи название города.');
       return;
     }
-    if (step === 2 && form.mode !== 'explore' && !form.targets?.length) {
-      setError('Отметь хотя бы один вариант или подбери варианты по интересам.');
-      return;
-    }
-    if (step < steps.length - 1) {
+    if (step < asked.length - 1) {
       shouldFocus.current = true;
       setStep(step + 1);
       return;
@@ -375,13 +393,10 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
     }
   }
 
-  const [title, description] = steps[step] ?? (form.mode === 'known'
-    ? ['С чего ты начинаешь?', 'Укажи опыт и дату, если уже есть дедлайн.']
-    : ['Что тебе было бы интересно попробовать?', 'Расскажи о своём опыте и выбери одну карточку в каждой паре.']);
 
   const activeResult = result?.onboardingId === savedDraftId ? { ...result, onboardingId: null } : result;
 
-  return <main className={result ? 'shell quiz-page results-page' : `shell quiz-page step-${step + 1}`}>
+  return <main className={result ? 'shell quiz-page results-page' : 'shell quiz-page'}>
     <a className="back-link" href="/">На главную</a>
     {restoring ? <p className="muted save-status" role="status">Загружаем анкету…</p> : activeResult ? <RouteResults
       result={activeResult} heading={heading} onChange={changeResult} onSave={onSave} status={status || draftError}
@@ -394,14 +409,13 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
       setStep(0);
       setResult(null);
     }} /> : <section className="quiz-panel" aria-labelledby="question-title">
-      <div className="progress-label">Шаг {step + 1} из {steps.length}</div>
-      <progress aria-label="Прогресс анкеты" value={step + 1} max={steps.length} />
+      <progress aria-label="Прогресс анкеты" value={step + 1} max={asked.length} />
       <h1 id="question-title" tabIndex={-1} ref={heading}>{title}</h1>
       <p className="muted">{description}</p>
       <form className="quiz-form" onSubmit={advance}>
         <fieldset className="quiz-fields" disabled={loading}>
           <legend className="visually-hidden">{title}</legend>
-          <QuizFields step={step} form={form} update={update} />
+          <QuizFields id={current.id} title={title} form={form} update={update} />
         </fieldset>
         {error && <p className="field-error" role="alert">{error}</p>}
         <div className="quiz-actions">
@@ -411,7 +425,7 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
             setStep(step - 1);
           }}>Назад</button>}
           <button className="button button-primary quiz-next" type="submit" disabled={loading}>
-            {loading ? 'Подбираем маршруты…' : step === steps.length - 1 ? 'Показать маршруты' : 'Далее'}
+            {loading ? 'Подбираем маршруты…' : step === asked.length - 1 ? 'Показать маршруты' : 'Далее'}
           </button>
         </div>
       </form>

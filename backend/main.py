@@ -11,7 +11,7 @@ from sqlalchemy.exc import OperationalError, SQLAlchemyError, TimeoutError as Po
 from sqlalchemy.orm import sessionmaker
 from starlette.concurrency import run_in_threadpool
 
-from .api import auth, pages, routes
+from .api import auth, pages, profile, routes
 from .config import DIST
 from .db.session import DatabaseSession, create_database_engine, expired_onboardings, prepare_database
 
@@ -89,6 +89,7 @@ def health(db: DatabaseSession):
 
 app.include_router(auth.router)
 app.include_router(routes.router)
+app.include_router(profile.router)
 app.include_router(pages.router)
 
 if (DIST / "assets").is_dir():

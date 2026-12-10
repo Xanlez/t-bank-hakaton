@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Quiz from './Quiz.jsx';
+import Profile from './Profile.jsx';
 import { api } from './api.js';
 import logo from './tbank-shield.svg';
 import { policyLinks } from './policy-links.js';
@@ -99,7 +100,8 @@ function AccountDialog({ dialogRef, account, onLogin, onLogout, signup, setSignu
     {account ? <>
       <h2 id="auth-title">Твой аккаунт</h2>
       <p className="muted account-email">{account.email}</p>
-      <a className="button button-primary full-width" href="/anketa">Открыть анкету</a>
+      <a className="button button-primary full-width" href="/profile">Открыть профиль</a>
+      <a className="button button-outline full-width account-link" href="/anketa">Открыть анкету</a>
       <button className="text-button auth-switch" onClick={logout} disabled={busy} type="button">Выйти из аккаунта</button>
     </> : <>
       <h2 id="auth-title">{signup ? 'Создать аккаунт' : 'Вход в Т-Будущее'}</h2>
@@ -131,6 +133,7 @@ function App() {
   const accountChanged = useRef(false);
   const path = location.pathname.replace(/\/$/, '') || '/';
   const quizPage = path === '/anketa';
+  const profilePage = path === '/profile';
   const policyTitle = Object.hasOwn(policyLinks, path) ? policyLinks[path] : null;
 
   useEffect(() => {
@@ -142,7 +145,8 @@ function App() {
   useEffect(() => {
     if (policyTitle) document.title = policyTitle + ' — Т-Будущее';
     if (quizPage) document.title = 'Подобрать маршрут — Т-Будущее';
-  }, [policyTitle, quizPage]);
+    if (profilePage) document.title = 'Профиль — Т-Будущее';
+  }, [policyTitle, quizPage, profilePage]);
 
   async function save(profile) {
     setBusy(true);
@@ -182,9 +186,12 @@ function App() {
     <header className="site-header">
       <div className="shell header-inner">
         <Brand />
-        <button className="button button-outline" type="button" disabled={busy} onClick={() => { pendingProfile.current = null; setSignup(false); dialog.current.showModal(); }}>
-          {account ? 'Аккаунт' : 'Войти'}
-        </button>
+        <div className="header-actions">
+          {account && !profilePage && <a className="button button-outline" href="/profile">Профиль</a>}
+          <button className="button button-outline" type="button" disabled={busy} onClick={() => { pendingProfile.current = null; setSignup(false); dialog.current.showModal(); }}>
+            {account ? 'Аккаунт' : 'Войти'}
+          </button>
+        </div>
       </div>
     </header>
     {quizPage ? <Quiz key={quizKey} account={account} savedDraftId={savedDraftId} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
@@ -194,7 +201,7 @@ function App() {
         setSignup(true);
         dialog.current.showModal();
       }
-    }} /> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>
+    }} /> : profilePage ? <Profile account={account} onRequestLogin={() => { pendingProfile.current = null; setSignup(false); dialog.current.showModal(); }} /> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>
       <PolicyDocument path={path} />
     </Suspense> : <Landing />}
     <footer className="site-footer">

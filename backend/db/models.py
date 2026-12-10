@@ -35,7 +35,8 @@ class UserOnboarding(Base):
     __tablename__ = "user_onboardings"
 
     account_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("accounts.id", ondelete="CASCADE"), primary_key=True)
-    answers: Mapped[dict] = mapped_column(JSONB)
+    # Answers saved before the typed onboarding table existed. New answers go to Onboarding and Exam.
+    answers: Mapped[dict | None] = mapped_column(JSONB)
     route_plan: Mapped[dict | None] = mapped_column(JSONB)
     consent_version: Mapped[str | None] = mapped_column(Text)
     consent_recorded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -114,12 +115,13 @@ class Onboarding(Base):
     goals: Mapped[list[str]] = mapped_column(TextList)
     deadline: Mapped[str | None] = mapped_column(Text)
     directions: Mapped[list[str]] = mapped_column(TextList)
-    skill_math: Mapped[int] = mapped_column(SmallInteger)
-    skill_algorithms: Mapped[int] = mapped_column(SmallInteger)
-    skill_programming: Mapped[int] = mapped_column(SmallInteger)
-    skill_english: Mapped[int] = mapped_column(SmallInteger)
-    # True requires at least one row in exams; the API checks this when it saves both.
-    exams_passed: Mapped[bool]
+    # Skills and exams are filled in the profile after the short questionnaire; NULL means "not answered yet".
+    skill_math: Mapped[int | None] = mapped_column(SmallInteger)
+    skill_algorithms: Mapped[int | None] = mapped_column(SmallInteger)
+    skill_programming: Mapped[int | None] = mapped_column(SmallInteger)
+    skill_english: Mapped[int | None] = mapped_column(SmallInteger)
+    # Follows the list of exams each time the profile is saved.
+    exams_passed: Mapped[bool | None]
     age_group: Mapped[str] = mapped_column(Text)
     consent_processing: Mapped[bool]
     consent_parent: Mapped[bool] = mapped_column(server_default=text("false"))
