@@ -4,6 +4,14 @@ from __future__ import annotations
 
 from .config import DB_SCHEMA, SPO_DB_SCHEMA
 
+VUZ_VIEW_NAMES = (
+    "v_organizations",
+    "v_count_by_region",
+    "v_programs",
+    "v_organization_specialties",
+    "v_specialty_prices",
+)
+
 VUZ_VIEWS = (
     f"""
 CREATE OR REPLACE VIEW {DB_SCHEMA}.v_organizations AS
@@ -39,7 +47,12 @@ SELECT
       WHERE l.organization_id = o.id) AS education_levels,
     o.parent_org_id,
     p.name AS parent_name,
-    o.card_url
+    o.card_url,
+    (SELECT count(*) FROM {DB_SCHEMA}.programs pr WHERE pr.organization_id = o.id) AS programs,
+    (SELECT min(pr.cost_of_study) FROM {DB_SCHEMA}.programs pr
+      WHERE pr.organization_id = o.id AND pr.cost_of_study > 0) AS min_cost,
+    (SELECT count(DISTINCT pr.specialty_id) FROM {DB_SCHEMA}.programs pr
+      WHERE pr.organization_id = o.id) AS specialties
 FROM {DB_SCHEMA}.organizations o
 LEFT JOIN {DB_SCHEMA}.cities      c  ON c.id  = o.city_id
 LEFT JOIN {DB_SCHEMA}.regions     r  ON r.id  = c.region_id
@@ -58,6 +71,87 @@ JOIN {DB_SCHEMA}.cities  c ON c.id = o.city_id
 JOIN {DB_SCHEMA}.regions r ON r.id = c.region_id
 GROUP BY r.id, r.name
 ORDER BY organizations DESC
+""",
+    f"""
+CREATE OR REPLACE VIEW {DB_SCHEMA}.v_programs AS
+SELECT
+    p.id                                   AS program_id,
+    o.id                                   AS organization_id,
+    coalesce(o.short_title, o.name)        AS organization,
+    o.full_title,
+    c.name                                 AS city,
+    r.name                                 AS region,
+    s.code                                 AS specialty_code,
+    s.name                                 AS specialty,
+    el.name                                AS level,
+    ef.name                                AS education_form,
+    pt.name                                AS place_type,
+    p.number_places,
+    p.cost_of_study,
+    p.cost_of_study_foreigner,
+    p.stage_admission_id,
+    p.attaching_portfolio,
+    p.medical_examination,
+    p.for_foreigners,
+    p.only_for_vo,
+    p.only_for_spo,
+    p.second_education_arts,
+    p.data_science,
+    p.top_data_science,
+    (SELECT string_agg(d.code || ' ' || d.name, '; ' ORDER BY d.code)
+       FROM {DB_SCHEMA}.program_directions pd
+       JOIN {DB_SCHEMA}.directions d ON d.id = pd.direction_id
+      WHERE pd.program_id = p.id)          AS directions,
+    (SELECT string_agg(v.name, '; ' ORDER BY v.name)
+       FROM {DB_SCHEMA}.program_variants_link pv
+       JOIN {DB_SCHEMA}.program_variants v ON v.id = pv.variant_id
+      WHERE pv.program_id = p.id)          AS program_names,
+    o.card_url
+FROM {DB_SCHEMA}.programs p
+JOIN {DB_SCHEMA}.organizations o ON o.id = p.organization_id
+LEFT JOIN {DB_SCHEMA}.cities c ON c.id = o.city_id
+LEFT JOIN {DB_SCHEMA}.regions r ON r.id = c.region_id
+LEFT JOIN {DB_SCHEMA}.specialties s ON s.id = p.specialty_id
+LEFT JOIN {DB_SCHEMA}.education_levels el ON el.id = p.education_level_id
+LEFT JOIN {DB_SCHEMA}.education_forms ef ON ef.id = p.education_form_id
+LEFT JOIN {DB_SCHEMA}.place_types pt ON pt.id = p.place_type_id
+""",
+    f"""
+CREATE OR REPLACE VIEW {DB_SCHEMA}.v_organization_specialties AS
+SELECT
+    o.id                                                      AS organization_id,
+    coalesce(o.short_title, o.name)                           AS organization,
+    s.code                                                    AS specialty_code,
+    s.name                                                    AS specialty,
+    count(*)                                                  AS programs,
+    coalesce(sum(p.number_places), 0)                         AS places,
+    min(p.cost_of_study) FILTER (WHERE p.cost_of_study > 0)    AS min_cost,
+    max(p.cost_of_study) FILTER (WHERE p.cost_of_study > 0)    AS max_cost,
+    count(*) FILTER (WHERE p.cost_of_study > 0)               AS paid_programs,
+    string_agg(DISTINCT el.name, ', ' ORDER BY el.name)        AS levels,
+    string_agg(DISTINCT ef.name, ', ' ORDER BY ef.name)        AS education_forms
+FROM {DB_SCHEMA}.programs p
+JOIN {DB_SCHEMA}.organizations o ON o.id = p.organization_id
+LEFT JOIN {DB_SCHEMA}.specialties s ON s.id = p.specialty_id
+LEFT JOIN {DB_SCHEMA}.education_levels el ON el.id = p.education_level_id
+LEFT JOIN {DB_SCHEMA}.education_forms ef ON ef.id = p.education_form_id
+GROUP BY o.id, o.short_title, o.name, s.id, s.code, s.name
+""",
+    f"""
+CREATE OR REPLACE VIEW {DB_SCHEMA}.v_specialty_prices AS
+SELECT
+    s.code                                                          AS specialty_code,
+    s.name                                                          AS specialty,
+    count(DISTINCT p.organization_id)                               AS organizations,
+    count(*)                                                        AS programs,
+    count(*) FILTER (WHERE p.cost_of_study > 0)                     AS paid_programs,
+    min(p.cost_of_study) FILTER (WHERE p.cost_of_study > 0)         AS min_cost,
+    round(avg(p.cost_of_study) FILTER (WHERE p.cost_of_study > 0), 2) AS avg_cost,
+    max(p.cost_of_study) FILTER (WHERE p.cost_of_study > 0)         AS max_cost,
+    coalesce(sum(p.number_places), 0)                               AS places
+FROM {DB_SCHEMA}.programs p
+JOIN {DB_SCHEMA}.specialties s ON s.id = p.specialty_id
+GROUP BY s.id, s.code, s.name
 """,
 )
 

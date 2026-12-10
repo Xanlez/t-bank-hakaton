@@ -44,6 +44,27 @@ LIST_PATH = "/api/vuz-navigator/public/v1/{year}/find-organizations"
 CARD_PATH = "/api/vuz-navigator/public/v1/{year}/organization/{org_id}"
 CARD_URL = "https://www.gosuslugi.ru/vuznavigator/universities/{org_id}"
 
+# Образовательные программы (специальности) с местами и ценами.
+PROGRAMS_PATH = "/api/vuz-navigator/public/v1/{year}/educational-programs/items"
+# Календарь приёма: сроки этапов зачисления.
+ADMISSION_EVENTS_PATH = "/api/vuz-navigator/public/v1/{year}/admission_events"
+# Ссылки карточки вуза: правила приёма, олимпиады, достижения, VK.
+USEFUL_LINKS_PATH = "/api/vuz-navigator/public/v1/{year}/organization-useful-links/{org_id}"
+
+# Тело POST для educational-programs/items: пустые фильтры + orgId.
+PROGRAM_FILTER = {
+    "educationLevelsIds": [],
+    "oksoCodes": [],
+    "educationFormsIds": [],
+    "subjectsEgeIds": [],
+}
+
+PROGRAM_PAGE_SIZE = 500
+ADMISSION_EVENT_PAGE_SIZE = 500
+
+# Ключи organization-useful-links, которые не являются ссылками.
+USEFUL_LINKS_SKIP = {"organizationId", "id"}
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
