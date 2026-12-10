@@ -1,13 +1,49 @@
 name: marshrut-local
 
+x-catalog-parser: &catalog-parser
+  image: marshrut-local-parser
+  build:
+    context: .
+    target: parser
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
+    INTERNSHIPS_DATABASE_URL: postgresql://marshrut:marshrut-local@internships-db:5432/internships
+  volumes:
+    - parser_data:/var/lib/tfuture-parser
+  depends_on:
+    db:
+      condition: service_healthy
+    internships-db:
+      condition: service_healthy
+
 services:
+  bot:
+    profiles: [bot]
+    build:
+      context: .
+      target: bot
+    env_file:
+      - path: .env
+        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
   app:
     build:
       context: .
       target: app
     environment:
       DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
+      INTERNSHIPS_DATABASE_URL: postgresql://marshrut:marshrut-local@internships-db:5432/internships
       SESSION_COOKIE_SECURE: "false"
+    env_file:
+      - path: .env
+        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:${MARSHRUT_PORT:-8080}:80"
     depends_on:
@@ -20,23 +56,16 @@ services:
       retries: 10
       start_period: 10s
 
-  parser:
+  catalog-init:
+    <<: *catalog-parser
     profiles: [parser]
-    build:
-      context: .
-      target: parser
-    env_file:
-      - path: .env
-        required: false
-    environment:
-      DATABASE_URL: postgresql://marshrut:marshrut-local@db:5432/marshrut
+    command: ["-m", "backend.services.parser.bootstrap"]
+
+  parser:
+    <<: *catalog-parser
+    profiles: [parser]
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    volumes:
-      - parser_data:/var/lib/tfuture-parser
-    depends_on:
-      db:
-        condition: service_healthy
 
   db:
     image: postgres:16-alpine
@@ -53,6 +82,22 @@ services:
       retries: 15
       start_period: 5s
 
+  internships-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: internships
+      POSTGRES_USER: marshrut
+      POSTGRES_PASSWORD: marshrut-local
+    volumes:
+      - internships_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U marshrut -d internships"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
 volumes:
+  internships_data:
   postgres_data:
   parser_data:

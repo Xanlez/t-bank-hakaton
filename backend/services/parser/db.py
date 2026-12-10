@@ -169,6 +169,19 @@ def get_engine():
     return engine
 
 
+@cache
+def get_read_engine():
+    return create_database_engine(os.getenv("PARSER_DATABASE_URL") or None)
+
+
+@contextmanager
+def get_read_conn():
+    with get_read_engine().begin() as conn:
+        conn.exec_driver_sql("SET TRANSACTION READ ONLY")
+        conn.exec_driver_sql("SET LOCAL search_path TO admissions, pg_catalog")
+        yield conn
+
+
 @contextmanager
 def get_conn():
     with get_engine().begin() as conn:

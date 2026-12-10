@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Quiz from './Quiz.jsx';
+import CareerAssistant from './CareerAssistant.jsx';
 import { api } from './api.js';
 import logo from './tbank-shield.svg';
 import { policyLinks } from './policy-links.js';
@@ -47,7 +48,7 @@ function Landing() {
         <h2 id="audience-title">Для школьников и студентов колледжей</h2>
         <p>Подойдёт, если только присматриваешься к ИТ или уже выбираешь, куда поступать и где получить первый опыт.</p>
       </div>
-      <a className="button button-primary" href="/anketa">Пройти анкету <span aria-hidden="true">→</span></a>
+      <a className="button button-outline" href="/assistant">Спросить про вуз или стажировку</a>
     </section>
   </main>;
 }
@@ -128,6 +129,7 @@ function App() {
   const accountChanged = useRef(false);
   const path = location.pathname.replace(/\/$/, '') || '/';
   const quizPage = path === '/anketa';
+  const assistantPage = path === '/assistant';
   const policyTitle = Object.hasOwn(policyLinks, path) ? policyLinks[path] : null;
 
   useEffect(() => {
@@ -139,7 +141,8 @@ function App() {
   useEffect(() => {
     if (policyTitle) document.title = policyTitle + ' — Т-Будущее';
     if (quizPage) document.title = 'Подобрать маршрут — Т-Будущее';
-  }, [policyTitle, quizPage]);
+    if (assistantPage) document.title = 'Вузы и стажировки — Т-Будущее';
+  }, [policyTitle, quizPage, assistantPage]);
 
   async function save(profile) {
     setBusy(true);
@@ -188,7 +191,10 @@ function App() {
         pendingProfile.current = profile;
         dialog.current.showModal();
       }
-    }} /> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>
+    }} /> : assistantPage ? <main className="shell quiz-page">
+      <a className="back-link" href="/">На главную</a>
+      <CareerAssistant standalone />
+    </main> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>
       <PolicyDocument path={path} />
     </Suspense> : <Landing />}
     <footer className="site-footer">

@@ -7,6 +7,7 @@ import heapq
 import io
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 
@@ -123,7 +124,9 @@ def extract_entities(text: str) -> dict:
     }
 
 
-def parse_html_node(url: str, html: str, allowed_domains: list[str] | None = None) -> tuple[str, str, list[str]]:
+def parse_html_node(
+    url: str, html: str, allowed_domains: list[str] | None = None, *, text_blocks: bool = False,
+) -> tuple[str, str, list[str]]:
     soup = BeautifulSoup(html, "lxml")
     title = re.sub(r"\s+", " ", soup.title.get_text(" ", strip=True)) if soup.title else url
 
@@ -137,15 +140,26 @@ def parse_html_node(url: str, html: str, allowed_domains: list[str] | None = Non
     for tag in soup(["script", "style", "noscript", "iframe", "svg", "canvas"]):
         tag.decompose()
 
+    tags = ["h1", "h2", "h3", "p", "li", "tr"]
+    if text_blocks:
+        for tag in soup(["nav", "footer"]):
+            tag.decompose()
+        tags += ["h4", "h5", "div", "summary", "button"]
+
     lines = []
-    for el in soup.find_all(["h1", "h2", "h3", "p", "li", "tr"]):
+    for el in soup.find_all(tags):
+        if el.name == "div" and el.find_parent(["p", "li", "tr", "button"]):
+            continue
         if el.name == "tr":
             cells = [re.sub(r"\s+", " ", td.get_text(" ", strip=True)) for td in el.find_all(["th", "td"])]
             row = " | ".join(c for c in cells if c)
             if row:
                 lines.append(row)
         else:
-            t = re.sub(r"\s+", " ", el.get_text(" ", strip=True))
+            text = el.get_text(" ", strip=True)
+            if el.name == "div" and el.find(tags):
+                text = " ".join(el.find_all(string=True, recursive=False)).strip()
+            t = re.sub(r"\s+", " ", text)
             if t and len(t) > 1:
                 lines.append(f"## {t}" if el.name in ("h1", "h2", "h3") else t)
 
@@ -174,6 +188,11 @@ def crawl_recursive(
     max_pages: int = 30,
     timeout_sec: int = 25,
     allowed_domains: list[str] | None = None,
+    url_allowed: Callable[[str], bool] | None = None,
+    ca_bundle: str | None = None,
+    text_blocks: bool = False,
+    excerpt_limit: int = 3000,
+    extra_html_text: Callable[[str, str], str] | None = None,
 ) -> dict:
     """Deterministically crawl start_url using priority-ordered recursive BFS."""
     start = normalize_url(start_url, start_url) or start_url
@@ -196,7 +215,21 @@ def crawl_recursive(
         visited.add(url)
 
         try:
-            resp = session.get(url, timeout=timeout_sec, allow_redirects=True)
+            if url_allowed is None:
+                resp = session.get(url, timeout=timeout_sec, allow_redirects=True)
+                page_url = url
+            else:
+                page_url = url
+                for _ in range(6):
+                    if not url_allowed(page_url):
+                        raise ValueError(f"URL outside crawl scope: {page_url}")
+                    with session.get(page_url, timeout=timeout_sec, allow_redirects=False, verify=ca_bundle) as response:
+                        if not response.is_redirect:
+                            resp = response
+                            break
+                        page_url = urljoin(page_url, response.headers["Location"])
+                else:
+                    raise ValueError("Too many redirects")
             resp.raise_for_status()
         except Exception as exc:
             pages.append({
@@ -213,7 +246,16 @@ def crawl_recursive(
         if url.lower().endswith(".pdf") or "application/pdf" in ctype:
             title, text, children = parse_pdf_node(url, resp.content)
         else:
-            title, text, children = parse_html_node(url, resp.text, allowed_domains)
+            html = resp.text
+            if text_blocks and "charset=" not in ctype:
+                # Requests defaults text/html without an HTTP charset to ISO-8859-1.
+                try:
+                    html = resp.content.decode("utf-8-sig")
+                except UnicodeDecodeError:
+                    pass
+            title, text, children = parse_html_node(page_url, html, allowed_domains, text_blocks=text_blocks)
+            if extra_html_text:
+                text = "\n".join(filter(None, (text, extra_html_text(page_url, html))))
 
         entities = extract_entities(text)
         page_hash = compute_sha256(f"{title}\n{text}")
@@ -224,14 +266,14 @@ def crawl_recursive(
             "title": title,
             "content_hash": page_hash,
             "text_length": len(text),
-            "excerpt": text[:3000],
+            "excerpt": text[:excerpt_limit],
             "entities": entities,
             "child_links_count": len(children),
         })
 
         if depth < max_depth:
             for child in children:
-                if child not in visited and child not in queued:
+                if child not in visited and child not in queued and (url_allowed is None or url_allowed(child)):
                     queued.add(child)
                     prio, _ = link_priority(child)
                     heapq.heappush(heap, (prio, depth + 1, child))

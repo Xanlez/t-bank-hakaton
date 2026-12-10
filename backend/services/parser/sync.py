@@ -24,13 +24,15 @@ def validate_snapshot(slug: str, folder: Path) -> None:
             raise ValueError(f"{slug}/{name}: пустой или неполный снимок")
 
 
-def collect_sources(staging_dir: Path, skip_scrape: bool, errors: list[str]) -> dict[str, Path]:
+def collect_sources(
+    staging_dir: Path, skip_scrape: bool, errors: list[str], slugs: tuple[str, ...] = tuple(REQUIRED_FILES),
+) -> dict[str, Path]:
     if not skip_scrape:
         from . import scrape_msu, scrape_spbu
         scrapers = {"msu": scrape_msu.main, "spbu": scrape_spbu.main}
 
     sources = {}
-    for slug in REQUIRED_FILES:
+    for slug in slugs:
         path = stored_source_dir(slug) if skip_scrape else staging_dir / slug
         try:
             if not skip_scrape:
@@ -44,10 +46,18 @@ def collect_sources(staging_dir: Path, skip_scrape: bool, errors: list[str]) -> 
     return sources
 
 
-def run_sync(skip_scrape: bool = False, force_kb: bool = False, with_crawler: bool = False) -> str:
+def run_sync(
+    skip_scrape: bool = False, force_kb: bool = False, with_crawler: bool = False, *, only_missing: bool = False,
+) -> str:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     with pg_db.sync_lock():
         with pg_db.get_conn() as conn:
+            slugs = tuple(REQUIRED_FILES)
+            if only_missing:
+                loaded = set(conn.exec_driver_sql("SELECT DISTINCT university_slug FROM programs").scalars())
+                slugs = tuple(slug for slug in slugs if slug not in loaded)
+                if not slugs:
+                    return "success"
             run_id = conn.exec_driver_sql(
                 "INSERT INTO sync_runs (started_at, status) VALUES (%s, 'running') RETURNING id",
                 (pg_db.now_iso(),),
@@ -57,7 +67,7 @@ def run_sync(skip_scrape: bool = False, force_kb: bool = False, with_crawler: bo
         errors = []
         try:
             with TemporaryDirectory(prefix="sync-", dir=DATA_DIR) as staging:
-                sources = collect_sources(Path(staging), skip_scrape, errors)
+                sources = collect_sources(Path(staging), skip_scrape, errors, slugs)
                 if sources:
                     counts.update(pg_db.load_all_to_db(sources))
                     if not skip_scrape:

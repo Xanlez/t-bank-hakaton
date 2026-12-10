@@ -26,11 +26,23 @@ COPY --from=parser-dependencies /opt/venv /opt/venv
 COPY backend/__init__.py backend/config.py ./backend/
 COPY backend/db ./backend/db
 COPY backend/services/__init__.py ./backend/services/
+COPY backend/services/assistant.py ./backend/services/
 COPY backend/services/parser ./backend/services/parser
+COPY backend/services/internships ./backend/services/internships
 RUN install -d -o 10001 -g 10001 /var/lib/tfuture-parser
 USER 10001:10001
 ENTRYPOINT ["python"]
 CMD ["-m", "backend.services.parser.sync", "--skip-scrape"]
+
+FROM python:3.12-slim AS bot
+WORKDIR /app
+ENV PATH="/opt/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+COPY --from=dependencies /opt/venv /opt/venv
+COPY backend/__init__.py backend/config.py ./backend/
+COPY backend/services/__init__.py backend/services/assistant.py ./backend/services/
+COPY backend/services/parser/__init__.py backend/services/parser/config.py ./backend/services/parser/
+USER 10001:10001
+ENTRYPOINT ["python", "-m", "backend.services.assistant"]
 
 FROM python:3.12-slim AS app
 WORKDIR /app
@@ -41,6 +53,8 @@ COPY backend/api ./backend/api
 COPY backend/db ./backend/db
 COPY backend/schemas ./backend/schemas
 COPY backend/services/*.py ./backend/services/
+COPY backend/services/parser/__init__.py backend/services/parser/config.py ./backend/services/parser/
+COPY backend/services/internships ./backend/services/internships
 COPY shared ./shared
 COPY --from=frontend /app/frontend/dist ./frontend/dist
 USER 10001:10001

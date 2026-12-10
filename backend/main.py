@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import OperationalError, TimeoutError as PoolTimeout
 from sqlalchemy.orm import sessionmaker
 
-from .api import auth, pages, routes
+from .api import assistant, auth, internships, pages, routes
 from .config import DIST
 from .db.session import DatabaseSession, create_database_engine, prepare_database
 
@@ -47,6 +47,8 @@ def health(db: DatabaseSession):
 
 
 app.include_router(auth.router)
+app.include_router(assistant.router)
+app.include_router(internships.router)
 app.include_router(routes.router)
 app.include_router(pages.router)
 

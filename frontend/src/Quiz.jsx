@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import questions from '../../shared/questions.json';
+import CareerAssistant from './CareerAssistant.jsx';
 import { api } from './api.js';
 
 const steps = [
@@ -224,6 +225,7 @@ function RouteResults({ result, heading, onChange, onEdit, onSave, onInteract, s
       })}>{busy ? 'Сохраняем…' : 'Сохранить план'}</button>}
     </div>
     {status && <p className="save-status" role="status">{status}</p>}
+    <CareerAssistant />
   </section>;
 }
 
