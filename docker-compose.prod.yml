@@ -8,7 +8,9 @@ services:
     env_file: .env
     expose:
       - "80"
-    networks: [app_net]
+    networks:
+      - app_net
+      - proxy_net
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:80/health', timeout=3).close()"]
       interval: 10s
