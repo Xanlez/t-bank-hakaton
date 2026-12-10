@@ -49,5 +49,154 @@
         {"id": "solo", "title": "Разобраться самостоятельно", "description": "Исследовать тему и показать своё решение."}
       ]
     }
-  ]
+  ],
+  "formats": {
+    "online": "Онлайн",
+    "offline": "Очно",
+    "any": "Любой формат"
+  },
+  "weekly_time": {
+    "0-2": "До 2 часов",
+    "3-5": "3–5 часов",
+    "6-10": "6–10 часов",
+    "10+": "Больше 10 часов"
+  },
+  "goals": [
+    {"id": "admission_college", "group": "study", "title": "Поступить в колледж", "description": "Сравнить колледжи, специальности и условия приёма."},
+    {"id": "admission_university", "group": "study", "title": "Поступить в вуз", "description": "Сравнить программы, экзамены и проходные баллы."},
+    {"id": "practice", "group": "work", "title": "Найти стажировку", "description": "Разобраться, где получить первый практический опыт."},
+    {"id": "job", "group": "work", "title": "Найти первую работу", "description": "Сравнить роли для начинающих и подготовиться к откликам."}
+  ],
+  "deadlines": {
+    "summer": "До лета",
+    "school_year": "В этом учебном году",
+    "1-2_years": "Через год-два",
+    "none": "Срок не важен"
+  },
+  "directions": [
+    {"title": "Разработка", "options": [
+      {"id": "backend", "title": "Бэкенд", "description": "Серверная часть сайтов и приложений: логика и хранение данных."},
+      {"id": "frontend", "title": "Фронтенд и веб", "description": "Страницы и интерфейсы, которые человек видит в браузере."},
+      {"id": "mobile", "title": "Мобильная разработка", "description": "Приложения для телефонов на Android и iOS."},
+      {"id": "gamedev", "title": "Геймдев", "description": "Игры: механики, графика и игровые движки."}
+    ]},
+    {"title": "Данные и ИИ", "options": [
+      {"id": "data_science", "title": "Data Science и машинное обучение", "description": "Модели, которые учатся на данных и делают прогнозы."},
+      {"id": "data_analytics", "title": "Аналитика данных", "description": "Поиск закономерностей в цифрах и выводы для решений."},
+      {"id": "data_engineering", "title": "Инженерия данных", "description": "Сбор, хранение и подготовка больших объёмов данных."}
+    ]},
+    {"title": "Инфраструктура", "options": [
+      {"id": "networks", "title": "Сети и системное администрирование", "description": "Настройка серверов, сетей и рабочих компьютеров."},
+      {"id": "devops", "title": "DevOps и облака", "description": "Автоматический запуск и поддержка сервисов."},
+      {"id": "security", "title": "Информационная безопасность", "description": "Защита систем и данных от взлома."}
+    ]},
+    {"title": "Качество и продукт", "options": [
+      {"id": "qa", "title": "Тестирование (QA)", "description": "Поиск ошибок до того, как их увидят пользователи."},
+      {"id": "design", "title": "Дизайн интерфейсов (UX/UI)", "description": "Экраны, которыми удобно пользоваться."},
+      {"id": "product", "title": "Управление продуктом и проектами", "description": "Что делать, для кого и в каком порядке."}
+    ]},
+    {"title": "Железо", "options": [
+      {"id": "robotics", "title": "Робототехника и встраиваемые системы", "description": "Программы для роботов, датчиков и микроконтроллеров."}
+    ]}
+  ],
+  "skill_levels": {
+    "0": "Не знаком",
+    "1": "Пробовал",
+    "2": "Уверенно решаю типовые задачи",
+    "3": "Продвинутый"
+  },
+  "skills": [
+    {"id": "math", "title": "Математика", "layer": "base", "directions": [], "requires": []},
+    {"id": "algorithms", "title": "Алгоритмы", "layer": "base", "directions": [], "requires": []},
+    {"id": "programming", "title": "Основы программирования", "layer": "base", "directions": [], "requires": []},
+    {"id": "english", "title": "Английский", "layer": "base", "directions": [], "requires": []},
+    {"id": "web_markup", "title": "Вёрстка и JavaScript", "layer": "direction", "directions": ["frontend"], "requires": ["programming"]},
+    {"id": "server_databases", "title": "Серверная разработка и базы данных", "layer": "direction", "directions": ["backend", "data_engineering"], "requires": ["programming"]},
+    {"id": "mobile_apps", "title": "Мобильная разработка", "layer": "direction", "directions": ["mobile"], "requires": ["programming"]},
+    {"id": "game_engines", "title": "Игровые движки", "layer": "direction", "directions": ["gamedev"], "requires": ["programming", "math"]},
+    {"id": "data_analysis", "title": "Анализ данных и SQL", "layer": "direction", "directions": ["data_analytics", "data_science", "data_engineering"], "requires": ["math"]},
+    {"id": "machine_learning", "title": "Машинное обучение", "layer": "direction", "directions": ["data_science"], "requires": ["math", "programming", "data_analysis"]},
+    {"id": "networks_linux", "title": "Сети и Linux", "layer": "direction", "directions": ["networks", "devops", "security"], "requires": []},
+    {"id": "information_security", "title": "Защита информации", "layer": "direction", "directions": ["security"], "requires": ["networks_linux", "programming"]},
+    {"id": "testing", "title": "Тестирование", "layer": "direction", "directions": ["qa"], "requires": []},
+    {"id": "interface_design", "title": "Дизайн интерфейсов", "layer": "direction", "directions": ["design"], "requires": []},
+    {"id": "product_basics", "title": "Основы продукта", "layer": "direction", "directions": ["product"], "requires": []},
+    {"id": "electronics", "title": "Электроника и микроконтроллеры", "layer": "direction", "directions": ["robotics"], "requires": ["programming"]}
+  ],
+  "confidence": {
+    "low": "низкая",
+    "medium": "средняя",
+    "high": "высокая"
+  },
+  "skill_sources": {
+    "self": "самооценка",
+    "achievement": "достижение",
+    "test": "микротест"
+  },
+  "age_groups": {
+    "under_18": "До 18 лет",
+    "adult": "18 лет и старше"
+  },
+  "school_profiles": {
+    "physmath": "Физико-математический",
+    "it": "Информационно-технологический",
+    "engineering": "Инженерный",
+    "science": "Естественно-научный",
+    "social": "Социально-экономический",
+    "humanities": "Гуманитарный",
+    "general": "Универсальный или без профиля"
+  },
+  "programming_languages": {
+    "python": "Python",
+    "cpp": "C++",
+    "c": "C",
+    "java": "Java",
+    "javascript": "JavaScript",
+    "typescript": "TypeScript",
+    "csharp": "C#",
+    "go": "Go",
+    "kotlin": "Kotlin",
+    "swift": "Swift",
+    "php": "PHP",
+    "pascal": "Pascal",
+    "sql": "SQL"
+  },
+  "exam_types": {
+    "oge": "ОГЭ",
+    "ege": "ЕГЭ"
+  },
+  "exam_subjects": {
+    "math_profile": "Математика (профильная)",
+    "math_base": "Математика (базовая)",
+    "math": "Математика (ОГЭ)",
+    "russian": "Русский язык",
+    "informatics": "Информатика",
+    "physics": "Физика",
+    "english": "Английский язык",
+    "social": "Обществознание",
+    "chemistry": "Химия",
+    "biology": "Биология",
+    "history": "История",
+    "literature": "Литература",
+    "geography": "География"
+  },
+  "achievement_types": {
+    "olympiad": "Олимпиада",
+    "course": "Курс",
+    "certificate": "Сертификат",
+    "hackathon": "Хакатон",
+    "other": "Другое"
+  },
+  "achievement_levels": {
+    "school": "Школьный",
+    "municipal": "Муниципальный",
+    "regional": "Региональный",
+    "national": "Всероссийский",
+    "international": "Международный"
+  },
+  "awards": {
+    "participant": "Участник",
+    "prize": "Призёр",
+    "winner": "Победитель"
+  }
 }
