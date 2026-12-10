@@ -41,10 +41,7 @@ services:
       - proxy_net
 
 networks:
-  app_net:
-    ipam:
-      config:
-        - subnet: 172.30.0.0/24
+  app_net: {}
   proxy_net:
     external: true
 
