@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import questions from '../../shared/questions.json';
-import CareerAssistant from './CareerAssistant.jsx';
+import Interview from './Interview.jsx';
 import { api } from './api.js';
 
 const steps = [
@@ -248,7 +248,7 @@ function StrategyCard({ route, recommended, selected, onSelect }) {
   </article>;
 }
 
-function RouteResults({ result, heading, onChange, onEdit, onSave, onInteract, status, busy, guest }) {
+function RouteResults({ result, heading, onChange, onEdit, onSave, onInteract, status, busy, guest, onInterview }) {
   return <section className="quiz-panel" aria-labelledby="result-title">
     <h1 id="result-title" ref={heading} tabIndex={-1}>Сравни маршруты</h1>
     <p className="muted">Открой стратегии, чтобы сравнить шаги и выбрать подходящий маршрут.</p>
@@ -268,7 +268,7 @@ function RouteResults({ result, heading, onChange, onEdit, onSave, onInteract, s
       </button>
     </div>
     {status && <p className="save-status" role="status">{status}</p>}
-    <CareerAssistant />
+    <button className="button button-outline" type="button" onClick={onInterview}>Пройти интервью для подбора вузов и стажировок</button>
   </section>;
 }
 
@@ -290,6 +290,7 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
   const [form, setForm] = useState({});
   const [step, setStep] = useState(0);
   const [result, setResult] = useState(null);
+  const [interview, setInterview] = useState(false);
   const [loading, setLoading] = useState(false);
   const [restoring, setRestoring] = useState(true);
   const [draftError, setDraftError] = useState('');
@@ -370,6 +371,7 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
       const next = updatePlan(answers, routes, previousResult.current, onboarding_id);
       if (next.selected) changeResult(next);
       else setResult(next);
+      setInterview(true);
     } catch (failure) {
       setError(failure.message);
     } finally {
@@ -385,7 +387,9 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
 
   return <main className={result ? 'shell quiz-page results-page' : `shell quiz-page step-${step + 1}`}>
     <a className="back-link" href="/">На главную</a>
-    {restoring ? <p className="muted save-status" role="status">Загружаем анкету…</p> : activeResult ? <RouteResults
+    {restoring ? <p className="muted save-status" role="status">Загружаем анкету…</p> : activeResult && interview ?
+      <Interview key={activeResult.onboardingId ?? account?.email} result={activeResult} onBack={() => setInterview(false)} /> : activeResult ? <RouteResults
+      onInterview={() => setInterview(true)}
       result={activeResult} heading={heading} onChange={changeResult} onSave={onSave} status={status || draftError}
       busy={busy} guest={!account} onInteract={onInteract} onEdit={() => {
       touched.current = true;
@@ -413,7 +417,7 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
             setStep(step - 1);
           }}>Назад</button>}
           <button className="button button-primary quiz-next" type="submit" disabled={loading}>
-            {loading ? 'Подбираем маршруты…' : step === steps.length - 1 ? 'Показать маршруты' : 'Далее'}
+            {loading ? 'Подбираем маршруты…' : step === steps.length - 1 ? 'Перейти к интервью' : 'Далее'}
           </button>
         </div>
       </form>

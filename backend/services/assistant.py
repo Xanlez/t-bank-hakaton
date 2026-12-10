@@ -44,10 +44,22 @@ def _model_endpoint(model: str, mode: str) -> tuple[str, str]:
 
 
 def ask_hades_chat(
-    question: str, history: list[Turn] | None = None, *, model: str = HADES_MODEL, mode: str = HADES_MODE,
+    question: str,
+    history: list[Turn] | None = None,
+    *,
+    model: str = HADES_MODEL,
+    mode: str = HADES_MODE,
+    user_context: str | None = None,
 ) -> str:
+    normalized = " ".join(question.casefold().split()).rstrip("?.!")
+    next_step = getattr(user_context, "next_step", None)
+    if next_step and not history and normalized in {
+        "что дальше", "что делать дальше", "что мне делать дальше", "какой следующий шаг",
+    }:
+        return next_step
     transport, url = _model_endpoint(model, mode)
-    messages = [{"role": "system", "content": SYSTEM_MESSAGE}]
+    system_prompt = f"{SYSTEM_MESSAGE}\n\n{user_context}" if user_context else SYSTEM_MESSAGE
+    messages = [{"role": "system", "content": system_prompt}]
     for turn in (history or [])[-MAX_HISTORY:]:
         messages.extend([
             {"role": "user", "content": turn["question"][:MAX_QUESTION_LENGTH]},
@@ -80,17 +92,23 @@ def ask_hades_chat(
     return reply.strip()[:MAX_REPLY_LENGTH]
 
 
-def run_chat(question: str | None = None, *, model: str = HADES_MODEL, mode: str = HADES_MODE):
+def run_chat(
+    question: str | None = None,
+    *,
+    model: str = HADES_MODEL,
+    mode: str = HADES_MODE,
+    user_context: str | None = None,
+):
     _model_endpoint(model, mode)
     if question is not None:
-        print(ask_hades_chat(question, model=model, mode=mode))
+        print(ask_hades_chat(question, model=model, mode=mode, user_context=user_context))
         return
 
     print(f"Чат с {model}. Введи exit для выхода.")
     history: list[Turn] = []
     while True:
         try:
-            question = input("\nТы: ").strip()
+            question = input("\nВы: ").strip()
         except (EOFError, KeyboardInterrupt):
             return
         if question.lower() in {"exit", "quit"}:
@@ -101,7 +119,7 @@ def run_chat(question: str | None = None, *, model: str = HADES_MODEL, mode: str
             print(f"Вопрос должен быть не длиннее {MAX_QUESTION_LENGTH} символов.")
             continue
         try:
-            reply = ask_hades_chat(question, history, model=model, mode=mode)
+            reply = ask_hades_chat(question, history, model=model, mode=mode, user_context=user_context)
         except ChatUnavailable as error:
             print(error)
             continue
@@ -111,15 +129,24 @@ def run_chat(question: str | None = None, *, model: str = HADES_MODEL, mode: str
 
 
 def main():
+    from .user_context import load_user_context_from_env
+
     parser = argparse.ArgumentParser(description="Чат с моделью Hades")
     parser.add_argument("-q", "--question")
     parser.add_argument("--model", default=HADES_MODEL)
     parser.add_argument("--mode", default=HADES_MODE, choices=CHAT_MODES)
+    parser.add_argument("--account-id", type=int, help="ID аккаунта из таблицы accounts")
+    parser.add_argument("--email", help="Email пользователя из таблицы accounts")
     args = parser.parse_args()
     if args.question is not None and not 1 <= len(args.question.strip()) <= MAX_QUESTION_LENGTH:
         parser.error(f"Вопрос должен содержать от 1 до {MAX_QUESTION_LENGTH} символов.")
+    user_context = ""
+    if args.account_id is not None or args.email:
+        user_context = load_user_context_from_env(account_id=args.account_id, email=args.email)
+        if not user_context:
+            print("Предупреждение: профиль пользователя в БД не найден, запускаю без персонализации.")
     try:
-        run_chat(args.question, model=args.model, mode=args.mode)
+        run_chat(args.question, model=args.model, mode=args.mode, user_context=user_context or None)
     except ChatUnavailable as error:
         parser.exit(1, f"{error}\n")
 

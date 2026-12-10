@@ -382,3 +382,20 @@ progress::-moz-progress-bar { background: var(--yellow); border-radius: 10px; }
   .result-actions .button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+
+.recommendation-list {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.recommendation-list li {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.recommendation-list h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.recommendation-list a { text-decoration: underline; text-underline-offset: 3px; }
+.interview-panel .quiz-field + .quiz-field { margin-top: 16px; }
+.results-page .interview-panel h1 { margin-top: 18px; }

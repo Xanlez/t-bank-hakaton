@@ -39,8 +39,11 @@ WORKDIR /app
 ENV PATH="/opt/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY --from=dependencies /opt/venv /opt/venv
 COPY backend/__init__.py backend/config.py ./backend/
-COPY backend/services/__init__.py backend/services/assistant.py ./backend/services/
+COPY backend/db ./backend/db
+COPY backend/schemas ./backend/schemas
+COPY backend/services/__init__.py backend/services/assistant.py backend/services/onboarding.py backend/services/user_context.py ./backend/services/
 COPY backend/services/parser/__init__.py backend/services/parser/config.py ./backend/services/parser/
+COPY shared/questions.json ./shared/
 USER 10001:10001
 ENTRYPOINT ["python", "-m", "backend.services.assistant"]
 
@@ -53,7 +56,7 @@ COPY backend/api ./backend/api
 COPY backend/db ./backend/db
 COPY backend/schemas ./backend/schemas
 COPY backend/services/*.py ./backend/services/
-COPY backend/services/parser/__init__.py backend/services/parser/config.py ./backend/services/parser/
+COPY backend/services/parser/__init__.py backend/services/parser/config.py backend/services/parser/db.py ./backend/services/parser/
 COPY backend/services/internships ./backend/services/internships
 COPY shared ./shared
 COPY --from=frontend /app/frontend/dist ./frontend/dist

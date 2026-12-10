@@ -48,7 +48,7 @@ function Landing() {
         <h2 id="audience-title">Для школьников и студентов колледжей</h2>
         <p>Подойдёт, если только присматриваешься к ИТ или уже выбираешь, куда поступать и где получить первый опыт.</p>
       </div>
-      <a className="button button-outline" href="/assistant">Спросить про вуз или стажировку</a>
+      <a className="button button-primary" href="/anketa">Пройти анкету <span aria-hidden="true">→</span></a>
     </section>
   </main>;
 }
