@@ -55,6 +55,14 @@ DATABASE_URL=postgresql://marshrut:marshrut-local@127.0.0.1:5432/marshrut
 
 На Linux/macOS замените `.venv\Scripts\python` на `.venv/bin/python`.
 
+Оба парсера одной командой (из корня проекта):
+
+```sh
+.venv\Scripts\python scripts\fill_navigators_db.py
+.venv\Scripts\python scripts\fill_navigators_db.py --only spo
+.venv\Scripts\python scripts\fill_navigators_db.py --dry-run
+```
+
 Параметры `build_vuznavigator`:
 
 - `--year` — год приёмной кампании, по умолчанию `2026`.
