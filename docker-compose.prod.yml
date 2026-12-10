@@ -9,13 +9,19 @@ services:
     expose:
       - "80"
     networks:
-      - proxy
+      - app_net
+      - proxy_net
+    depends_on:
+      db_proxy:
+        condition: service_started
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:80/health', timeout=3).close()"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 15s
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   parser:
     profiles: [parser]
@@ -27,16 +33,38 @@ services:
       - parser_data:/var/lib/tfuture-parser
     networks:
       - app_net
+
+  caddy:
+    image: caddy:2-alpine
+    depends_on:
+      - app
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+    networks:
+      - app_net
       - proxy_net
 
+  db_proxy:
+    image: alpine/socat
+    command: ["TCP-LISTEN:15432,bind=172.23.0.1,reuseaddr,fork", "TCP:127.0.0.1:5432"]
+    network_mode: host
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 172.23.0.1 15432"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
 networks:
-  app-net:
-    ipam:
-      config:
-        - subnet: 172.30.0.0/24
+  app_net: {}
   proxy_net:
     external: true
 
 
 volumes:
   parser_data:
+  caddy-data:
+  caddy-config:
