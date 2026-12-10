@@ -17,6 +17,8 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   parser:
     profiles: [parser]
