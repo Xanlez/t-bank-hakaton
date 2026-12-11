@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 from sqlalchemy.exc import OperationalError, TimeoutError as PoolTimeout
 
-from .api import admin, assistant, auth, internships, interview, pages, profile, routes
+from .api import admin, assistant, auth, colleges, internships, interview, pages, profile, routes, universities
 from .config import DIST
 from .db.session import DatabaseSession
 from .lifecycle import lifespan
@@ -56,6 +56,8 @@ app.include_router(internships.router)
 app.include_router(interview.router)
 app.include_router(routes.router)
 app.include_router(profile.router)
+app.include_router(universities.router)
+app.include_router(colleges.router)
 app.include_router(pages.router)
 
 if (DIST / "assets").is_dir():
