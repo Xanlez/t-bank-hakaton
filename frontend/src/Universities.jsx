@@ -168,6 +168,9 @@ export function Universities({ account }) {
         {!loading && !error && <p className="catalog-total" aria-live="polite">
           Найдено <strong>{numberFormat.format(total)}</strong> {plural(total, 'вуз', 'вуза', 'вузов')}
         </p>}
+        <p className="catalog-ege-link">
+          <a href="/vuz/ege">Подобрать специальности по баллам ЕГЭ <span aria-hidden="true">→</span></a>
+        </p>
       </div>
       <AdminPanel kind="vuz" account={account} onChanged={name => {
         if (name) setFilters(current => ({ ...current, q: name, page: 1 }));
@@ -506,6 +509,14 @@ function Specialties({ programs, paidCount }) {
   const levels = useMemo(() => unique(programs.map(item => item.level)), [programs]);
   const forms = useMemo(() => unique(programs.map(item => item.education_form)), [programs]);
   const placeTypes = useMemo(() => unique(programs.map(item => item.place_type)), [programs]);
+  const hasEge = useMemo(
+    () => programs.some(item => item.entrance_subjects?.length > 0),
+    [programs],
+  );
+  const hasMerged = useMemo(
+    () => programs.some(item => item.source_count > 1),
+    [programs],
+  );
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -549,6 +560,10 @@ function Specialties({ programs, paidCount }) {
         {' · '}{numberFormat.format(filtered.length)} {plural(filtered.length, 'программа', 'программы', 'программ')}
         {paidCount > 0 && <> · {numberFormat.format(filtered.filter(item => item.cost_of_study > 0).length)} с ценой</>}
       </p>
+      {(hasMerged || hasEge) && <p className="spec-ege-note muted">
+        {hasMerged && 'Одинаковые предложения объединены, места суммированы. '}
+        {hasEge && 'Возможные ЕГЭ подставляются из кэша подбора по баллам.'}
+      </p>}
     </div>
 
     {programs.length === 0
@@ -635,10 +650,17 @@ function Specialties({ programs, paidCount }) {
                         <Chip tone={offer.place_type === 'Платные места' ? 'paid' : 'neutral'}>
                           {offer.place_type || 'Тип мест не указан'}
                         </Chip>
+                        {offer.source_count > 1 && <Chip tone="accent">
+                          объединено {numberFormat.format(offer.source_count)}
+                        </Chip>}
                         {offer.data_science && <Chip tone="accent">Data Science</Chip>}
                       </div>
                       {(offer.directions || offer.program_names) && <p className="spec-offer-detail">
                         {offer.directions || offer.program_names}
+                      </p>}
+                      {offer.entrance_subjects?.length > 0 && <p className="spec-offer-ege">
+                        <strong>Возможные ЕГЭ:</strong>{' '}
+                        {offer.entrance_subjects.map(subject => subject.name).join(', ')}
                       </p>}
                       <div className="spec-offer-flags">
                         {offer.attaching_portfolio && <span>портфолио</span>}

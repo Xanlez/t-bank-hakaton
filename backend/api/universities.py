@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import text
 
 from ..db.session import DatabaseSession
+from ..services import ege_lookup
 
 router = APIRouter(prefix="/api/universities", tags=["universities"])
 
@@ -20,6 +21,39 @@ SORT_COLUMNS = {
     "min_cost": "a.min_cost",
     "max_cost": "a.max_cost",
 }
+
+PROGRAM_GROUP_FIELDS = (
+    "specialty_code",
+    "specialty",
+    "level",
+    "education_form",
+    "place_type",
+    "cost_of_study",
+    "cost_of_study_foreigner",
+    "stage_admission_id",
+    "directions",
+    "program_names",
+    "attaching_portfolio",
+    "medical_examination",
+    "for_foreigners",
+    "only_for_vo",
+    "only_for_spo",
+    "data_science",
+    "top_data_science",
+)
+
+
+def _group_programs(programs: list[dict]) -> list[dict]:
+    grouped: dict[tuple, dict] = {}
+    for item in programs:
+        key = tuple(item.get(field) for field in PROGRAM_GROUP_FIELDS)
+        group = grouped.get(key)
+        if group is None:
+            grouped[key] = {**item, "source_count": 1}
+        else:
+            group["number_places"] = (group.get("number_places") or 0) + (item.get("number_places") or 0)
+            group["source_count"] += 1
+    return list(grouped.values())
 
 AGGREGATE_SQL = """
     select p.organization_id,
@@ -355,7 +389,19 @@ def get_university(university_id: int, db: DatabaseSession):
         {"id": university_id},
     ).mappings().all()
 
-    programs_payload = [_program_payload(row) for row in programs]
+    raw_programs = [_program_payload(row) for row in programs]
+    programs_payload = _group_programs(raw_programs)
+    pairs = {
+        (item["specialty_code"], item["level"])
+        for item in programs_payload
+        if item.get("specialty_code") and item.get("level")
+    }
+    cached_subjects = ege_lookup.cached_entrance_subjects(db, pairs)
+    for item in programs_payload:
+        item["entrance_subjects"] = cached_subjects.get(
+            (item.get("specialty_code"), item.get("level")), []
+        )
+
     paid = [item["cost_of_study"] for item in programs_payload if item["cost_of_study"]]
     places = sum(item["number_places"] or 0 for item in programs_payload)
     specialties = {item["specialty_code"] for item in programs_payload if item["specialty_code"]}
@@ -392,7 +438,8 @@ def get_university(university_id: int, db: DatabaseSession):
             "education_levels": list(levels),
         },
         "stats": {
-            "programs": len(programs_payload),
+            "programs": len(raw_programs),
+            "programs_grouped": len(programs_payload),
             "specialties": len(specialties),
             "places": places,
             "min_cost": min(paid) if paid else None,
