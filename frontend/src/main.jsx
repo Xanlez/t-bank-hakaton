@@ -2,6 +2,8 @@ import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 
 import { createRoot } from 'react-dom/client';
 import Quiz from './Quiz.jsx';
 import AccountDialog from './AccountDialog.jsx';
+import { University } from './Universities.jsx';
+import { CatalogSwitch } from './catalog/CatalogSwitch.jsx';
 import { api } from './api.js';
 import logo from './tbank-shield.svg';
 import { policyLinks } from './policy-links.js';
@@ -9,7 +11,7 @@ import './style.css';
 
 const PolicyDocument = lazy(() => import('./PolicyDocument.jsx'));
 const Admin = lazy(() => import('./Admin.jsx'));
-const adminRoutes = new Set(['/admin', '/admin/catalog', '/admin/users', '/admin/metrics']);
+const adminRoutes = new Set(['/admin', '/admin/users', '/admin/metrics']);
 
 function NotFound() {
   return <main className="shell not-found">
@@ -85,9 +87,12 @@ function App() {
   const quizPage = path === '/anketa';
   const adminPath = hash.slice(1).replace(/\/$/, '');
   const adminPage = path === '/' && (adminPath === '/admin' || adminPath.startsWith('/admin/'));
+  const universitiesPage = path === '/vuz';
+  const spoPage = path === '/spo';
+  const universityMatch = path.match(/^\/vuz\/([^/]+)$/);
   const policyTitle = Object.hasOwn(policyLinks, path) ? policyLinks[path] : null;
   const unknownHashRoute = path === '/' && hash.startsWith('#/') && adminPath !== '' && !adminPage;
-  const notFound = unknownHashRoute || (path !== '/' && !quizPage && !policyTitle) ||
+  const notFound = unknownHashRoute || (path !== '/' && !quizPage && !policyTitle && !universitiesPage && !spoPage && !universityMatch) ||
     (adminPage && (!adminRoutes.has(adminPath) || (!sessionLoading && account?.role !== 'admin')));
 
   useEffect(() => {
@@ -132,10 +137,17 @@ function App() {
 
   useEffect(() => {
     document.title = notFound ? 'Страница не найдена — Т-Будущее'
-      : adminPage ? 'Панель управления — Т-Будущее'
+      : adminPage ? 'Админка — Т-Будущее'
+      : universitiesPage ? 'Вузы — Т-Будущее'
+      : spoPage ? 'Колледжи — Т-Будущее'
+      : universityMatch ? 'Вуз — Т-Будущее'
       : policyTitle ? policyTitle + ' — Т-Будущее'
       : quizPage ? 'Подобрать маршрут — Т-Будущее' : 'Т-Будущее — навигатор в ИТ';
-  }, [notFound, adminPage, policyTitle, quizPage]);
+  }, [notFound, adminPage, policyTitle, quizPage, universitiesPage, spoPage, path]);
+
+  useEffect(() => {
+    if (path === '/' && adminPath === '/admin/catalog') location.replace('/vuz');
+  }, [path, adminPath]);
 
   async function save(profile) {
     setBusy(true);
@@ -184,6 +196,9 @@ function App() {
     <header className="site-header">
       <div className="shell header-inner">
         <Brand />
+        <nav className="header-nav" aria-label="Разделы">
+          <a href="/vuz" aria-current={universitiesPage || universityMatch ? 'page' : undefined}>Вузы</a>
+        </nav>
         <div className="header-actions">
           {account?.role === 'admin' && <a className="button button-outline" href="/#/admin" aria-current={adminPage ? 'page' : undefined}>Панель управления</a>}
           <button className="button button-outline" type="button" disabled={busy} onClick={() => openLogin()}>
@@ -192,7 +207,8 @@ function App() {
         </div>
       </div>
     </header>
-    {notFound ? <NotFound /> : adminPage && sessionLoading ? <main className="shell admin-page" role="status">Проверяем сессию…</main>
+    {path === '/' && adminPath === '/admin/catalog' ? <main className="shell admin-page" role="status">Перенаправляем в каталог…</main>
+      : notFound ? <NotFound /> : adminPage && sessionLoading ? <main className="shell admin-page" role="status">Проверяем сессию…</main>
       : adminPage ? <Suspense fallback={<main className="shell admin-page" aria-busy="true">Загружаем админку…</main>}>
       <Admin path={adminPath} account={account} onDenied={disableAdmin} />
     </Suspense> : quizPage ? <Quiz key={quizScope.version} account={account} savedDraftId={savedDraftId} status={status} busy={busy} onInteract={() => setStatus('')} onSave={profile => {
@@ -202,7 +218,7 @@ function App() {
         setSignup(true);
         dialog.current.showModal();
       }
-    }} /> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>
+    }} /> : universitiesPage || spoPage ? <CatalogSwitch initialKind={spoPage ? 'spo' : 'vuz'} account={account} /> : universityMatch ? <University id={universityMatch[1]} /> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>
       <PolicyDocument path={path} />
     </Suspense> : <Landing />}
     <footer className="site-footer">
