@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import sys
+from collections import deque
 from collections.abc import Callable
 from datetime import date
 from tempfile import TemporaryFile
@@ -32,16 +33,22 @@ FAILURE_DETAILS = {
     "Не удалось получить ": "Источник Госуслуг не ответил или вернул ошибку.",
     "Список пуст.": "Источник вернул пустой список вузов.",
 }
-PROGRESS = re.compile(r"^Обработано вузов: (\d+)/(\d+)$".encode(), re.MULTILINE)
+PROGRESS = re.compile(r"Обработано вузов: (\d+)/(\d+)")
+PHASE = re.compile(
+    r"Запрашиваю список вузов за \d+ год\.\.\.|Запрашиваю карточки \(\d+ потоков\)\.\.\.|"
+    r"список, страница \d+: \+\d+ \(всего \d+\)|"
+    r"Публикую каталог в PostgreSQL\."
+)
 
 
-def run_import(kind: CatalogKind, heartbeat: Callable[[int | None], None],
+def run_import(kind: CatalogKind, heartbeat: Callable[[int | None, str | None], None],
                *, campaign_year: int | None = None) -> tuple[ImportStatus, str]:
     # The catalog endpoint reads the site's database, so this worker writes there too.
     environment = {**os.environ, "PARSER_DATABASE_URL": os.environ["DATABASE_URL"]}
-    command = [sys.executable, "-m", *COMMANDS[kind]]
+    command = [sys.executable, "-u", "-m", *COMMANDS[kind]]
     if kind == "vuz":
         command.extend(("--year", str(campaign_year or date.today().year)))
+    recent_log: deque[str] = deque(maxlen=50)
     with TemporaryFile(mode="w+b") as output:
         with subprocess.Popen(
                 command,
@@ -52,32 +59,56 @@ def run_import(kind: CatalogKind, heartbeat: Callable[[int | None], None],
             pending = b""
             previous = 0
             next_heartbeat = monotonic() + 10
+
+            def read_progress(*, final: bool = False) -> tuple[int, str | None]:
+                nonlocal offset, pending
+                percent = previous
+                changed = False
+                while True:
+                    chunk = os.pread(output.fileno(), 65536, offset)
+                    offset += len(chunk)
+                    pending += chunk
+                    if final and not chunk:
+                        lines, pending = pending, b""
+                    elif b"\n" in pending:
+                        lines, _, pending = pending.rpartition(b"\n")
+                    else:
+                        lines = b""
+                    for line in lines.splitlines():
+                        message = line.decode("utf-8", errors="replace").strip()
+                        progress = PROGRESS.fullmatch(message)
+                        if progress:
+                            done, total = map(int, progress.groups())
+                            if total:
+                                percent = max(percent, min(99, done * 100 // total))
+                        if progress or PHASE.fullmatch(message) or DOWNLOAD_COUNTS.fullmatch(message):
+                            recent_log.append(message)
+                            print(message, flush=True)
+                            changed = True
+                    if not final or not chunk:
+                        break
+                return percent, "\n".join(recent_log) if changed else None
+
             try:
                 while process.poll() is None:
                     remaining = deadline - monotonic()
                     if remaining <= 0:
-                        return "interrupted", "Превышено время импорта (2 часа). Часть данных могла сохраниться."
+                        return "interrupted", "\n".join([
+                            "Превышено время импорта (2 часа). Часть данных могла сохраниться.", *recent_log,
+                        ])
                     try:
                         process.wait(timeout=min(2, remaining))
                     except subprocess.TimeoutExpired:
-                        percent = previous
-                        if kind == "vuz":
-                            new_output = os.pread(output.fileno(), 65536, offset)
-                            offset += len(new_output)
-                            lines, _, pending = (pending + new_output).rpartition(b"\n")
-                            matches = list(PROGRESS.finditer(lines))
-                            if matches:
-                                done, total = map(int, matches[-1].groups())
-                                if total:
-                                    percent = min(99, done * 100 // total)
+                        percent, log = read_progress() if kind == "vuz" else (previous, None)
                         now = monotonic()
-                        if percent > previous:
-                            heartbeat(percent)
+                        if percent > previous or log is not None or now >= next_heartbeat:
+                            heartbeat(percent if percent > previous else None, log)
                             previous = percent
                             next_heartbeat = now + 10
-                        elif now >= next_heartbeat:
-                            heartbeat(None)
-                            next_heartbeat = now + 10
+                if kind == "vuz":
+                    percent, log = read_progress(final=True)
+                    if percent > previous or log is not None:
+                        heartbeat(percent if percent > previous else None, log)
             finally:
                 if process.poll() is None:
                     process.kill()
@@ -123,5 +154,5 @@ def run_import(kind: CatalogKind, heartbeat: Callable[[int | None], None],
     else:
         status = "succeeded"
         outcome = "Импорт завершён."
-    return status, "\n".join([outcome, *summaries.values()])
+    return status, "\n".join([outcome, *summaries.values(), *recent_log])
 
