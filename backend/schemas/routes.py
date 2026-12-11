@@ -142,7 +142,7 @@ class Route(BaseModel):
 
 
 class GenerationResult(BaseModel):
-    routes: Annotated[list[Route], Field(min_length=4, max_length=4)]
+    routes: Annotated[list[Route], Field(min_length=2, max_length=4)]
 
     @model_validator(mode="after")
     def check_unique_routes(self):

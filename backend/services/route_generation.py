@@ -71,7 +71,7 @@ def generate_routes(answers: RoutePreferences) -> GenerationResult:
     routes = []
     for key in list(dict.fromkeys([*preferred, *audience]))[:4]:
 
-        title, summary, minimum, maximum, tradeoff, source_title, source_url, first, second = templates[key]
+        title, summary, minimum, maximum, tradeoff, source_title, source_url, *steps = templates[key]
         available = {"0-2": 2, "3-5": 5}.get(answers.weekly_time)
 
         workload = f"Ориентир {minimum}–{maximum} ч/нед."
@@ -81,7 +81,7 @@ def generate_routes(answers: RoutePreferences) -> GenerationResult:
             id=key, title=title, summary=summary, format=formats, workload=workload,
             cost=cost, tradeoff=tradeoff, sources=[RouteSource(title=source_title, url=source_url)],
             steps=[RouteStep(title=name, description=text) for name, text in [
-                first, second, ("Спланируй продолжение", next_date)
+                *steps, ("Спланируй продолжение", next_date)
             ]],
         ))
     return GenerationResult(routes=routes)

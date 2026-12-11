@@ -168,11 +168,40 @@ function fromQuestionnaire(answers) {
 
 // Answers saved before the questionnaire changed have another shape and cannot fill the form.
 const currentAnswers = answers => Boolean(answers?.city_code) && !('exams_passed' in answers);
+
+function interviewStorageKey(onboardingId, email) {
+  if (onboardingId) return `marshrut_interview_done:${onboardingId}`;
+  if (email) return `marshrut_interview_done:account:${email}`;
+  return null;
+}
+
+function readInterviewDone(onboardingId, email, plan) {
+  if (plan?.selected_route_id || Object.keys(plan?.progress_by_route ?? {}).length > 0) return true;
+  const key = interviewStorageKey(onboardingId, email);
+  try {
+    return Boolean(key && localStorage.getItem(key) === '1');
+  } catch {
+    return false;
+  }
+}
+
+function writeInterviewDone(onboardingId, email, done) {
+  const key = interviewStorageKey(onboardingId, email);
+  if (!key) return;
+  try {
+    if (done) localStorage.setItem(key, '1');
+    else localStorage.removeItem(key);
+  } catch {
+    // Ignore storage quota or privacy-mode errors.
+  }
+}
+
 export default function Quiz({ account, savedDraftId, onSave, onInteract, status, busy }) {
   const [form, setForm] = useState({});
   const [step, setStep] = useState(0);
   const [result, setResult] = useState(null);
   const [interview, setInterview] = useState(false);
+  const [interviewDone, setInterviewDone] = useState(false);
   const [loading, setLoading] = useState(false);
   const [restoring, setRestoring] = useState(true);
   const [draftError, setDraftError] = useState('');
@@ -188,8 +217,11 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
     let active = true;
     api('/onboarding').then(({ onboarding }) => {
       if (!active || touched.current || !currentAnswers(onboarding?.answers)) return;
+      const done = readInterviewDone(onboarding.id, account?.email, onboarding.plan);
       setForm(fromQuestionnaire(onboarding.answers));
       setResult(restorePlan(onboarding.answers, onboarding.plan, onboarding.id));
+      setInterviewDone(done);
+      setInterview(!done);
     }).catch(failure => {
       if (active && !touched.current) setError(failure.message);
     }).finally(() => {
@@ -200,8 +232,11 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
 
   useEffect(() => {
     if (restoring || !account?.plan || !currentAnswers(account.answers) || touched.current || result?.onboardingId) return;
+    const done = readInterviewDone(null, account.email, account.plan);
     setForm(fromQuestionnaire(account.answers));
     setResult(restorePlan(account.answers, account.plan));
+    setInterviewDone(done);
+    setInterview(!done);
   }, [account, restoring, result?.onboardingId]);
 
   function changeResult(next) {
@@ -258,6 +293,9 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
       const next = updatePlan(answers, routes, previousResult.current, onboarding_id);
       if (next.selected) changeResult(next);
       else setResult(next);
+      writeInterviewDone(onboarding_id, account?.email, false);
+      setInterviewDone(false);
+      setInterview(true);
     } catch (failure) {
       setError(failure.message);
     } finally {
@@ -266,23 +304,41 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
   }
 
 
+  function editQuestionnaire() {
+    touched.current = true;
+    shouldFocus.current = true;
+    onInteract();
+    setDraftError('');
+    previousResult.current = result;
+    setInterview(false);
+    setStep(0);
+    setResult(null);
+  }
+
+  function completeInterview(updatedRoutes) {
+    if (Array.isArray(updatedRoutes) && updatedRoutes.length >= 2) {
+      setResult(current => current ? updatePlan(current.answers, updatedRoutes, current, current.onboardingId) : current);
+    }
+    writeInterviewDone(result?.onboardingId, account?.email, true);
+    shouldFocus.current = true;
+    setInterviewDone(true);
+    setInterview(false);
+  }
+
   const activeResult = result?.onboardingId === savedDraftId ? { ...result, onboardingId: null } : result;
 
   return <main className={result ? 'shell quiz-page results-page' : 'shell quiz-page'}>
     <a className="back-link" href="/">На главную</a>
     {restoring ? <p className="muted save-status" role="status">Загружаем анкету…</p> : activeResult && interview ?
-      <Interview key={activeResult.onboardingId ?? account?.email} result={activeResult} onBack={() => setInterview(false)} /> : activeResult ? <RouteResults
-      onInterview={() => setInterview(true)}
+      <Interview
+        key={activeResult.onboardingId ?? account?.email}
+        result={activeResult}
+        mandatory={!interviewDone}
+        onComplete={completeInterview}
+        onEditQuiz={editQuestionnaire}
+      /> : activeResult ? <RouteResults
       result={activeResult} heading={heading} onChange={changeResult} onSave={onSave} status={status || draftError}
-      busy={busy} guest={!account} onInteract={onInteract} onEdit={() => {
-      touched.current = true;
-      shouldFocus.current = true;
-      onInteract();
-      setDraftError('');
-      previousResult.current = result;
-      setStep(0);
-      setResult(null);
-    }} /> : <section className="quiz-panel" aria-labelledby="question-title">
+      busy={busy} guest={!account} onInteract={onInteract} onEdit={editQuestionnaire} /> : <section className="quiz-panel" aria-labelledby="question-title">
       <progress aria-label="Прогресс анкеты" value={step + 1} max={asked.length} />
       <h1 id="question-title" tabIndex={-1} ref={heading}>{title}</h1>
       <p className="muted">{description}</p>
@@ -299,7 +355,7 @@ export default function Quiz({ account, savedDraftId, onSave, onInteract, status
             setStep(step - 1);
           }}>Назад</button>}
           <button className="button button-primary quiz-next" type="submit" disabled={loading}>
-            {loading ? 'Подбираем маршруты…' : step === asked.length - 1 ? 'Показать маршруты' : 'Далее'}
+            {loading ? 'Подбираем маршруты…' : step === asked.length - 1 ? 'Перейти к собеседованию' : 'Далее'}
           </button>
         </div>
       </form>

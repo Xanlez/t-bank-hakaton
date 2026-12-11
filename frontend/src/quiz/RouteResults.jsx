@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import CareerAssistant from '../CareerAssistant.jsx';
 import { onboardingSelection } from './questionnaire.js';
 
 function RouteTimeline({ route }) {
@@ -55,8 +54,8 @@ function RouteDetails({ route }) {
   </div>;
 }
 
-function StrategyCard({ route, recommended, selected, onSelect }) {
-  const [expanded, setExpanded] = useState(false);
+function StrategyCard({ route, recommended, defaultExpanded, selected, onSelect }) {
+  const [expanded, setExpanded] = useState(Boolean(defaultExpanded));
   const contentId = `route-${route.id}-content`;
 
   return <article className="strategy-card" data-recommended={recommended} data-selected={selected}>
@@ -82,7 +81,7 @@ function StrategyCard({ route, recommended, selected, onSelect }) {
   </article>;
 }
 
-export default function RouteResults({ result, heading, onChange, onEdit, onSave, onInteract, status, busy, guest, onInterview }) {
+export default function RouteResults({ result, heading, onChange, onEdit, onSave, onInteract, status, busy, guest }) {
   return <section className="quiz-panel" aria-labelledby="result-title">
     <h1 id="result-title" ref={heading} tabIndex={-1}>Сравни маршруты</h1>
     <p className="muted">Открой стратегии, чтобы сравнить шаги и выбрать подходящий маршрут.</p>
@@ -90,7 +89,7 @@ export default function RouteResults({ result, heading, onChange, onEdit, onSave
     <fieldset className="quiz-fieldset route-fieldset" disabled={busy}>
       <legend className="visually-hidden">Маршруты и шаги</legend>
       {result.routes.map((route, index) => <StrategyCard key={route.id} route={route}
-        recommended={index === 0} selected={result.selected === route.id} onSelect={() => {
+        recommended={index === 0} defaultExpanded={index < 2} selected={result.selected === route.id} onSelect={() => {
           onInteract();
           onChange({ ...result, selected: route.id });
         }} />)}
@@ -102,7 +101,5 @@ export default function RouteResults({ result, heading, onChange, onEdit, onSave
       </button>
     </div>
     {status && <p className="save-status" role="status">{status}</p>}
-    {onInterview && <button className="button button-outline" type="button" onClick={onInterview}>Пройти интервью для подбора вузов и стажировок</button>}
-    <CareerAssistant />
   </section>;
 }
