@@ -36,7 +36,7 @@ cp .env.example .env   # заполнить DATABASE_URL и PROJECT_CONTAINER_NA
 docker compose -f docker-compose.prod.yml up --build -d --wait
 ```
 
-- PostgreSQL внешний, подключение по `DATABASE_URL`.
+- PostgreSQL работает на хосте. `db_proxy` соединяется с `127.0.0.1:5432`, а приложение и обработчик используют Unix-сокет через общий том. Формат `DATABASE_URL` указан в `.env.example`. Старый адрес `172.23.0.1:15432` также поддерживается для сайта и импорта каталогов.
 - Контейнер подключён к внешней сети `proxy_net`, TLS и порты 80 и 443 обслуживает серверный Caddy.
 - `SESSION_COOKIE_SECURE=true` для HTTPS.
 - Импорт снимков парсера: `docker compose -f docker-compose.prod.yml run --rm --build parser`.
