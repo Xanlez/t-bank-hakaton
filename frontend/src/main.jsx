@@ -200,7 +200,7 @@ function App() {
           <a href="/vuz" aria-current={universitiesPage || universityMatch ? 'page' : undefined}>Вузы</a>
         </nav>
         <div className="header-actions">
-          {account?.role === 'admin' && <a className="button button-outline" href="/#/admin" aria-current={adminPage ? 'page' : undefined}>Админка</a>}
+          {account?.role === 'admin' && <a className="button button-outline" href="/#/admin" aria-current={adminPage ? 'page' : undefined}>Панель управления</a>}
           <button className="button button-outline" type="button" disabled={busy} onClick={() => openLogin()}>
             {account ? 'Аккаунт' : 'Войти'}
           </button>

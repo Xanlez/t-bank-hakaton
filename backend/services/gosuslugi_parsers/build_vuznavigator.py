@@ -286,6 +286,7 @@ def build_database(
             print(f"Обработано вузов: {completed}/{len(org_ids)}", flush=True)
 
         snapshot.seek(0)
+        print("Публикую каталог в PostgreSQL.", flush=True)
         prepare_vuz_schema(engine)
         try:
             return publish_catalog(

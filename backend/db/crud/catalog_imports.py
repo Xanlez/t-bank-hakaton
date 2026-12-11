@@ -13,6 +13,7 @@ from ...schemas.admin import CatalogKind, ImportStatus
 def queue_import(db: Session, kind: CatalogKind, email: str, campaign_year: int | None = None) -> CatalogImport:
     statement = insert(CatalogImport).values(
         kind=kind, requested_by=email, campaign_year=campaign_year,
+        log="Задание добавлено в очередь.",
     ).on_conflict_do_update(
         index_elements=[CatalogImport.kind],
         index_where=ACTIVE_IMPORT_PREDICATE,
@@ -37,22 +38,27 @@ def claim_next_import(db: Session) -> CatalogImport | None:
         job.status = "running"
         job.started_at = func.now()
         job.progress_percent = 0 if job.kind == "vuz" else None
+        job.log = "Обработчик запустил импорт."
     return job
 
 
 def interrupt_running_imports(db: Session) -> None:
     db.execute(update(CatalogImport).where(CatalogImport.status == "running").values(
         status="interrupted", finished_at=func.now(),
-        log="Сервис импорта перезапустился. Часть данных могла сохраниться.",
+        log=func.concat("Сервис импорта перезапустился. Запусти обновление снова.\n", CatalogImport.log),
     ))
 
 
-def record_import_progress(db: Session, job_id: UUID, percent: int) -> None:
+def record_import_progress(db: Session, job_id: UUID, percent: int | None, log: str | None) -> None:
+    values = {}
+    if percent is not None:
+        values["progress_percent"] = func.greatest(CatalogImport.progress_percent, percent)
+    if log is not None:
+        values["log"] = log
     db.execute(update(CatalogImport).where(
         CatalogImport.id == job_id,
         CatalogImport.status == "running",
-        CatalogImport.progress_percent < percent,
-    ).values(progress_percent=percent))
+    ).values(**values))
 
 
 def finish_import(db: Session, job_id: UUID, status: ImportStatus, log: str) -> None:

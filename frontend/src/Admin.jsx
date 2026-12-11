@@ -14,7 +14,7 @@ export default function Admin({ path, account, onDenied }) {
 
   return <main className="shell admin-page">
     <div className="admin-top">
-      {path === '/admin' ? <h1>Админка</h1> : <a className="back-link" href="/#/admin">Админка</a>}
+      {path === '/admin' ? <h1>Панель управления</h1> : <a className="back-link" href="/#/admin">Панель управления</a>}
     </div>
     {path === '/admin/users' ? <>
       <h1>Пользователи</h1>
