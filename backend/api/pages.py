@@ -41,3 +41,9 @@ def policy_document():
     response = frontend()
     response.headers["X-Robots-Tag"] = "noindex"
     return response
+
+
+@router.get("/vuz")
+@router.get("/vuz/{university_id}")
+def universities_page(university_id: str | None = None):
+    return frontend()

@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 
 import { createRoot } from 'react-dom/client';
 import Quiz from './Quiz.jsx';
 import AccountDialog from './AccountDialog.jsx';
+import { Universities, University } from './Universities.jsx';
 import { api } from './api.js';
 import logo from './tbank-shield.svg';
 import { policyLinks } from './policy-links.js';
@@ -85,9 +86,11 @@ function App() {
   const quizPage = path === '/anketa';
   const adminPath = hash.slice(1).replace(/\/$/, '');
   const adminPage = path === '/' && (adminPath === '/admin' || adminPath.startsWith('/admin/'));
+  const universitiesPage = path === '/vuz';
+  const universityMatch = path.match(/^\/vuz\/([^/]+)$/);
   const policyTitle = Object.hasOwn(policyLinks, path) ? policyLinks[path] : null;
   const unknownHashRoute = path === '/' && hash.startsWith('#/') && adminPath !== '' && !adminPage;
-  const notFound = unknownHashRoute || (path !== '/' && !quizPage && !policyTitle) ||
+  const notFound = unknownHashRoute || (path !== '/' && !quizPage && !policyTitle && !universitiesPage && !universityMatch) ||
     (adminPage && (!adminRoutes.has(adminPath) || (!sessionLoading && account?.role !== 'admin')));
 
   useEffect(() => {
@@ -133,9 +136,11 @@ function App() {
   useEffect(() => {
     document.title = notFound ? 'Страница не найдена — Т-Будущее'
       : adminPage ? 'Админка — Т-Будущее'
+      : universitiesPage ? 'Вузы — Т-Будущее'
+      : universityMatch ? 'Вуз — Т-Будущее'
       : policyTitle ? policyTitle + ' — Т-Будущее'
       : quizPage ? 'Подобрать маршрут — Т-Будущее' : 'Т-Будущее — навигатор в ИТ';
-  }, [notFound, adminPage, policyTitle, quizPage]);
+  }, [notFound, adminPage, policyTitle, quizPage, universitiesPage, path]);
 
   async function save(profile) {
     setBusy(true);
@@ -184,6 +189,9 @@ function App() {
     <header className="site-header">
       <div className="shell header-inner">
         <Brand />
+        <nav className="header-nav" aria-label="Разделы">
+          <a href="/vuz" aria-current={universitiesPage || universityMatch ? 'page' : undefined}>Вузы</a>
+        </nav>
         <div className="header-actions">
           {account?.role === 'admin' && <a className="button button-outline" href="/#/admin" aria-current={adminPage ? 'page' : undefined}>Админка</a>}
           <button className="button button-outline" type="button" disabled={busy} onClick={() => openLogin()}>
@@ -202,7 +210,7 @@ function App() {
         setSignup(true);
         dialog.current.showModal();
       }
-    }} /> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>
+    }} /> : universitiesPage ? <Universities /> : universityMatch ? <University id={universityMatch[1]} /> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>
       <PolicyDocument path={path} />
     </Suspense> : <Landing />}
     <footer className="site-footer">
