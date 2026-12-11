@@ -132,7 +132,7 @@ function App() {
 
   useEffect(() => {
     document.title = notFound ? 'Страница не найдена — Т-Будущее'
-      : adminPage ? 'Админка — Т-Будущее'
+      : adminPage ? 'Панель управления — Т-Будущее'
       : policyTitle ? policyTitle + ' — Т-Будущее'
       : quizPage ? 'Подобрать маршрут — Т-Будущее' : 'Т-Будущее — навигатор в ИТ';
   }, [notFound, adminPage, policyTitle, quizPage]);
@@ -185,7 +185,7 @@ function App() {
       <div className="shell header-inner">
         <Brand />
         <div className="header-actions">
-          {account?.role === 'admin' && <a className="button button-outline" href="/#/admin" aria-current={adminPage ? 'page' : undefined}>Админка</a>}
+          {account?.role === 'admin' && <a className="button button-outline" href="/#/admin" aria-current={adminPage ? 'page' : undefined}>Панель управления</a>}
           <button className="button button-outline" type="button" disabled={busy} onClick={() => openLogin()}>
             {account ? 'Аккаунт' : 'Войти'}
           </button>
