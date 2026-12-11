@@ -625,9 +625,19 @@ function Specialties({ programs, paidCount }) {
                   type="button" className="spec-card-head" aria-expanded={expanded}
                   onClick={() => toggleGroup(group.code || group.name)}
                 >
-                  <div className="spec-card-title">
-                    {group.code && <span className="spec-code">{group.code}</span>}
-                    <h3>{group.name}</h3>
+                  <div className="spec-card-main">
+                    <div className="spec-card-title">
+                      {group.code && <span className="spec-code">{group.code}</span>}
+                      <h3>{group.name}</h3>
+                    </div>
+                    {group.ege.length > 0 && <p className="spec-ege-line">
+                      <span className="spec-ege-label">ЕГЭ:</span>{' '}
+                      {group.ege.map((item, index) => <span key={item.level || 'all'}>
+                        {index > 0 && ' · '}
+                        {item.level && <span className="spec-ege-level">{item.level}: </span>}
+                        {item.subjects.map(subject => subject.name).join(', ')}
+                      </span>)}
+                    </p>}
                   </div>
                   <div className="spec-card-meta">
                     <span>{numberFormat.format(group.offers.length)} {plural(group.offers.length, 'программа', 'программы', 'программ')}</span>
@@ -636,20 +646,6 @@ function Specialties({ programs, paidCount }) {
                     <span className={`spec-chevron${expanded ? ' is-open' : ''}`} aria-hidden="true" />
                   </div>
                 </button>
-                {group.ege.length > 0 && <div className="spec-ege">
-                  <span className="spec-ege-badge">ЕГЭ</span>
-                  <div className="spec-ege-list">
-                    {group.ege.map(item => <div className="spec-ege-item" key={item.level || 'all'}>
-                      {item.level && <span className="spec-ege-level">{item.level}</span>}
-                      <span className="spec-ege-subjects">
-                        {item.subjects.map(subject => <span className="spec-ege-subject" key={subject.id}>
-                          {subject.name}
-                        </span>)}
-                      </span>
-                    </div>)}
-                  </div>
-                  <span className="spec-ege-source">из кэша подбора</span>
-                </div>}
                 {expanded && <div className="spec-offers">
                   {group.offers.map(offer => <div className="spec-offer" key={offer.id}>
                     <div className="spec-offer-main">
