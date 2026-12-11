@@ -939,6 +939,8 @@ a.ege-uni-card:hover { border-color: #d8d3ea; box-shadow: 0 10px 24px #2723410d;
   .header-nav a[href="/vuz/ege"] { display: none; }
 }
 
-.spec-ege-note { flex-basis: 100%; margin-top: 4px; font-size: 13px; }
-.spec-offer-ege { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
-.spec-offer-ege strong { color: var(--text); }
+.spec-note { flex-basis: 100%; margin-top: 4px; font-size: 13px; }
+.spec-card-main { flex: 1 1 0; min-width: 0; }
+.spec-ege-line { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.spec-ege-label { color: var(--text); font-weight: 700; }
+.spec-ege-level { color: var(--text); font-weight: 600; }

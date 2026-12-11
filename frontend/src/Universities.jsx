@@ -509,10 +509,6 @@ function Specialties({ programs, paidCount }) {
   const levels = useMemo(() => unique(programs.map(item => item.level)), [programs]);
   const forms = useMemo(() => unique(programs.map(item => item.education_form)), [programs]);
   const placeTypes = useMemo(() => unique(programs.map(item => item.place_type)), [programs]);
-  const hasEge = useMemo(
-    () => programs.some(item => item.entrance_subjects?.length > 0),
-    [programs],
-  );
   const hasMerged = useMemo(
     () => programs.some(item => item.source_count > 1),
     [programs],
@@ -560,9 +556,8 @@ function Specialties({ programs, paidCount }) {
         {' · '}{numberFormat.format(filtered.length)} {plural(filtered.length, 'программа', 'программы', 'программ')}
         {paidCount > 0 && <> · {numberFormat.format(filtered.filter(item => item.cost_of_study > 0).length)} с ценой</>}
       </p>
-      {(hasMerged || hasEge) && <p className="spec-ege-note muted">
-        {hasMerged && 'Одинаковые предложения объединены, места суммированы. '}
-        {hasEge && 'Возможные ЕГЭ подставляются из кэша подбора по баллам.'}
+      {hasMerged && <p className="spec-note muted">
+        Одинаковые предложения объединены, места суммированы.
       </p>}
     </div>
 
@@ -630,9 +625,19 @@ function Specialties({ programs, paidCount }) {
                   type="button" className="spec-card-head" aria-expanded={expanded}
                   onClick={() => toggleGroup(group.code || group.name)}
                 >
-                  <div className="spec-card-title">
-                    {group.code && <span className="spec-code">{group.code}</span>}
-                    <h3>{group.name}</h3>
+                  <div className="spec-card-main">
+                    <div className="spec-card-title">
+                      {group.code && <span className="spec-code">{group.code}</span>}
+                      <h3>{group.name}</h3>
+                    </div>
+                    {group.ege.length > 0 && <p className="spec-ege-line">
+                      <span className="spec-ege-label">ЕГЭ:</span>{' '}
+                      {group.ege.map((item, index) => <span key={item.level || 'all'}>
+                        {index > 0 && ' · '}
+                        {item.level && <span className="spec-ege-level">{item.level}: </span>}
+                        {item.subjects.map(subject => subject.name).join(', ')}
+                      </span>)}
+                    </p>}
                   </div>
                   <div className="spec-card-meta">
                     <span>{numberFormat.format(group.offers.length)} {plural(group.offers.length, 'программа', 'программы', 'программ')}</span>
@@ -657,10 +662,6 @@ function Specialties({ programs, paidCount }) {
                       </div>
                       {(offer.directions || offer.program_names) && <p className="spec-offer-detail">
                         {offer.directions || offer.program_names}
-                      </p>}
-                      {offer.entrance_subjects?.length > 0 && <p className="spec-offer-ege">
-                        <strong>Возможные ЕГЭ:</strong>{' '}
-                        {offer.entrance_subjects.map(subject => subject.name).join(', ')}
                       </p>}
                       <div className="spec-offer-flags">
                         {offer.attaching_portfolio && <span>портфолио</span>}
@@ -699,6 +700,8 @@ function groupBySpecialty(programs) {
         offers: [],
         places: 0,
         minCost: null,
+        egeByLevel: new Map(),
+        ege: [],
       });
     }
     const group = map.get(key);
@@ -707,8 +710,33 @@ function groupBySpecialty(programs) {
     if (item.cost_of_study > 0) {
       group.minCost = group.minCost == null ? item.cost_of_study : Math.min(group.minCost, item.cost_of_study);
     }
+    if (item.entrance_subjects?.length > 0) {
+      const level = item.level || '';
+      if (!group.egeByLevel.has(level)) group.egeByLevel.set(level, new Map());
+      const subjects = group.egeByLevel.get(level);
+      for (const subject of item.entrance_subjects) {
+        if (subject?.id != null && subject.name) subjects.set(subject.id, subject.name);
+      }
+    }
+  }
+  for (const group of map.values()) {
+    group.ege = compactEge(group.egeByLevel);
   }
   return [...map.values()];
+}
+
+function compactEge(egeByLevel) {
+  const entries = [...egeByLevel.entries()].map(([level, subjects]) => ({
+    level,
+    subjects: [...subjects.entries()].map(([id, name]) => ({ id, name })),
+  }));
+  if (entries.length === 0) return [];
+  const signature = subjects => subjects.map(subject => subject.id).sort((a, b) => a - b).join(',');
+  const first = signature(entries[0].subjects);
+  if (entries.every(item => signature(item.subjects) === first)) {
+    return [{ level: null, subjects: entries[0].subjects }];
+  }
+  return entries;
 }
 
 function unique(values) {
