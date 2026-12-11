@@ -939,6 +939,30 @@ a.ege-uni-card:hover { border-color: #d8d3ea; box-shadow: 0 10px 24px #2723410d;
   .header-nav a[href="/vuz/ege"] { display: none; }
 }
 
-.spec-ege-note { flex-basis: 100%; margin-top: 4px; font-size: 13px; }
-.spec-offer-ege { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
-.spec-offer-ege strong { color: var(--text); }
+.spec-note { flex-basis: 100%; margin-top: 4px; font-size: 13px; }
+
+.spec-ege {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px;
+  margin: 0 20px 16px; padding: 12px 14px;
+  border: 1px solid #e8e4f6; border-radius: 14px;
+  background: linear-gradient(120deg, #fbfaff 0%, #f4f1ff 100%);
+}
+.spec-ege-badge {
+  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 24px;
+  padding: 3px 9px; border-radius: 999px; background: var(--yellow);
+  color: #4f4200; font-size: 10px; font-weight: 800; letter-spacing: .08em;
+}
+.spec-ege-list { display: flex; flex-wrap: wrap; gap: 6px 16px; flex: 1 1 320px; min-width: 0; }
+.spec-ege-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.spec-ege-level { color: var(--muted); font-size: 12px; font-weight: 700; }
+.spec-ege-subjects { display: flex; flex-wrap: wrap; gap: 5px; }
+.spec-ege-subject {
+  display: inline-flex; align-items: center; min-height: 24px; padding: 3px 9px;
+  border: 1px solid #e3def7; border-radius: 999px; background: #fff;
+  color: #4a465a; font-size: 12px; font-weight: 600;
+}
+.spec-ege-source { flex: 0 0 auto; align-self: center; color: var(--muted); font-size: 11px; }
+
+@media (max-width: 740px) {
+  .spec-ege { margin: 0 14px 14px; padding: 10px 12px; }
+}
