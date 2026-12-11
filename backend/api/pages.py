@@ -42,6 +42,11 @@ def policy_document():
     return response
 
 
+@router.get("/vuz/ege")
+def ege_page():
+    return frontend()
+
+
 @router.get("/vuz")
 @router.get("/vuz/{university_id}")
 @router.get("/spo")

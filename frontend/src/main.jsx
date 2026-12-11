@@ -11,6 +11,7 @@ import './style.css';
 
 const PolicyDocument = lazy(() => import('./PolicyDocument.jsx'));
 const Admin = lazy(() => import('./Admin.jsx'));
+const EgeSelection = lazy(() => import('./EgeSelection.jsx').then(module => ({ default: module.EgeSelection })));
 const adminRoutes = new Set(['/admin', '/admin/users', '/admin/metrics']);
 
 function NotFound() {
@@ -88,11 +89,12 @@ function App() {
   const adminPath = hash.slice(1).replace(/\/$/, '');
   const adminPage = path === '/' && (adminPath === '/admin' || adminPath.startsWith('/admin/'));
   const universitiesPage = path === '/vuz';
+  const egePage = path === '/vuz/ege';
   const spoPage = path === '/spo';
-  const universityMatch = path.match(/^\/vuz\/([^/]+)$/);
+  const universityMatch = !egePage && path.match(/^\/vuz\/([^/]+)$/);
   const policyTitle = Object.hasOwn(policyLinks, path) ? policyLinks[path] : null;
   const unknownHashRoute = path === '/' && hash.startsWith('#/') && adminPath !== '' && !adminPage;
-  const notFound = unknownHashRoute || (path !== '/' && !quizPage && !policyTitle && !universitiesPage && !spoPage && !universityMatch) ||
+  const notFound = unknownHashRoute || (path !== '/' && !quizPage && !policyTitle && !universitiesPage && !spoPage && !egePage && !universityMatch) ||
     (adminPage && (!adminRoutes.has(adminPath) || (!sessionLoading && account?.role !== 'admin')));
 
   useEffect(() => {
@@ -139,11 +141,12 @@ function App() {
     document.title = notFound ? 'Страница не найдена — Т-Будущее'
       : adminPage ? 'Админка — Т-Будущее'
       : universitiesPage ? 'Вузы — Т-Будущее'
+      : egePage ? 'Подбор по баллам ЕГЭ — Т-Будущее'
       : spoPage ? 'Колледжи — Т-Будущее'
       : universityMatch ? 'Вуз — Т-Будущее'
       : policyTitle ? policyTitle + ' — Т-Будущее'
       : quizPage ? 'Подобрать маршрут — Т-Будущее' : 'Т-Будущее — навигатор в ИТ';
-  }, [notFound, adminPage, policyTitle, quizPage, universitiesPage, spoPage, path]);
+  }, [notFound, adminPage, policyTitle, quizPage, universitiesPage, spoPage, egePage, path]);
 
   useEffect(() => {
     if (path === '/' && adminPath === '/admin/catalog') location.replace('/vuz');
@@ -198,6 +201,7 @@ function App() {
         <Brand />
         <nav className="header-nav" aria-label="Разделы">
           <a href="/vuz" aria-current={universitiesPage || universityMatch ? 'page' : undefined}>Вузы</a>
+          <a href="/vuz/ege" aria-current={egePage ? 'page' : undefined}>Подбор по ЕГЭ</a>
         </nav>
         <div className="header-actions">
           {account?.role === 'admin' && <a className="button button-outline" href="/#/admin" aria-current={adminPage ? 'page' : undefined}>Админка</a>}
@@ -218,7 +222,9 @@ function App() {
         setSignup(true);
         dialog.current.showModal();
       }
-    }} /> : universitiesPage || spoPage ? <CatalogSwitch initialKind={spoPage ? 'spo' : 'vuz'} account={account} /> : universityMatch ? <University id={universityMatch[1]} /> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>
+    }} /> : egePage ? <Suspense fallback={<main className="shell catalog-page" aria-busy="true">Загружаем подбор по баллам ЕГЭ…</main>}>
+      <EgeSelection />
+    </Suspense> : universitiesPage || spoPage ? <CatalogSwitch initialKind={spoPage ? 'spo' : 'vuz'} account={account} /> : universityMatch ? <University id={universityMatch[1]} /> : policyTitle ? <Suspense fallback={<main className="shell policy-page" aria-busy="true">Загружаем документ…</main>}>
       <PolicyDocument path={path} />
     </Suspense> : <Landing />}
     <footer className="site-footer">
