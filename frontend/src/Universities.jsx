@@ -1,60 +1,25 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
-
-const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
-
-function money(value) {
-  return value == null ? null : `${numberFormat.format(value)} ₽`;
-}
-
-function useDebounced(value, delay = 350) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
-}
-
-function Chip({ children, tone = 'neutral' }) {
-  return <span className={`catalog-chip catalog-chip-${tone}`}>{children}</span>;
-}
-
-function Badge({ children }) {
-  return <span className="catalog-badge">{children}</span>;
-}
-
-function Skeletons({ count = 6 }) {
-  return <div className="catalog-grid" aria-hidden="true">
-    {Array.from({ length: count }, (_, index) => <div className="catalog-card catalog-skeleton" key={index}>
-      <div className="skeleton-line skeleton-line-lg" />
-      <div className="skeleton-line" />
-      <div className="skeleton-line skeleton-line-sm" />
-      <div className="skeleton-row"><div className="skeleton-pill" /><div className="skeleton-pill" /></div>
-    </div>)}
-  </div>;
-}
-
-function ErrorState({ message, onRetry, title = 'Не получилось загрузить данные' }) {
-  return <div className="catalog-state" role="alert">
-    <p className="catalog-state-title">{title}</p>
-    <p className="muted">{message}</p>
-    {onRetry && <button className="button button-outline" type="button" onClick={onRetry}>Попробовать снова</button>}
-  </div>;
-}
-
-function EmptyState({ title, hint }) {
-  return <div className="catalog-state">
-    <p className="catalog-state-title">{title}</p>
-    {hint && <p className="muted">{hint}</p>}
-  </div>;
-}
+import {
+  AdminPanel,
+  Badge,
+  Chip,
+  EmptyState,
+  ErrorState,
+  Skeletons,
+  SpecialtyPicker,
+  money,
+  numberFormat,
+  plural,
+  useDebounced,
+} from './catalog/common.jsx';
 
 /* --------------------------------------------------------------- список вузов */
 
 const DEFAULT_FILTERS = {
   q: '',
   region: '',
+  specialty: '',
   level: '',
   form: '',
   place_type: '',
@@ -77,6 +42,7 @@ function filtersFromLocation() {
     ...DEFAULT_FILTERS,
     q: params.get('q') || '',
     region: params.get('region') || '',
+    specialty: params.get('specialty') || '',
     level: params.get('level') || '',
     form: params.get('form') || '',
     place_type: params.get('place_type') || '',
@@ -94,6 +60,7 @@ function filtersToQuery(filters) {
   const params = new URLSearchParams();
   if (filters.q.trim()) params.set('q', filters.q.trim());
   if (filters.region) params.set('region', filters.region);
+  if (filters.specialty) params.set('specialty', filters.specialty);
   if (filters.level) params.set('level', filters.level);
   if (filters.form) params.set('form', filters.form);
   if (filters.place_type) params.set('place_type', filters.place_type);
@@ -107,12 +74,13 @@ function filtersToQuery(filters) {
   return params.toString();
 }
 
-export function Universities() {
+export function Universities({ account }) {
   const [filters, setFilters] = useState(filtersFromLocation);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const debouncedQ = useDebounced(filters.q, 350);
   const debouncedMin = useDebounced(filters.min_price, 500);
   const debouncedMax = useDebounced(filters.max_price, 500);
@@ -121,19 +89,21 @@ export function Universities() {
     const params = new URLSearchParams();
     if (debouncedQ.trim()) params.set('q', debouncedQ.trim());
     if (filters.region) params.set('region', filters.region);
+    if (filters.specialty) params.set('specialty', filters.specialty);
     if (filters.level) params.set('level', filters.level);
     if (filters.form) params.set('form', filters.form);
     if (filters.place_type) params.set('place_type', filters.place_type);
     if (filters.only_paid) params.set('only_paid', 'true');
     if (filters.exclude_branches) params.set('exclude_branches', 'true');
     if (debouncedMin !== '') params.set('min_price', debouncedMin);
-    if (debouncedMax !== '') params.set('max_price', debouncedMax);    params.set('sort', filters.sort);
+    if (debouncedMax !== '') params.set('max_price', debouncedMax);
+    params.set('sort', filters.sort);
     params.set('order', filters.order);
     params.set('page', String(filters.page));
     params.set('size', '24');
     return params.toString();
   }, [
-    debouncedQ, debouncedMin, debouncedMax, filters.region, filters.level, filters.form,
+    debouncedQ, debouncedMin, debouncedMax, filters.region, filters.specialty, filters.level, filters.form,
     filters.place_type, filters.only_paid, filters.exclude_branches, filters.sort,
     filters.order, filters.page,
   ]);
@@ -162,14 +132,17 @@ export function Universities() {
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
   const pages = data?.pages ?? 0;
+  const specialtyName = code => facets?.specialties?.find(item => item.code === code)?.name || code;
   const activeFilters = [
     filters.region && `регион: ${filters.region}`,
+    filters.specialty && `специальность: ${specialtyName(filters.specialty)}`,
     filters.level && `уровень: ${filters.level}`,
     filters.form && `форма: ${filters.form}`,
     filters.place_type && `места: ${filters.place_type}`,
     filters.only_paid && 'только платные',
     filters.exclude_branches && 'без филиалов',
   ].filter(Boolean);
+  const activeFilterCount = activeFilters.length + (filters.q.trim() ? 1 : 0);
 
   function update(patch) {
     setFilters(current => ({ ...current, ...patch, page: patch.page ?? 1 }));
@@ -183,17 +156,23 @@ export function Universities() {
     setFilters({ ...DEFAULT_FILTERS });
   }
 
-  return <main className="shell catalog-page">
+  return <>
     <section className="catalog-head" aria-labelledby="catalog-title">
-      <p className="catalog-eyebrow">Навигатор вузов</p>
-      <h1 id="catalog-title">Все вузы России</h1>
-      <p className="catalog-lede">
-        Специальности, формы обучения, количество мест и стоимость года обучения.
-        Данные — с портала Госуслуг.
-      </p>
-      {!loading && !error && <p className="catalog-total" aria-live="polite">
-        Найдено <strong>{numberFormat.format(total)}</strong> {plural(total, 'вуз', 'вуза', 'вузов')}
-      </p>}
+      <div className="catalog-head-text">
+        <p className="catalog-eyebrow">Навигатор вузов</p>
+        <h1 id="catalog-title">Все вузы России</h1>
+        <p className="catalog-lede">
+          Специальности, формы обучения, количество мест и стоимость года обучения.
+          Данные — с портала Госуслуг.
+        </p>
+        {!loading && !error && <p className="catalog-total" aria-live="polite">
+          Найдено <strong>{numberFormat.format(total)}</strong> {plural(total, 'вуз', 'вуза', 'вузов')}
+        </p>}
+      </div>
+      <AdminPanel kind="vuz" account={account} onChanged={name => {
+        if (name) setFilters(current => ({ ...current, q: name, page: 1 }));
+        setReload(value => value + 1);
+      }} />
     </section>
 
     <section className="catalog-toolbar" aria-label="Поиск и фильтры">
@@ -209,7 +188,17 @@ export function Universities() {
         />
       </div>
 
-      <div className="catalog-filters">
+      <button
+        type="button"
+        className="catalog-filters-toggle"
+        aria-expanded={filtersOpen}
+        aria-controls="vuz-filters"
+        onClick={() => setFiltersOpen(value => !value)}
+      >
+        Фильтры{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
+        <span aria-hidden="true">{filtersOpen ? '×' : '↓'}</span>
+      </button>
+      <div id="vuz-filters" className={`catalog-filters${filtersOpen ? ' is-open' : ''}`}>
         <label className="catalog-select">
           <span>Регион</span>
           <select value={filters.region} onChange={event => update({ region: event.target.value })}>
@@ -217,6 +206,14 @@ export function Universities() {
             {(facets?.regions ?? []).map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
           </select>
         </label>
+        <div className="catalog-select catalog-select-specialty">
+          <span>Специальность</span>
+          <SpecialtyPicker
+            value={filters.specialty}
+            options={facets?.specialties ?? []}
+            onChange={code => update({ specialty: code })}
+          />
+        </div>
         <label className="catalog-select">
           <span>Уровень</span>
           <select value={filters.level} onChange={event => update({ level: event.target.value })}>
@@ -307,29 +304,35 @@ export function Universities() {
     {error ? <ErrorState message={error} onRetry={() => setReload(value => value + 1)} />
       : loading && !data ? <Skeletons /> : <>
         <div className="catalog-grid" aria-busy={loading}>
-          {items.map(item => <a className="catalog-card" href={`/vuz/${item.id}`} key={item.id}>
-            <div className="catalog-card-head">
-              <h2>{item.name}</h2>
-              <span className="catalog-card-arrow" aria-hidden="true">→</span>
-            </div>
-            <p className="catalog-card-place">{item.city || 'Город не указан'}{item.region && item.region !== item.city ? `, ${item.region}` : ''}</p>
-            <div className="catalog-badges">
-              {item.is_state && <Badge>государственный</Badge>}
-              {item.is_branch && <Badge>филиал</Badge>}
-              {item.hostel && <Badge>общежитие</Badge>}
-              {item.military_department && <Badge>военная кафедра</Badge>}
-            </div>
-            <dl className="catalog-card-stats">
-              <div><dt>Специальностей</dt><dd>{numberFormat.format(item.specialties)}</dd></div>
-              <div><dt>Программ</dt><dd>{numberFormat.format(item.programs)}</dd></div>
-              <div><dt>Мест</dt><dd>{numberFormat.format(item.places)}</dd></div>
-            </dl>
-            <div className="catalog-card-foot">
-              {item.min_cost != null
-                ? <><span className="catalog-price-value">от {money(item.min_cost)}</span><span className="catalog-price-note">за год</span></>
-                : <span className="catalog-price-note">{item.programs > 0 ? 'бюджетные места' : 'нет данных о программах'}</span>}
-            </div>
-          </a>)}
+          {items.map(item => {
+            const card = <>
+              <div className="catalog-card-head">
+                <h2>{item.name}</h2>
+                {!item.manual && <span className="catalog-card-arrow" aria-hidden="true">→</span>}
+              </div>
+              <p className="catalog-card-place">{item.city || 'Город не указан'}{item.region && item.region !== item.city ? `, ${item.region}` : ''}</p>
+              <div className="catalog-badges">
+                {item.manual && <Badge tone="manual">добавлен вручную</Badge>}
+                {item.is_state && <Badge>государственный</Badge>}
+                {item.is_branch && <Badge>филиал</Badge>}
+                {item.hostel && <Badge>общежитие</Badge>}
+                {item.military_department && <Badge>военная кафедра</Badge>}
+              </div>
+              <dl className="catalog-card-stats">
+                <div><dt>Специальностей</dt><dd>{numberFormat.format(item.specialties)}</dd></div>
+                <div><dt>Программ</dt><dd>{numberFormat.format(item.programs)}</dd></div>
+                <div><dt>Мест</dt><dd>{numberFormat.format(item.places)}</dd></div>
+              </dl>
+              <div className="catalog-card-foot">
+                {item.min_cost != null
+                  ? <><span className="catalog-price-value">от {money(item.min_cost)}</span><span className="catalog-price-note">за год</span></>
+                  : <span className="catalog-price-note">{item.programs > 0 ? 'бюджетные места' : 'нет данных о программах'}</span>}
+              </div>
+            </>;
+            return item.manual
+              ? <article className="catalog-card catalog-card-manual" key={item.key}>{card}</article>
+              : <a className="catalog-card" href={`/vuz/${item.id}`} key={item.key}>{card}</a>;
+          })}
         </div>
         {!loading && items.length === 0 && <EmptyState
           title="Ничего не нашлось"
@@ -343,7 +346,7 @@ export function Universities() {
             onClick={() => setFilters(current => ({ ...current, page: current.page + 1 }))}>Дальше</button>
         </nav>}
       </>}
-  </main>;
+  </>;
 }
 
 /* ------------------------------------------------------------------- вуз */
@@ -688,12 +691,4 @@ function groupBySpecialty(programs) {
 
 function unique(values) {
   return [...new Set(values.filter(Boolean))];
-}
-
-function plural(count, one, few, many) {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return one;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-  return many;
 }

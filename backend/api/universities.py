@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/universities", tags=["universities"])
 
 SORT_COLUMNS = {
     "name": "coalesce(o.short_title, o.name)",
-    "city": "c.name",
+    "city": "o.city",
     "programs": "coalesce(a.programs, 0)",
     "specialties": "coalesce(a.specialties, 0)",
     "places": "coalesce(a.places, 0)",
@@ -32,6 +32,40 @@ AGGREGATE_SQL = """
      group by p.organization_id
 """
 
+# Импортированные вузы и организации, добавленные вручную администратором.
+ORGANIZATIONS_SQL = """
+    select 'vuz:' || o.id::text as org_key,
+           o.id as org_id,
+           o.name,
+           o.short_title,
+           o.full_title,
+           o.is_branch,
+           o.is_state,
+           o.hostel,
+           o.military_department,
+           c.name as city,
+           r.name as region,
+           false as manual
+      from vuznavigator.organizations o
+      left join vuznavigator.cities c on c.id = o.city_id
+      left join vuznavigator.regions r on r.id = c.region_id
+    union all
+    select 'manual:' || m.id::text,
+           null::bigint,
+           m.name,
+           m.name,
+           m.name,
+           false,
+           null::boolean,
+           null::boolean,
+           null::boolean,
+           m.city,
+           m.region,
+           true
+      from manual_organizations m
+     where m.kind = 'vuz'
+"""
+
 
 def _organization_filters(
     conditions: list[str],
@@ -39,6 +73,7 @@ def _organization_filters(
     *,
     q: str | None,
     region: str | None,
+    specialty: str | None,
     level: str | None,
     form: str | None,
     place_type: str | None,
@@ -51,54 +86,61 @@ def _organization_filters(
     if q:
         conditions.append(
             "(o.name ilike :q or o.short_title ilike :q or o.full_title ilike :q"
-            " or c.name ilike :q)"
+            " or o.city ilike :q)"
         )
         params["q"] = f"%{q.strip()}%"
     if region:
-        conditions.append("r.name = :region")
+        conditions.append("o.region = :region")
         params["region"] = region
     if exclude_branches:
-        conditions.append("o.is_branch is false")
+        conditions.append("o.is_branch is not true")
     if with_programs_only:
-        conditions.append("a.programs is not null")
+        conditions.append("(a.programs is not null or o.manual)")
 
     program_filters = []
+    if specialty:
+        program_filters.append(
+            "exists (select 1 from vuznavigator.programs p"
+            " join vuznavigator.specialties s on s.id = p.specialty_id"
+            " where p.organization_id = o.org_id and s.code = :specialty)"
+        )
+        params["specialty"] = specialty
     if level:
         program_filters.append(
             "exists (select 1 from vuznavigator.programs p"
             " join vuznavigator.education_levels el on el.id = p.education_level_id"
-            " where p.organization_id = o.id and el.name = :level)"
+            " where p.organization_id = o.org_id and el.name = :level)"
         )
         params["level"] = level
     if form:
         program_filters.append(
             "exists (select 1 from vuznavigator.programs p"
             " join vuznavigator.education_forms ef on ef.id = p.education_form_id"
-            " where p.organization_id = o.id and ef.name = :form)"
+            " where p.organization_id = o.org_id and ef.name = :form)"
         )
         params["form"] = form
     if place_type:
         program_filters.append(
             "exists (select 1 from vuznavigator.programs p"
             " join vuznavigator.place_types pt on pt.id = p.place_type_id"
-            " where p.organization_id = o.id and pt.name = :place_type)"
+            " where p.organization_id = o.org_id and pt.name = :place_type)"
         )
         params["place_type"] = place_type
     if only_paid:
         program_filters.append(
             "exists (select 1 from vuznavigator.programs p"
-            " where p.organization_id = o.id and p.cost_of_study > 0)"
+            " where p.organization_id = o.org_id and p.cost_of_study > 0)"
         )
     if min_price is not None:
         program_filters.append(
             "exists (select 1 from vuznavigator.programs p"
-            " where p.organization_id = o.id and p.cost_of_study >= :min_price)"
+            " where p.organization_id = o.org_id and p.cost_of_study >= :min_price)"
         )
         params["min_price"] = min_price
     if max_price is not None:
         program_filters.append(
             "exists (select 1 from vuznavigator.programs p"
-            " where p.organization_id = o.id and p.cost_of_study > 0"
+            " where p.organization_id = o.org_id and p.cost_of_study > 0"
             " and p.cost_of_study <= :max_price)"
         )
         params["max_price"] = max_price
@@ -110,6 +152,7 @@ def list_universities(
     db: DatabaseSession,
     q: Annotated[str | None, Query(max_length=120)] = None,
     region: Annotated[str | None, Query(max_length=120)] = None,
+    specialty: Annotated[str | None, Query(max_length=60)] = None,
     level: Annotated[str | None, Query(max_length=120)] = None,
     form: Annotated[str | None, Query(max_length=60)] = None,
     place_type: Annotated[str | None, Query(max_length=60)] = None,
@@ -130,6 +173,7 @@ def list_universities(
         params,
         q=q,
         region=region,
+        specialty=specialty,
         level=level,
         form=form,
         place_type=place_type,
@@ -142,8 +186,6 @@ def list_universities(
     where = f"where {' and '.join(conditions)}" if conditions else ""
     direction = "asc" if order == "asc" else "desc"
     order_expression = SORT_COLUMNS[sort]
-    # NULLS LAST не поддерживается для asc/desc-выражения напрямую в старых версиях,
-    # поэтому сортируем явно.
     nulls = "nulls last" if sort in {"min_cost", "max_cost"} else ""
     order_clause = (
         f"order by {order_expression} {direction} {nulls}, "
@@ -151,13 +193,15 @@ def list_universities(
     )
 
     sql = f"""
-        with agg as ({AGGREGATE_SQL})
-        select o.id,
+        with agg as ({AGGREGATE_SQL}),
+             orgs as ({ORGANIZATIONS_SQL})
+        select o.org_key,
+               o.org_id as id,
                o.name,
                coalesce(o.short_title, o.name) as short_title,
                o.full_title,
-               c.name as city,
-               r.name as region,
+               o.city,
+               o.region,
                o.is_branch,
                o.is_state,
                o.hostel,
@@ -167,11 +211,10 @@ def list_universities(
                coalesce(a.places, 0) as places,
                a.min_cost,
                a.max_cost,
+               o.manual,
                count(*) over() as total
-          from vuznavigator.organizations o
-          left join vuznavigator.cities c on c.id = o.city_id
-          left join vuznavigator.regions r on r.id = c.region_id
-          left join agg a on a.organization_id = o.id
+          from orgs o
+          left join agg a on a.organization_id = o.org_id
           {where}
           {order_clause}
          limit :limit offset :offset
@@ -199,6 +242,14 @@ def _facets(db) -> dict:
             " group by r.name order by count desc, r.name asc"
         )
     ).mappings().all()
+    specialties = db.execute(
+        text(
+            "select s.code, s.name, count(distinct p.organization_id) as count"
+            " from vuznavigator.programs p"
+            " join vuznavigator.specialties s on s.id = p.specialty_id"
+            " group by s.code, s.name order by s.name asc"
+        )
+    ).mappings().all()
     levels = db.execute(
         text("select name from vuznavigator.education_levels order by sort_order, name")
     ).scalars().all()
@@ -210,6 +261,10 @@ def _facets(db) -> dict:
     ).scalars().all()
     return {
         "regions": [{"name": row["name"], "count": row["count"]} for row in regions],
+        "specialties": [
+            {"code": row["code"], "name": row["name"], "count": row["count"]}
+            for row in specialties
+        ],
         "levels": list(levels),
         "forms": list(forms),
         "place_types": list(place_types),
@@ -219,6 +274,8 @@ def _facets(db) -> dict:
 def _university_summary(row) -> dict:
     return {
         "id": row["id"],
+        "key": row["org_key"],
+        "manual": row["manual"],
         "name": row["name"] or row["short_title"],
         "short_title": row["short_title"],
         "full_title": row["full_title"],

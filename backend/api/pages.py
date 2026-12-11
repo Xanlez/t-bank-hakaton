@@ -5,7 +5,6 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ..config import DIST
 
-
 router = APIRouter(include_in_schema=False)
 
 
@@ -45,5 +44,6 @@ def policy_document():
 
 @router.get("/vuz")
 @router.get("/vuz/{university_id}")
+@router.get("/spo")
 def universities_page(university_id: str | None = None):
     return frontend()
